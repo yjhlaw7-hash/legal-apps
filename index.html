@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>법률·생활 무료 웹앱 모음</title>
+<meta name="description" content="설치 없이 브라우저에서 바로 쓰는 무료 계산기·진단기·생활 도구. 모든 입력은 사용자 브라우저에서만 처리됩니다.">
+<meta name="theme-color" content="#F6F7F9">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F2F3F5;
+    --text: #111214;
+    --quiet: #5F656D;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --rule: #E4E7EC;
+    --accent: #1F5FE0;
+    --accent-bg: #E8F0FE;
+    --r-card: 20px;
+    --r-part: 12px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --rule: #2B2E35;
+      --accent: #8FB3FF;
+      --accent-bg: rgb(143 179 255 / .14);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 16px 40px;
+  }
+
+  header.top {
+    margin-bottom: 26px;
+  }
+  header.top .eyebrow {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+  header.top h1 {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  header.top .sub {
+    margin: 8px 0 0;
+    color: var(--quiet);
+    font-size: 14px;
+    line-height: 1.55;
+    max-width: 640px;
+  }
+
+  section.group {
+    margin-top: 30px;
+  }
+  section.group:first-of-type {
+    margin-top: 0;
+  }
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 12px;
+  }
+  .group-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+  .group-head .count {
+    color: var(--faint);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 560px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+  @media (min-width: 900px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  }
+
+  a.card {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 16px;
+    border: 1px solid var(--rule);
+    border-radius: var(--r-card);
+    background: var(--card);
+    color: inherit;
+    text-decoration: none;
+    transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+  }
+  a.card:hover {
+    border-color: var(--faint);
+    box-shadow: 0 6px 18px rgb(0 0 0 / .06);
+    transform: translateY(-1px);
+  }
+  a.card:active {
+    transform: translateY(0);
+  }
+  a.card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--fill);
+    font-size: 20px;
+    line-height: 1;
+  }
+  .body {
+    min-width: 0;
+    flex: 1;
+  }
+  .name {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .desc {
+    margin: 4px 0 0;
+    color: var(--quiet);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .tag {
+    flex: 0 0 auto;
+    align-self: center;
+    margin-left: auto;
+    color: var(--faint);
+    font-size: 16px;
+    line-height: 1;
+  }
+  .badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  footer.disclaimer {
+    margin-top: 34px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+    color: var(--quiet);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  footer.disclaimer p {
+    margin: 0;
+  }
+  footer.disclaimer .privacy {
+    margin-top: 4px;
+    color: var(--faint);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p class="eyebrow">무료 · 설치 불필요</p>
+    <h1>법률·생활 무료 웹앱 모음</h1>
+    <p class="sub">설치 없이 브라우저에서 바로 쓰는 무료 계산기·진단기·생활 도구</p>
+  </header>
+
+  <section class="group" aria-labelledby="g-legal">
+    <div class="group-head">
+      <h2 id="g-legal">법률 계산기 · 진단기</h2>
+      <span class="count">8개</span>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="lease-deposit-helper/">
+        <span class="icon" aria-hidden="true">🏠</span>
+        <span class="body">
+          <span class="name">전세·보증금 반환 자가진단</span>
+          <span class="desc">깡통전세 위험도 · 대항력 · 해지통지 D-day · 내용증명까지</span>
+        </span>
+        <span class="tag" aria-hidden="true">→</span>
+      </a>
+
+      <a class="card" href="traffic-dui-calculator/">
+        <span class="icon" aria-hidden="true">🚗</span>
+        <span class="body">
+          <span class="name">교통사고·음주운전 예상 계산기</span>
+          <span class="desc">합의금 비교 · 음주운전 처벌·면허 처분과 구제 절차</span>
+        </span>
+        <span class="tag" aria-hidden="true">→</span>
+      </a>
+
+      <a class="card" href="industrial-accident-calculator/">
+        <span class="icon" aria-hidden="true">🦺</span>
+        <span class="body">
+          <span class="name">산재 보상금 예상 계산기</span>
+          <span class="desc">휴업·장해·유족급여 예상 계산과 산재 신청 가이드</span>
+        </span>
+        <span class="tag" aria-hidden="true">→</span>
+      </a>
+
+      <a class="card" href="debt-relief-calculator/">
+        <span class="icon" aria-hidden="true">📉</span>
+        <span class="body">
+          <span class="name">개인회생·파산 변제금 계산기</span>
+          <span class="desc">예상 월 변제금·탕감률 자가진단과 신청 절차 안내</span>
+        </span>
+        <span class="tag" aria-hidden="true">→</span>
+      </a>
+
+      <a class="card" href="inheritance-calculator/">
+        <span class="icon" aria-hidden="true">📜</span>
+        <span class="body">
+          <span class="name">상속분·유류분 계산기</span>
+          <span class="desc">법정상속분·유류분 반환청구액 · 상속포기·한정승인 3개월 시한</span>
+        </span>
+        <span class="tag" aria-hidden="true">→</span>
+      </a>
+
+      <a class="card" href="cyber-defamation-helper/">
+        <span class="icon" aria-hidden="true">🛡️</span>
+        <span class="body">
+          <span class="name">악플·모욕·명예훼손 고소 진단기</span>
+          <span class="desc">특정성·공연성 자가진단 · 모욕 6개월 D-day · 고소장·채증</span>
+        </span>
+        <span class="tag" aria-hidden="true">→</span>
+      </a>
+
+      <a class="card" href="https://yjhlaw7-hash.github.io/divorce-calculator/" target="_blank" rel="noopener noreferrer">
+        <span class="icon" aria-hidden="true">💔</span>
+        <span class="body">
+          <span class="name">이혼 재산분할·양육비 계산기 <span class="badge">외부</span></span>
+          <span class="desc">재산분할·양육비·위자료 모의 계산과 상담 요약 복사</span>
+        </span>
+        <span class="tag" aria-hidden="true">↗</span>
+      </a>
+
+      <a class="card" href="https://yjhlaw7-hash.github.io/complaint-builder/" target="_blank" rel="noopener noreferrer">
+        <span class="icon" aria-hidden="true">📝</span>
+        <span class="body">
+          <span class="name">고소장 자동 작성기 <span class="badge">외부</span></span>
+          <span class="desc">질문에 답하면 완성되는 고소장·범죄일람표 자동 작성</span>
+        </span>
+        <span class="tag" aria-hidden="true">↗</span>
+      </a>
+
+    </div>
+  </section>
+
+  <section class="group" aria-labelledby="g-life">
+    <div class="group-head">
+      <h2 id="g-life">생활 · 업무 도구</h2>
+      <span class="count">4개</span>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="pdf-toolkit/">
+        <span class="icon" aria-hidden="true">📄</span>
+        <span class="body">
+          <span class="name">무료 PDF 도구</span>
+          <span class="desc">사진을 한 PDF로 묶고 · 서명·도장 · 용량과 크기 줄이기</span>
+        </span>
+        <span class="tag" aria-hidden="true">→</span>
+      </a>
+
+      <a class="card" href="biz-profit-ledger/">
+        <span class="icon" aria-hidden="true">🧾</span>
+        <span class="body">
+          <span class="name">소상공인 손익 장부</span>
+          <span class="desc">매출·수수료·고정비·부가세를 한눈에 — 진짜 순수익 계산</span>
+        </span>
+        <span class="tag" aria-hidden="true">→</span>
+      </a>
+
+      <a class="card" href="tax-salary-sim/">
+        <span class="icon" aria-hidden="true">💰</span>
+        <span class="body">
+          <span class="name">연말정산·급여 시뮬레이터</span>
+          <span class="desc">연말정산 환급·절세와 월 실수령액·이직 연봉 비교</span>
+        </span>
+        <span class="tag" aria-hidden="true">→</span>
+      </a>
+
+      <a class="card" href="baby-care-ledger/">
+        <span class="icon" aria-hidden="true">🍼</span>
+        <span class="body">
+          <span class="name">육아 수첩</span>
+          <span class="desc">해열제 교차복용 타이머 · 예방접종 D-day · 육아 지원금 계산</span>
+        </span>
+        <span class="tag" aria-hidden="true">→</span>
+      </a>
+
+    </div>
+  </section>
+
+  <footer class="disclaimer">
+    <p>모든 계산·진단 결과는 참고용 모의 자료이며 법적 효력이 없습니다. 입력 데이터는 서버로 전송되지 않고 사용자 브라우저에만 처리됩니다.</p>
+    <p class="privacy">설치가 필요 없는 정적 웹페이지이며, 개인 정보를 수집·저장하지 않습니다.</p>
+  </footer>
+
+</div>
+</body>
+</html>

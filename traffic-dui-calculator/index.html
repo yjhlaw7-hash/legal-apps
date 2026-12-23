@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>교통사고·음주운전 예상 계산기</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --track: #C9CFD7;
+    --amber: #8A5A00;
+    --warn-bg: #FFF4DC;
+    --red: #B93327;
+    --rule: #E4E7EC;
+    --r-card: 20px;
+    --r-part: 12px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --track: #363A43;
+      --amber: #E7B45C;
+      --warn-bg: #3A2E16;
+      --red: #F08A7E;
+      --rule: rgb(255 255 255 / .13);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button {
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: transform .12s ease-out, background .15s ease-out, color .15s ease-out, opacity .15s ease-out;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { cursor: default; }
+  button:focus-visible, a:focus-visible, .seg-opt input:focus-visible + span { outline: 2px solid var(--key); outline-offset: 2px; }
+  a { color: inherit; }
+
+  .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 16px 16px 20px; }
+
+  /* ---------- header ---------- */
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin-bottom: 12px; }
+  .brand { flex: 1 1 190px; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
+  .brand .sub { margin: 3px 0 0; font-size: 12.5px; color: var(--quiet); }
+  .top-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+  .btn-quiet { height: 44px; padding: 0 14px; border-radius: var(--r-part); background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .btn-quiet.armed { background: var(--key); color: var(--on-key); }
+  .btn-key-sm { height: 44px; padding: 0 14px; border-radius: var(--r-part); background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+  /* ---------- top tabs ---------- */
+  .doc-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 10px; max-width: 620px; }
+  .doc-tab { height: 46px; min-width: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 800; color: var(--quiet); white-space: nowrap; letter-spacing: -.01em; }
+  .doc-tab[aria-selected="true"] { background: var(--key); color: var(--on-key); }
+  .doc-tab-ico { font-size: 15px; line-height: 1; }
+  @media (min-width: 440px) {
+    .doc-tab { font-size: 14.5px; gap: 6px; }
+  }
+
+  /* ---------- mobile view toggle ---------- */
+  .view-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 12px; max-width: 620px; }
+  .view-btn { height: 44px; border-radius: 999px; font-size: 13.5px; font-weight: 800; color: var(--quiet); }
+  .view-btn[aria-pressed="true"] { background: var(--fill); color: var(--text); }
+
+  /* ---------- layout ---------- */
+  .layout { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .col-form, .col-result { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  @media (max-width: 999px) {
+    body.view-form .col-result { display: none; }
+    body.view-result .col-form { display: none; }
+  }
+  @media (min-width: 1000px) {
+    body { padding-bottom: 24px; }
+    .wrap { padding: 22px 24px 24px; }
+    .brand h1 { font-size: 24px; }
+    .doc-tabs { max-width: 560px; }
+    .doc-tab { font-size: 15px; cursor: pointer; }
+    .view-toggle { display: none; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 440px); gap: 20px; align-items: start; }
+    .col-result { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 2px; }
+  }
+
+  /* ---------- cards ---------- */
+  .card { background: var(--card); border-radius: var(--r-card); padding: 16px; min-width: 0; }
+  .card-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; text-wrap: balance; }
+  .card-sub { margin: 4px 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+  .card-sub.small { margin: 2px 0 8px; }
+  .card-title .opt { font-size: 12px; font-weight: 500; color: var(--quiet); }
+  .opt { font-weight: 600; font-size: 12px; color: var(--quiet); }
+  .note { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+
+  /* ---------- checklist ---------- */
+  .checklist { display: flex; flex-direction: column; gap: 2px; }
+  .check-grid { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 520px) {
+    .check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
+  }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 9px 2px; cursor: pointer; user-select: none; -webkit-user-select: none; transition: transform .12s ease-out; }
+  .check-item:active { transform: scale(.985); }
+  .check-item input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .check-box { flex: 0 0 auto; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px; border: 1.5px solid var(--quiet); display: grid; place-items: center; transition: background .15s ease-out, border-color .15s ease-out; }
+  .check-box::after { content: ''; width: 11px; height: 6px; margin-top: -3px; border-left: 2px solid var(--on-key); border-bottom: 2px solid var(--on-key); transform: rotate(-45deg) scale(0); transition: transform .15s ease-out; }
+  .check-item input:checked + .check-box { background: var(--key); border-color: var(--key); }
+  .check-item input:checked + .check-box::after { transform: rotate(-45deg) scale(1); }
+  .check-item input:focus-visible + .check-box { outline: 2px solid var(--key); outline-offset: 2px; }
+  .check-text { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.5; }
+  .check-desc { display: block; margin-top: 2px; font-size: 12px; line-height: 1.45; font-weight: 500; color: var(--quiet); }
+  .check-item input:checked + .check-box + .check-text { color: var(--quiet); }
+
+  /* ---------- fields ---------- */
+  .fields { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .fields.tight { gap: 10px; }
+  @media (min-width: 620px) {
+    .fields.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field.span-2 { grid-column: 1 / -1; }
+  .field label, .field .field-label { font-size: 13.5px; font-weight: 700; line-height: 1.4; }
+  .field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .link-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; font-size: 12.5px; font-weight: 700; color: var(--quiet); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  .control { display: block; width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; border: 0; border-radius: var(--r-part); background: var(--fill); color: var(--text); font-size: 15px; font-weight: 500; line-height: 1.45; outline: none; -webkit-appearance: none; appearance: none; }
+  .control::placeholder { color: var(--faint); font-weight: 400; }
+  .control:focus { box-shadow: 0 0 0 2px var(--key); }
+  select.control {
+    padding-right: 36px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--quiet) 50%), linear-gradient(135deg, var(--quiet) 50%, transparent 50%);
+    background-position: calc(100% - 19px) 50%, calc(100% - 14px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    background-origin: border-box;
+  }
+  .range { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--key); }
+
+  .fault-row { display: flex; align-items: center; gap: 10px; }
+  .fault-row .range { flex: 1 1 auto; min-width: 0; }
+  .fault-input { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; font-size: 14px; font-weight: 700; }
+  .fault-input .control { width: 74px; text-align: right; padding: 10px 8px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--fill); font-size: 13px; font-weight: 700; color: var(--text); }
+  .chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+
+  .subblock { margin-top: 14px; }
+  .subblock-head { margin: 0 0 8px; font-size: 13px; font-weight: 800; }
+
+  .info-box { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-part); background: var(--fill); font-size: 13px; line-height: 1.55; }
+  .info-box b { font-weight: 800; }
+  .info-box .ib-sub { display: block; margin-top: 3px; font-size: 12px; color: var(--quiet); }
+
+  .warn-box { margin: 10px 0 0; padding: 11px 12px; border-radius: var(--r-part); background: var(--warn-bg); color: var(--amber); font-size: 13px; font-weight: 600; line-height: 1.55; }
+  .warn-box p { margin: 0; }
+  .warn-box p + p { margin-top: 4px; }
+
+  .bac-display { display: flex; align-items: baseline; justify-content: center; gap: 4px; margin: 2px 0 0; }
+  .bac-num { font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+  .bac-unit { font-size: 18px; font-weight: 700; color: var(--quiet); }
+  .bac-tier { margin: 0 0 4px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+
+  /* ---------- summary tiles & calc list ---------- */
+  .verdict-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 0; }
+  .verdict-tag { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 14.5px; font-weight: 800; line-height: 1.3; }
+  .verdict-tag.cancel { background: var(--red); color: var(--on-key); }
+  .verdict-tag.muted { background: var(--fill); color: var(--quiet); }
+  .verdict-sub { font-size: 13px; font-weight: 600; color: var(--quiet); }
+
+  .sum-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .sum-tile { padding: 12px 14px; border-radius: var(--r-part); background: var(--fill); min-width: 0; }
+  .sum-tile.wide { grid-column: 1 / -1; }
+  .sum-tile.accent { background: var(--key); color: var(--on-key); }
+  .sum-label { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+  .sum-label em { font-style: normal; opacity: .85; }
+  .sum-tile.accent .sum-label { color: var(--on-key); opacity: .82; }
+  .sum-value { display: block; margin-top: 2px; font-size: 18px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; }
+  .sum-value.range { font-size: 16.5px; }
+  .sum-value.sm { font-size: 15px; line-height: 1.42; }
+  .sum-sub { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.5; color: var(--quiet); }
+  .sum-tile.accent .sum-sub { color: var(--on-key); opacity: .82; }
+  .calc-list { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .calc-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; line-height: 1.5; }
+  .calc-list li + li { padding-top: 6px; border-top: 1px solid var(--rule); }
+  .calc-list .k { color: var(--quiet); min-width: 0; }
+  .calc-list .k small { display: block; font-size: 11.5px; line-height: 1.45; }
+  .calc-list .v { font-weight: 700; text-align: right; white-space: nowrap; }
+  .calc-list li.big .v { font-size: 15px; }
+  .calc-list li.minus .v { color: var(--red); }
+  .calc-list li.total { border-top: 2px solid var(--text); padding-top: 8px; margin-top: 2px; }
+  .calc-list li.total .k { color: var(--text); font-weight: 800; }
+  .calc-list li.na .v { color: var(--quiet); font-weight: 600; }
+  #dui-crim-list li, #dui-admin-list li { flex-wrap: wrap; }
+  #dui-crim-list .v, #dui-admin-list .v { white-space: normal; text-align: right; max-width: 100%; }
+  #dui-crim-list li .k, #dui-admin-list li .k { flex: 1 1 auto; }
+
+  .basis-block { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .basis-block:first-of-type { margin-top: 4px; padding-top: 0; border-top: 0; }
+  .basis-h { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; }
+
+  /* ---------- segmented ---------- */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-part); background: var(--fill); }
+  .seg.seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .seg-opt { position: relative; display: block; cursor: pointer; min-width: 0; }
+  .seg-opt input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .seg-opt span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 6px; border-radius: 9px; font-size: 13.5px; font-weight: 700; color: var(--quiet); text-align: center; line-height: 1.3; transition: background .15s ease-out, color .15s ease-out; }
+  .seg.seg-3 .seg-opt span { font-size: 12.5px; padding: 4px; }
+  .seg-opt input:checked + span { background: var(--key); color: var(--on-key); }
+
+  /* ---------- guide list ---------- */
+  .guide-list { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .guide-list li { position: relative; padding-left: 11px; font-size: 12.5px; line-height: 1.55; }
+  .guide-list li::before { content: ''; position: absolute; left: 1px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--quiet); }
+  .guide-progress { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .guide-progress.done { color: var(--text); }
+
+  details.faq { border-top: 1px solid var(--rule); }
+  details.faq:first-of-type { border-top: 0; }
+  details.faq summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 44px; padding: 12px 2px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 800; letter-spacing: -.01em; line-height: 1.45; }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after { content: '＋'; flex: 0 0 auto; font-size: 17px; font-weight: 600; color: var(--quiet); line-height: 1.2; }
+  details.faq[open] summary::after { content: '－'; }
+  .faq-body { padding: 0 2px 14px; font-size: 13px; line-height: 1.68; }
+  .faq-body p { margin: 0 0 8px; }
+  .faq-body ul { margin: 0 0 8px; padding-left: 18px; }
+  .faq-body li { margin-bottom: 4px; }
+  .faq-body strong { font-weight: 800; }
+  .faq-body .law { font-size: 12px; color: var(--quiet); }
+
+  /* ---------- actions ---------- */
+  .btn-primary { width: 100%; max-width: 560px; height: 50px; border-radius: 14px; background: var(--key); color: var(--on-key); font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-doc { height: 46px; border-radius: var(--r-part); font-size: 13.5px; font-weight: 800; }
+  .btn-primary.btn-doc { max-width: none; }
+  .btn-secondary { display: flex; align-items: center; justify-content: center; height: 46px; padding: 0 12px; border-radius: var(--r-part); background: var(--fill); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; text-align: center; transition: transform .12s ease-out, background .15s ease-out; }
+  .btn-secondary:active { transform: scale(.97); }
+  .doc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+  /* ---------- footer ---------- */
+  .foot { margin: 16px 4px 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+  .foot p { margin: 0; }
+  .foot p.required { font-weight: 700; color: var(--text); }
+
+  /* ---------- bottom bar & toast ---------- */
+  .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: center; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--ground); }
+  .bottom-bar .btn-primary { flex: 1 1 auto; }
+  .btn-bottom-back { flex: 0 0 auto; height: 50px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 800; }
+  .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 50; max-width: calc(100% - 32px); padding: 11px 18px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 14px; font-weight: 600; text-align: center; opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .18s ease-out, transform .18s ease-out; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (min-width: 1000px) {
+    .bottom-bar { display: none; }
+    .toast { bottom: 24px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .001ms !important; }
+  }
+
+  /* ---------- print sheet ---------- */
+  .print-sheet { display: none; }
+  @page { size: A4; margin: 14mm 15mm 13mm 15mm; }
+  @media print {
+    html { color-scheme: light !important; }
+    html, body { background: #FFFFFF !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; }
+    body { padding-bottom: 0 !important; word-break: keep-all; overflow-wrap: break-word; }
+    body > *:not(#printSheet) { display: none !important; }
+    #printSheet {
+      display: block !important;
+      font-family: "Batang", "바탕", "Nanum Myeongjo", "Noto Serif KR", serif;
+      font-size: 10.5pt; font-weight: 400; line-height: 1.5; color: #000000; text-align: left;
+    }
+    #printSheet .pr-title { margin: 0 0 1.2mm; text-align: center; font-size: 18pt; font-weight: 700; letter-spacing: .2em; padding-left: .2em; line-height: 1.3; }
+    #printSheet .pr-date { margin: 0 0 3.5mm; text-align: center; font-size: 9pt; }
+    #printSheet .pr-h { margin: 3.5mm 0 1.2mm; font-size: 11.5pt; font-weight: 700; border-bottom: 1.2pt solid #000; padding-bottom: .8mm; break-after: avoid; page-break-after: avoid; }
+    #printSheet table { width: 100%; border-collapse: collapse; margin: 0 0 1.5mm; }
+    #printSheet th, #printSheet td { border: .6pt solid #000; padding: 1.2mm 2mm; font-size: 9.5pt; text-align: left; vertical-align: top; }
+    #printSheet th { width: 32%; font-weight: 700; }
+    #printSheet tr { break-inside: avoid; page-break-inside: avoid; }
+    #printSheet .pr-total td { font-weight: 700; }
+    #printSheet .pr-list { margin: 0 0 1.5mm; padding-left: 5mm; font-size: 9.5pt; }
+    #printSheet .pr-list li { margin-bottom: .8mm; }
+    #printSheet .pr-note { margin: 3mm 0 0; font-size: 8.5pt; line-height: 1.5; }
+  }
+</style>
+<style>
+/* hub back link */
+.hub-back{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;padding:5px 11px;border-radius:999px;background:var(--fill,rgba(127,127,127,.1));color:var(--quiet,#5F656D);font-size:12.5px;font-weight:600;text-decoration:none;line-height:1.2}
+.hub-back:hover{opacity:.72}
+.hub-back:focus-visible{outline:2px solid var(--text,#111);outline-offset:2px}
+</style>
+</head>
+<body class="view-form tab-accident">
+<div class="wrap">
+<a href="../" class="hub-back" aria-label="전체 앱 목록으로 돌아가기">← 전체 앱 목록으로 돌아가기</a>
+  <header class="top">
+    <div class="brand">
+      <h1>교통사고·음주운전 예상 계산기</h1>
+      <p class="sub">합의금은 약관·소송 기준 비교, 음주운전은 처벌·면허 처분과 구제 절차까지</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-key-sm" id="btn-example">예시 채우기</button>
+      <button type="button" class="btn-quiet" id="btn-reset">초기화</button>
+    </div>
+  </header>
+
+  <div class="doc-tabs" role="tablist" aria-label="계산기 선택">
+    <button type="button" class="doc-tab" role="tab" id="tab-accident" data-tab="accident" aria-selected="true" aria-controls="panel-accident"><span class="doc-tab-ico" aria-hidden="true">🚗</span>교통사고 합의금</button>
+    <button type="button" class="doc-tab" role="tab" id="tab-dui" data-tab="dui" aria-selected="false" aria-controls="panel-dui"><span class="doc-tab-ico" aria-hidden="true">🚨</span>음주운전 처벌·구제</button>
+  </div>
+
+  <div class="view-toggle" role="group" aria-label="화면 전환">
+    <button type="button" class="view-btn" data-view="form" aria-pressed="true">입력</button>
+    <button type="button" class="view-btn" data-view="result" aria-pressed="false">결과</button>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PANEL 1 : 교통사고 합의금                                      -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="panel-accident" role="tabpanel" aria-labelledby="tab-accident">
+    <div class="layout">
+      <div class="col-form">
+        <section class="card">
+          <h2 class="card-title">상해 급수</h2>
+          <p class="card-sub">진단서의 상해명·수술 여부로 정해집니다(자동차손해배상 보장법 시행령 별표 1). 진단 주수와는 다릅니다.</p>
+          <div class="field">
+            <label for="f-acc-grade">상해 급수 선택</label>
+            <select class="control" id="f-acc-grade" data-field="acc.grade" autocomplete="off"></select>
+          </div>
+          <div class="info-box" id="acc-grade-info" aria-live="polite"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">치료 기간</h2>
+          <p class="card-sub">입원 일수는 휴업손해에, 통원 일수는 통원교통비(1일 8,000원)에 반영됩니다.</p>
+          <div class="fields two">
+            <div class="field">
+              <label for="f-acc-hosp">입원 일수</label>
+              <input class="control" id="f-acc-hosp" data-field="acc.hosp" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 3" value="3">
+            </div>
+            <div class="field">
+              <label for="f-acc-visit">통원 일수 <span class="opt">(진료받은 날)</span></label>
+              <input class="control" id="f-acc-visit" data-field="acc.visit" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 12" value="12">
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">소득</h2>
+          <p class="card-sub">휴업손해는 소득 증빙이 있을 때 인정됩니다. 주부(가사종사자)는 일용근로자 임금을, 무직·학생은 수입 감소가 없는 것으로 봅니다.</p>
+          <div class="seg seg-3" role="radiogroup" aria-label="소득 유형">
+            <label class="seg-opt"><input type="radio" name="acc-income-mode" data-field="acc.incomeMode" value="input" checked><span>직장·사업 소득</span></label>
+            <label class="seg-opt"><input type="radio" name="acc-income-mode" data-field="acc.incomeMode" value="house"><span>주부(가사종사자)</span></label>
+            <label class="seg-opt"><input type="radio" name="acc-income-mode" data-field="acc.incomeMode" value="none"><span>무직·학생</span></label>
+          </div>
+          <div id="acc-income-input-wrap" class="subblock">
+            <div class="field">
+              <label for="f-acc-income">월 소득 <span class="opt">(세전)</span></label>
+              <input class="control" id="f-acc-income" data-field="acc.income" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 3,000,000" value="3,000,000">
+              <p class="note" id="acc-income-note">월 소득 ÷ 30일을 1일 수입감소액으로 계산합니다.</p>
+            </div>
+          </div>
+          <p class="note" id="acc-house-note" hidden></p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">과실 비율</h2>
+          <p class="card-sub">내 과실이 20%라면 손해액의 20%를 뺍니다. 과실비율에 다툼이 있으면 자동차사고 과실비율 분쟁심의위원회 심의를 검토할 수 있습니다.</p>
+          <div class="fault-row">
+            <input class="range" id="f-acc-fault-range" data-field="acc.fault" type="range" min="0" max="100" step="1" value="20" aria-label="과실 비율 슬라이더">
+            <div class="fault-input"><input class="control" id="f-acc-fault" data-field="acc.fault" type="text" inputmode="numeric" autocomplete="off" value="20" aria-label="과실 비율"><span>%</span></div>
+          </div>
+          <div class="chips" id="acc-fault-chips" role="group" aria-label="과실 비율 빠른 선택">
+            <button type="button" class="chip" data-fault="0">0%</button>
+            <button type="button" class="chip" data-fault="10">10%</button>
+            <button type="button" class="chip" data-fault="20">20%</button>
+            <button type="button" class="chip" data-fault="30">30%</button>
+            <button type="button" class="chip" data-fault="50">50%</button>
+          </div>
+          <p class="note" id="acc-fault-note"></p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">향후 치료비 · 후유장해 <span class="opt">(선택)</span></h2>
+          <p class="card-sub">객관적으로 인정되는 금액만 입력하세요. 모르는 항목은 비워 두어도 됩니다.</p>
+          <div class="fields">
+            <div class="field">
+              <label for="f-acc-future">향후 치료비 예상</label>
+              <input class="control" id="f-acc-future" data-field="acc.future" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1,000,000">
+              <p class="note">약관상 향후치료비는 1~11급이 대상입니다. 12~14급(경상환자)은 2026. 9. 10. 이후 사고부터 적용되는 개정 표준약관에서 향후치료비 대신 실제 치료비만 보상합니다.</p>
+            </div>
+            <div class="field">
+              <span class="field-label">후유장해 유무</span>
+              <label class="check-item">
+                <input type="checkbox" data-check="acc.disability">
+                <span class="check-box" aria-hidden="true"></span>
+                <span class="check-text">후유장해(노동능력상실)가 남았어요<span class="check-desc">치료가 끝난 뒤에도 장해가 남은 경우에만 체크하세요.</span></span>
+              </label>
+            </div>
+            <div class="fields two" id="acc-disability-wrap" hidden>
+              <div class="field">
+                <label for="f-acc-rate">노동능력상실률 <span class="opt">(%)</span></label>
+                <input class="control" id="f-acc-rate" data-field="acc.rate" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 10">
+              </div>
+              <div class="field">
+                <span class="field-label">판정 당시 연령</span>
+                <label class="check-item">
+                  <input type="checkbox" data-check="acc.age65">
+                  <span class="check-box" aria-hidden="true"></span>
+                  <span class="check-text">65세 이상이에요</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <p class="note" id="acc-disability-note" hidden></p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">기준과 주의사항</h2>
+          <p class="card-sub">제목을 누르면 자세한 내용이 열립니다.</p>
+          <details class="faq">
+            <summary>상해 급수는 어떻게 정해지나요?</summary>
+            <div class="faq-body">
+              <p>상해 급수는 진단 주수가 아니라 <strong>자동차손해배상 보장법 시행령 별표 1</strong>의 상해 내용(진단명·손상 부위·수술 여부)으로 정합니다. 같은 전치 2주라도 진단명에 따라 급수가 달라지고, 같은 급수면 입원·통원 일수와 관계없이 약관 위자료는 같습니다.</p>
+              <p>여러 부위를 다쳤을 때는 가장 높은 급수부터 하위 3등급 사이의 상해가 겹치면 한 등급 올려 적용하는 ‘병급’ 규정이 있습니다. 보험사에 <strong>적용 급수와 근거 진단명, 약관상 위자료 산출내역</strong>을 서면으로 요청해 확인해 보세요.</p>
+              <p class="law">근거: 자동차손해배상 보장법 시행령 별표 1, 자동차보험 표준약관 별표 1</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>휴업손해는 어떤 경우에 인정되나요?</summary>
+            <div class="faq-body">
+              <p>약관상 휴업손해는 <strong>실제 수입 감소액의 85%</strong>(1일 수입감소액 × 휴업일수 × 85/100)이며, 급여명세서·원천징수영수증 등 관계 서류로 소득 감소를 증명해야 인정됩니다.</p>
+              <ul>
+                <li>휴업일수는 상해 정도를 감안해 치료 기간 범위에서 인정합니다. 이 계산기는 입력한 <strong>입원 일수</strong>를 기준으로 계산합니다.</li>
+                <li>가사종사자는 일용근로자 임금을 수입감소액으로 봅니다.</li>
+                <li>무직자·학생·연금생활자 등은 수입의 감소가 없는 것으로 봅니다.</li>
+                <li>취업가능연한(원칙 65세)을 넘으면 휴업일수를 산정하지 않는 것이 원칙입니다.</li>
+              </ul>
+              <p class="law">근거: 자동차보험 표준약관 별표 1 부상 3.</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>향후치료비와 12~14급 경상환자 기준</summary>
+            <div class="faq-body">
+              <p>약관상 향후치료비는 <strong>1급부터 11급</strong> 피해자에 대해 장래 치료에 필요하다고 객관적으로 인정되는 비용을 지급합니다.</p>
+              <p>12~14급(경상환자)은 사상일부터 4주 동안 실제 치료비, 진단서상 추가 치료가 필요한 기간, 8주를 넘는 치료는 검토·심의를 거친 기간의 실제 치료비만 보상하는 구조입니다(2026. 9. 10. 이후 사고부터 적용).</p>
+              <p class="law">근거: 자동차보험 표준약관 별표 1 부상 1.다, 1.나.(4)</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>소송(법원) 기준과 합의 기준은 어떻게 다른가요?</summary>
+            <div class="faq-body">
+              <p>보험사는 자동차보험 표준약관 별표 1의 지급기준으로 계산합니다. 소송(민사조정·중재 포함)이 제기되면 표준약관 제10조 제2항에 따라 <strong>법원의 확정판결 등에 따라 배상해야 할 금액</strong>이 지급기준이 됩니다.</p>
+              <p>법원은 위자료를 정해진 표 없이 상해 정도·치료 경과·사고 경위·과실 등을 참작해 재량으로 정합니다(대법원 2004다66001 등). 서울중앙지방법원 교통·산재 전담 재판부 기준은 위자료 기준금액에 과실비율의 10분의 6만 반영하는 예를 보여 줍니다.</p>
+              <p>소송은 시간과 비용, 신체감정이 따르므로 항상 유리한 것은 아닙니다. 이 계산기의 ‘소송(법원) 기준 참고’는 공개 판결례와 실무 경향을 바탕으로 한 <strong>참고 범위</strong>입니다.</p>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <div class="col-result">
+        <section class="card result-hero">
+          <h2 class="card-title">예상 합의금 범위</h2>
+          <p class="card-sub" id="acc-hero-sub">입력 내용이 바뀌면 바로 계산됩니다.</p>
+          <div class="sum-grid">
+            <div class="sum-tile">
+              <span class="sum-label">보험사 초기 제시 예상 <em>약관 기준</em></span>
+              <span class="sum-value" id="acc-policy-total">—</span>
+              <span class="sum-sub" id="acc-policy-sub"></span>
+            </div>
+            <div class="sum-tile">
+              <span class="sum-label">소송(법원) 기준 참고</span>
+              <span class="sum-value range" id="acc-court-total">—</span>
+              <span class="sum-sub">위자료는 재판부 재량 참고 범위</span>
+            </div>
+            <div class="sum-tile wide accent">
+              <span class="sum-label">적정 합의 목표 범위</span>
+              <span class="sum-value range" id="acc-target">—</span>
+              <span class="sum-sub">약관 산정액을 기준선으로, 항목별 근거와 함께 이 범위를 목표로 협상해 보세요.</span>
+            </div>
+          </div>
+          <div class="doc-actions">
+            <button type="button" class="btn-primary btn-doc" id="btn-copy-acc">요약 복사</button>
+            <button type="button" class="btn-secondary btn-doc btn-print" id="btn-print-acc">🖨️ 인쇄·PDF</button>
+          </div>
+          <div class="warn-box" id="acc-warn" role="alert" hidden></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">항목별 산출 내역</h2>
+          <div class="basis-block">
+            <h3 class="basis-h">보험사 약관 기준 <span class="opt">표준약관 별표 1</span></h3>
+            <ul class="calc-list" id="acc-policy-list"></ul>
+          </div>
+          <div class="basis-block">
+            <h3 class="basis-h">소송(법원) 기준 참고 <span class="opt">재판부 재량</span></h3>
+            <ul class="calc-list" id="acc-court-list"></ul>
+          </div>
+          <p class="note">소송 기준은 재산손해(휴업손해·통원교통비·향후치료비)에 과실비율을 그대로 반영하고, 위자료에는 과실비율의 60%만 참작하는 예(서울중앙지방법원 기준)를 적용했습니다. 법원은 사정에 따라 위자료를 가중·감액할 수 있습니다.</p>
+        </section>
+      </div>
+    </div>
+    <footer class="foot">
+      <p>자동차보험 표준약관 별표 1과 공개 판결례를 바탕으로 한 참고용 시뮬레이션입니다. 실제 보험금·합의금은 과실비율, 실제 발생한 치료비, 소득 증빙, 후유장해 판정, 판결·조정 결과에 따라 달라집니다.</p>
+    </footer>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PANEL 2 : 음주운전 처벌 · 면허구제                             -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="panel-dui" role="tabpanel" aria-labelledby="tab-dui" hidden>
+    <div class="layout">
+      <div class="col-form">
+        <section class="card">
+          <h2 class="card-title">측정 결과</h2>
+          <p class="card-sub">혈중알코올농도 0.03% 이상이면 음주운전에 해당합니다(도로교통법 제44조 제4항).</p>
+          <div class="seg" role="radiogroup" aria-label="측정 결과 유형">
+            <label class="seg-opt"><input type="radio" name="dui-mode" data-field="dui.mode" value="bac" checked><span>수치 측정</span></label>
+            <label class="seg-opt"><input type="radio" name="dui-mode" data-field="dui.mode" value="refuse"><span>측정 거부</span></label>
+          </div>
+          <div id="dui-bac-wrap" class="subblock">
+            <div class="bac-display"><span class="bac-num" id="dui-bac-show">0.050</span><span class="bac-unit">%</span></div>
+            <p class="bac-tier" id="dui-bac-tier">0.03% 이상 0.08% 미만</p>
+            <input class="range" id="f-dui-bac-range" data-field="dui.bac" type="range" min="0.030" max="0.300" step="0.001" value="0.05" aria-label="혈중알코올농도 슬라이더">
+            <div class="field">
+              <label for="f-dui-bac">혈중알코올농도 직접 입력 <span class="opt">(%)</span></label>
+              <input class="control" id="f-dui-bac" data-field="dui.bac" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 0.05" value="0.05">
+            </div>
+            <div class="chips" id="dui-bac-chips" role="group" aria-label="혈중알코올농도 빠른 선택">
+              <button type="button" class="chip" data-bac="0.04">0.04%</button>
+              <button type="button" class="chip" data-bac="0.06">0.06%</button>
+              <button type="button" class="chip" data-bac="0.09">0.09%</button>
+              <button type="button" class="chip" data-bac="0.15">0.15%</button>
+              <button type="button" class="chip" data-bac="0.25">0.25%</button>
+            </div>
+            <p class="note">0.03% 이상 0.08% 미만은 면허 정지(벌점 100점), 0.08% 이상은 면허 취소 대상입니다. 수치는 소수점 셋째 자리까지 입력할 수 있습니다.</p>
+          </div>
+          <div class="warn-box" id="dui-refuse-note" hidden>측정 거부는 수치와 관계없이 도로교통법 제148조의2 제2항에 따라 1년 이상 5년 이하의 징역 또는 500만원 이상 2천만원 이하의 벌금에 처해지고, 면허가 취소됩니다.</div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">적발 이력</h2>
+          <p class="card-sub">10년 내 다시 위반했는지, 면허 행정처분 기준은 다릅니다.</p>
+          <div class="seg" role="radiogroup" aria-label="적발 횟수">
+            <label class="seg-opt"><input type="radio" name="dui-count" data-field="dui.count" value="first" checked><span>초범</span></label>
+            <label class="seg-opt"><input type="radio" name="dui-count" data-field="dui.count" value="repeat"><span>10년 내 2회 이상</span></label>
+          </div>
+          <p class="note">형사 가중처벌은 음주운전·음주측정거부·음주측정방해로 벌금 이상의 형이 확정된 날부터 10년 내 다시 위반한 경우 적용됩니다(도로교통법 제148조의2 제1항). 면허 행정처분에서는 2001. 6. 30. 이후의 음주운전 전력이 모두 횟수에 들어갑니다.</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">사고 피해</h2>
+          <p class="card-sub">사람을 다치게 한 경우에는 수치와 관계없이 면허가 취소됩니다.</p>
+          <div class="seg seg-3" role="radiogroup" aria-label="사고 피해 유무">
+            <label class="seg-opt"><input type="radio" name="dui-accident" data-field="dui.accident" value="none" checked><span>단순 적발</span></label>
+            <label class="seg-opt"><input type="radio" name="dui-accident" data-field="dui.accident" value="property"><span>대물사고</span></label>
+            <label class="seg-opt"><input type="radio" name="dui-accident" data-field="dui.accident" value="injury"><span>치상·위험운전치상</span></label>
+          </div>
+          <p class="note">치상(사람을 다치게 한 경우)에는 특정범죄가중처벌법 제5조의11(위험운전치상: 1년 이상 15년 이하 징역 또는 1천만원 이상 3천만원 이하 벌금)이 함께 적용됩니다.</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">생계형 운전 여부</h2>
+          <p class="card-sub">운전이 가족 생계 유지의 중요한 수단인지 알려 주세요(화물·택시·영업직·방문서비스 등).</p>
+          <div class="seg" role="radiogroup" aria-label="생계형 운전 여부">
+            <label class="seg-opt"><input type="radio" name="dui-job" data-field="dui.job" value="normal" checked><span>아니오</span></label>
+            <label class="seg-opt"><input type="radio" name="dui-job" data-field="dui.job" value="living"><span>예(생계형)</span></label>
+          </div>
+          <p class="note">운전이 가족 생계 유지의 중요한 수단이고, 0.1% 이하 · 인적 피해 없음 · 과거 5년 내 음주운전 전력 없음 · 측정에 응함에 해당하면 이의신청으로 처분이 감경될 수 있습니다.</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">초기 수사·양형자료 준비 체크리스트</h2>
+          <p class="card-sub">항목을 누르면 체크가 저장됩니다. 첫 조사 전에 준비해 둘 자료입니다.</p>
+          <p class="guide-progress" id="dui-prep-progress">0 / 12 완료</p>
+          <div class="checklist check-grid" id="dui-prep-list"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">기준과 주의사항</h2>
+          <p class="card-sub">제목을 누르면 자세한 내용이 열립니다.</p>
+          <details class="faq">
+            <summary>혈중알코올농도 구간별 형사 처벌</summary>
+            <div class="faq-body">
+              <p>도로교통법 제148조의2 제3항(초범)은 세 구간으로 나뉩니다.</p>
+              <ul>
+                <li>0.03% 이상 0.08% 미만: 1년 이하 징역 또는 500만원 이하 벌금</li>
+                <li>0.08% 이상 0.2% 미만: 1년 이상 2년 이하 징역 또는 500만원 이상 1천만원 이하 벌금</li>
+                <li>0.2% 이상: 2년 이상 5년 이하 징역 또는 1천만원 이상 2천만원 이하 벌금</li>
+                <li>측정 거부·음주측정방해: 1년 이상 5년 이하 징역 또는 500만원 이상 2천만원 이하 벌금(제2항)</li>
+              </ul>
+              <p class="law">근거: 도로교통법 제148조의2 제2항·제3항</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>10년 내 재범 가중처벌이란?</summary>
+            <div class="faq-body">
+              <p>음주운전·측정거부·음주측정방해로 <strong>벌금 이상의 형을 선고받고 그 형이 확정된 날부터 10년 내</strong> 다시 위반하면 도로교통법 제148조의2 제1항으로 가중처벌됩니다.</p>
+              <ul>
+                <li>측정거부·방해(또는 0.03% 이상 0.2% 미만): 1년 이상 5년 이하 징역 또는 500만원 이상 2천만원 이하 벌금</li>
+                <li>0.2% 이상: 2년 이상 6년 이하 징역 또는 1천만원 이상 3천만원 이하 벌금</li>
+                <li>측정거부·방해 2회 이상: 1년 이상 6년 이하 징역 또는 500만원 이상 3천만원 이하 벌금</li>
+              </ul>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>면허 정지·취소와 결격기간</summary>
+            <div class="faq-body">
+              <p>0.03% 이상 0.08% 미만에서 사고가 없고 전력이 없으면 벌점 100점, <strong>면허 정지 100일</strong>입니다. 0.08% 이상이거나, 음주운전으로 사람을 다치게 하거나, 전력이 있는 사람이 다시 0.03% 이상으로 운전하거나, 측정을 거부하면 <strong>면허가 취소</strong>됩니다(도로교통법 제93조, 시행규칙 별표 28).</p>
+              <ul>
+                <li>음주운전·측정거부로 처음 취소(사고 없음): 결격기간 1년</li>
+                <li>음주운전·측정거부·측정방해 2회 이상, 음주운전 중 교통사고: 결격기간 2년</li>
+                <li>음주운전 교통사고 2회 이상: 결격기간 3년</li>
+                <li>사람을 사상한 뒤 구호·신고 없이 떠남, 사망사고: 결격기간 5년</li>
+              </ul>
+              <p>결격기간은 원칙적으로 면허가 취소된 날부터 셉니다. 기간이 끝나도 특별교통안전 의무교육을 받아야 면허를 다시 받을 수 있습니다.</p>
+              <p class="law">근거: 도로교통법 제82조 제2항, 제93조</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>이의신청·행정심판 기한과 절차</summary>
+            <div class="faq-body">
+              <ul>
+                <li><strong>이의신청</strong>: 처분을 받은 날부터 60일 이내 시·도경찰청장에게(운전면허행정처분 이의심의위원회 심의) — 도로교통법 제94조</li>
+                <li><strong>행정심판</strong>: 처분이 있음을 안 날부터 90일, 처분이 있은 날부터 180일 이내 — 행정심판법 제27조</li>
+                <li><strong>행정소송</strong>: 면허 취소처분은 행정심판을 먼저 거쳐야 하며(도로교통법 제142조), 재결서를 받은 날부터 90일 이내 제기</li>
+                <li>이의신청을 해도 행정심판 90일 기한은 멈추지 않으니 기한을 함께 관리해야 합니다.</li>
+                <li>행정심판·행정소송과 함께 <strong>집행정지</strong>를 신청해 처분의 효력을 임시로 멈출 수 있습니다.</li>
+              </ul>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>생계형 감경의 요건과 제외 사유</summary>
+            <div class="faq-body">
+              <p>운전이 가족 생계 유지의 중요한 수단이거나, 모범운전자로서 3년 이상 교통봉사활동에 종사했거나, 도주 운전자 검거로 표창을 받은 사람은 이의신청으로 감경을 받을 수 있습니다(시행규칙 별표 28). 다만 다음 사유가 있으면 감경 대상에서 제외됩니다.</p>
+              <ul>
+                <li>혈중알코올농도 0.1% 초과</li>
+                <li>음주운전 중 인적 피해 교통사고</li>
+                <li>음주측정 요구에 불응·도주, 단속 경찰관 폭행</li>
+                <li>과거 5년 내 3회 이상 인적 피해 교통사고 전력</li>
+                <li>과거 5년 내 음주운전 전력</li>
+              </ul>
+              <p>감경되면 취소처분은 처분벌점 110점의 정지처분으로, 정지처분은 집행일수의 1/2로 줄어듭니다.</p>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <div class="col-result">
+        <section class="card result-hero">
+          <h2 class="card-title">처분 예상 요약</h2>
+          <p class="verdict-line"><span class="verdict-tag" id="dui-tag">—</span><span class="verdict-sub" id="dui-tag-sub"></span></p>
+          <div class="sum-grid">
+            <div class="sum-tile wide">
+              <span class="sum-label">형사 처벌 법정형</span>
+              <span class="sum-value sm" id="dui-pen-jail">—</span>
+              <span class="sum-sub" id="dui-pen-fine">—</span>
+            </div>
+            <div class="sum-tile wide">
+              <span class="sum-label">행정 처분</span>
+              <span class="sum-value sm" id="dui-admin-main">—</span>
+              <span class="sum-sub" id="dui-admin-sub">—</span>
+            </div>
+            <div class="sum-tile wide accent">
+              <span class="sum-label">면허구제 가능성</span>
+              <span class="sum-value sm" id="dui-guide-main">—</span>
+              <span class="sum-sub" id="dui-guide-sub">—</span>
+            </div>
+          </div>
+          <div class="doc-actions">
+            <button type="button" class="btn-primary btn-doc" id="btn-copy-dui">요약 복사</button>
+            <button type="button" class="btn-secondary btn-doc btn-print" id="btn-print-dui">🖨️ 인쇄·PDF</button>
+          </div>
+          <div class="warn-box" id="dui-warn" role="alert" hidden></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">형사 처벌 법정형 자세히</h2>
+          <ul class="calc-list" id="dui-crim-list"></ul>
+          <p class="note" id="dui-crim-note"></p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">행정 처분 · 결격기간</h2>
+          <ul class="calc-list" id="dui-admin-list"></ul>
+          <p class="note" id="dui-admin-note"></p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">이의신청 · 행정심판 체크 포인트</h2>
+          <div class="info-box" id="dui-guide-box"></div>
+          <ul class="guide-list" id="dui-guide-list"></ul>
+        </section>
+      </div>
+    </div>
+    <footer class="foot">
+      <p class="required">법령·판례 기준 참고용 시뮬레이션이며 실제 처분·판결은 구체적 사정에 따라 달라집니다.</p>
+      <p>이 페이지는 변호사 상담을 대신하지 않는 참고용 계산 도구입니다. 실제 사건은 측정 경위, 수치, 사고 피해, 전력 등 구체적 사정에 따라 결과가 달라집니다.</p>
+    </footer>
+  </div>
+</div>
+
+<div class="bottom-bar" id="bottomBar">
+  <button type="button" class="btn-secondary btn-bottom-back" id="btn-bottom-back" hidden>← 입력</button>
+  <button type="button" class="btn-primary" id="btn-bottom">결과 보기</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="print-sheet" id="printSheet" aria-hidden="true"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     상수 · 기준 데이터
+     ============================================================ */
+  var PFX = 'tdc_';
+
+  /* 2026년 하반기 일용근로자 임금 = (공사 보통인부 172,698원 + 제조 단순노무종사원 95,767원) / 2 */
+  var DAY_WAGE = 134233;
+  var TRANSIT_PER_DAY = 8000;
+
+  /* 자동차보험 표준약관 별표 1 — 부상 위자료 (상해급수별 정액) */
+  var POLICY_GRADE = { 1: 2000000, 2: 1760000, 3: 1520000, 4: 1280000, 5: 750000, 6: 500000, 7: 400000, 8: 300000, 9: 250000, 10: 200000, 11: 200000, 12: 150000, 13: 150000, 14: 150000 };
+  /* 자동차손해배상 보장법 시행령 별표 1 — 대인배상Ⅰ 부상 한도 */
+  var GRADE_LIMIT = { 1: 30000000, 2: 15000000, 3: 12000000, 4: 10000000, 5: 9000000, 6: 7000000, 7: 5000000, 8: 3000000, 9: 2400000, 10: 2000000, 11: 1600000, 12: 1200000, 13: 800000, 14: 500000 };
+  var GRADE_INFO = {
+    1: '수술을 시행한 심장 파열, 고도의 신경학적 증상이 있는 뇌손상 등',
+    2: '수술을 시행한 신장 파열 등',
+    3: '무릎 전·후방 십자인대가 모두 파열된 경우 등',
+    4: '각막 이식술을 시행한 상해 등',
+    5: '안정성 척추체 골절 등',
+    6: '경도 신경학적 증상이 있는 뇌손상(수술) 등',
+    7: '쇄골 골절 등',
+    8: '경도 신경학적 증상이 있는 뇌손상(비수술) 등',
+    9: '단순 늑골 골절 2개 이하, 추간판 탈출증 등',
+    10: '3cm 이상 얼굴 부위 찢김상처 등',
+    11: '뇌진탕, 코뼈 골절(수술하지 않은 경우) 등',
+    12: '척추 염좌, 팔다리 관절의 단순 염좌, 외상 후 급성 스트레스 장애 등',
+    13: '단순 고막 파열, 흉부 타박상(갈비뼈 골절 없음) 등',
+    14: '손발가락 관절 염좌, 팔다리의 단순 타박상 등'
+  };
+  /* 소송(법원) 기준 부상 위자료 참고 범위 — 재판부 재량, 공개 판결례·실무 경향 반영 */
+  var COURT_RANGE = {
+    1: [15000000, 30000000], 2: [10000000, 20000000], 3: [8000000, 15000000], 4: [6000000, 12000000],
+    5: [4000000, 8000000], 6: [3000000, 6000000], 7: [2000000, 5000000], 8: [1500000, 4000000],
+    9: [1000000, 3000000], 10: [800000, 2000000], 11: [600000, 1500000], 12: [300000, 1000000],
+    13: [300000, 800000], 14: [300000, 600000]
+  };
+  /* 표준약관 별표 1 후유장해 위자료 (노동능력상실률 50% 미만 구간별 정액) */
+  var DISABILITY_FIXED = [[45, 4000000], [35, 2400000], [27, 2000000], [20, 1600000], [14, 1200000], [9, 1000000], [5, 800000], [0, 500000]];
+
+  var PREP_ITEMS = [
+    { id: 'video', label: '블랙박스·CCTV 영상 확보', desc: '사고 유무, 충격 정도, 사고 경위 확인' },
+    { id: 'call', label: '대리운전·택시 호출 내역', desc: '음주 전후 카드 결제·메신저 기록도 함께' },
+    { id: 'measure', label: '음주측정 기록 정리', desc: '측정 시각·장소, 입헹굼물 제공 여부, 측정기기' },
+    { id: 'blood', label: '호흡측정·채혈 수치 비교', desc: '수치가 다투어지면 혈액 보관 검사도 검토' },
+    { id: 'apology', label: '반성문 작성', desc: '경위, 반성, 재발방지 계획을 구체적으로' },
+    { id: 'petition', label: '탄원서 확보', desc: '가족·직장동료·지인 등의 서명 탄원서' },
+    { id: 'pledge', label: '금주서약·음주치료 상담', desc: '금주서약서, 음주치료·상담 이수 자료' },
+    { id: 'job', label: '직업·소득 자료', desc: '재직증명서, 급여명세서, 사업자등록증, 업무상 운전 필요성' },
+    { id: 'family', label: '부양가족·고정지출 소명', desc: '가족관계증명서, 건강보험료, 월세·학비 등' },
+    { id: 'agree', label: '피해자 합의·공탁', desc: '대물·인적 피해가 있는 경우 합의서·공탁 자료' },
+    { id: 'insurance', label: '차량·보험 처리 자료', desc: '보험사 통지, 수리 견적, 차량 등록 서류' },
+    { id: 'repeat', label: '과거 음주운전 전력 확인', desc: '형사 10년, 면허처분 2001. 6. 30. 이후 기준' }
+  ];
+
+  var state = { tab: 'accident', view: 'form' };
+  var fieldDefaults = {};
+  var checkDefaults = {};
+
+  /* ============================================================
+     유틸
+     ============================================================ */
+  function $(id) { return document.getElementById(id); }
+  function trimStr(x) { return String(x == null ? '' : x).replace(/^\s+|\s+$/g, ''); }
+  function digitsOnly(x) { return String(x == null ? '' : x).replace(/[^0-9]/g, ''); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtInt(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); }
+  function won(n) { return fmtInt(n) + '원'; }
+  function wonRange(lo, hi) { return fmtInt(lo) + ' ~ ' + fmtInt(hi) + '원'; }
+  function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; }
+
+  function saveLS(key, val) {
+    try {
+      if (val === '' || val == null) localStorage.removeItem(PFX + key);
+      else localStorage.setItem(PFX + key, String(val));
+    } catch (e) {}
+  }
+  function loadLS(key, def) {
+    try {
+      var v = localStorage.getItem(PFX + key);
+      return v === null ? def : v;
+    } catch (e) { return def; }
+  }
+  function saveSS(key, val) {
+    try {
+      if (val === '' || val == null) sessionStorage.removeItem(PFX + key);
+      else sessionStorage.setItem(PFX + key, String(val));
+    } catch (e) {}
+  }
+  function loadSS(key, def) {
+    try {
+      var v = sessionStorage.getItem(PFX + key);
+      return v === null ? def : v;
+    } catch (e) { return def; }
+  }
+
+  function fieldEls(name) { return Array.prototype.slice.call(document.querySelectorAll('[data-field="' + name + '"]')); }
+  function allFields() { return Array.prototype.slice.call(document.querySelectorAll('[data-field]')); }
+  function allChecks() { return Array.prototype.slice.call(document.querySelectorAll('[data-check]')); }
+  function fieldValue(name) {
+    var list = fieldEls(name);
+    if (!list.length) return '';
+    if (list[0].type === 'radio') {
+      for (var i = 0; i < list.length; i++) if (list[i].checked) return list[i].value;
+      return '';
+    }
+    return list[0].value;
+  }
+  function checkEl(name) { return document.querySelector('[data-check="' + name + '"]'); }
+  function isChecked(name) { var el = checkEl(name); return !!(el && el.checked); }
+  function setFieldDOM(name, val) {
+    var list = fieldEls(name);
+    if (!list.length) return;
+    if (list[0].type === 'radio') {
+      list.forEach(function (r) { r.checked = (r.value === val); });
+    } else {
+      list.forEach(function (el) { el.value = (val == null ? '' : val); });
+    }
+  }
+  function setField(name, val) {
+    var v = val == null ? '' : String(val);
+    var list = fieldEls(name);
+    if (list.length && list[0].dataset.amount) {
+      var d = digitsOnly(v);
+      setFieldDOM(name, d ? fmtInt(Number(d)) : '');
+      saveLS('f_' + name, d);
+      return;
+    }
+    if (list.length && list[0].type === 'radio') {
+      list.forEach(function (r) { r.checked = (r.value === v); });
+    } else {
+      list.forEach(function (el) { el.value = v; });
+    }
+    saveLS('f_' + name, v);
+  }
+  function setCheck(name, on) {
+    var el = checkEl(name);
+    if (!el) return;
+    el.checked = !!on;
+    saveLS('c_' + name, on ? '1' : '');
+  }
+  function isWide() {
+    return !!(window.matchMedia && window.matchMedia('(min-width: 1000px)').matches);
+  }
+
+  /* 짝을 이루는 입력(슬라이더 + 직접입력) 값 읽기 */
+  function accFault() {
+    var tx = $('f-acc-fault');
+    if (!tx) return 0;
+    var d = digitsOnly(tx.value);
+    if (d === '') return 0;
+    return Math.max(0, Math.min(100, Number(d)));
+  }
+  function duiBacRaw() {
+    var tx = $('f-dui-bac');
+    if (!tx) return NaN;
+    var s = trimStr(tx.value);
+    if (s === '') return NaN;
+    var n = parseFloat(s);
+    return isFinite(n) ? n : NaN;
+  }
+
+  /* ============================================================
+     계산 1 : 교통사고 합의금
+     ============================================================ */
+  function calcAccident() {
+    var grade = parseInt(fieldValue('acc.grade') || '12', 10);
+    if (!(grade >= 1 && grade <= 14)) grade = 12;
+
+    var hosp = Math.max(0, Math.min(365, Math.round(Number(digitsOnly($('f-acc-hosp').value)) || 0)));
+    var visit = Math.max(0, Math.min(365, Math.round(Number(digitsOnly($('f-acc-visit').value)) || 0)));
+    var mode = fieldValue('acc.incomeMode') || 'input';
+    var income = Number(digitsOnly($('f-acc-income').value)) || 0;
+    var fault = accFault();
+    var futureIn = Number(digitsOnly($('f-acc-future').value)) || 0;
+    var hasDis = isChecked('acc.disability');
+    var rate = 0;
+    if (hasDis) rate = Math.max(0, Math.min(100, num(fieldValue('acc.rate'))));
+    var age65 = hasDis && isChecked('acc.age65');
+
+    var daily = 0, incomeLabel = '';
+    if (mode === 'house') {
+      daily = DAY_WAGE;
+      incomeLabel = '주부(가사종사자) · 일용근로자 임금 1일 ' + won(DAY_WAGE);
+    } else if (mode === 'none') {
+      daily = 0;
+      incomeLabel = '무직·학생 (수입 감소 없음)';
+    } else {
+      daily = income / 30;
+      incomeLabel = '직장·사업 소득 · 월 ' + won(income) + ' (1일 ' + won(daily) + ')';
+    }
+
+    /* --- 보험사 약관 기준 --- */
+    var baseWijaryo = POLICY_GRADE[grade];
+    var disPolicy = 0;
+    var disApplied = false;
+    if (hasDis && rate > 0) {
+      if (rate >= 50) {
+        disPolicy = (age65 ? 40000000 : 45000000) * (rate / 100) * 0.85;
+      } else {
+        for (var i = 0; i < DISABILITY_FIXED.length; i++) {
+          if (rate >= DISABILITY_FIXED[i][0]) { disPolicy = DISABILITY_FIXED[i][1]; break; }
+        }
+      }
+      disApplied = true;
+    }
+    var policyWijaryo = disApplied ? Math.max(disPolicy, baseWijaryo) : baseWijaryo;
+    var policyLeave = daily * hosp * 0.85;
+    var policyTransit = visit * TRANSIT_PER_DAY;
+    var futureEligible = grade <= 11;
+    var policyFuture = futureEligible ? futureIn : 0;
+    var policySub = policyWijaryo + policyLeave + policyTransit + policyFuture;
+    var policyCut = policySub * (fault / 100);
+    var policyTotal = policySub - policyCut;
+
+    /* --- 소송(법원) 기준 참고 --- */
+    var cr = COURT_RANGE[grade];
+    var courtDis = (hasDis && rate > 0) ? 100000000 * (rate / 100) : 0;
+    var courtDisOnly = courtDis;
+    var f6 = 1 - (fault * 0.6 / 100);
+    var courtWijLow = (cr[0] + courtDis) * f6;
+    var courtWijHigh = (cr[1] + courtDis) * f6;
+    var courtLeave = daily * hosp;                 /* 일실수입 100% */
+    var courtTransit = visit * TRANSIT_PER_DAY;
+    var courtFuture = futureIn;
+    var courtProp = courtLeave + courtTransit + courtFuture;
+    var courtPropCut = courtProp * (fault / 100);
+    var courtPropAfter = courtProp - courtPropCut;
+    var courtLow = courtWijLow + courtPropAfter;
+    var courtHigh = courtWijHigh + courtPropAfter;
+
+    var targetLow = Math.min(policyTotal, courtLow);
+    var targetHigh = Math.max(policyTotal, courtHigh);
+
+    return {
+      grade: grade, hosp: hosp, visit: visit, mode: mode, income: income, incomeLabel: incomeLabel, daily: daily,
+      fault: fault, futureIn: futureIn, hasDis: hasDis, rate: rate, age65: age65,
+      baseWijaryo: baseWijaryo, disPolicy: disPolicy, disApplied: disApplied, policyWijaryo: policyWijaryo,
+      policyLeave: policyLeave, policyTransit: policyTransit, policyFuture: policyFuture, futureEligible: futureEligible,
+      policySub: policySub, policyCut: policyCut, policyTotal: policyTotal,
+      courtRange: cr, courtDis: courtDisOnly, courtWijLow: courtWijLow, courtWijHigh: courtWijHigh,
+      courtLeave: courtLeave, courtTransit: courtTransit, courtFuture: courtFuture,
+      courtPropCut: courtPropCut, courtLow: courtLow, courtHigh: courtHigh,
+      targetLow: targetLow, targetHigh: targetHigh
+    };
+  }
+
+  function renderAcc() {
+    var c = calcAccident();
+
+    /* 상해 급수 정보 */
+    var gi = $('acc-grade-info');
+    if (gi) {
+      gi.innerHTML = '<b>' + c.grade + '급</b> · ' + esc(GRADE_INFO[c.grade]) +
+        '<span class="ib-sub">약관 부상 위자료 ' + won(c.baseWijaryo) + ' · 대인배상Ⅰ 부상 한도 ' + won(GRADE_LIMIT[c.grade]) + '</span>';
+    }
+    /* 소득 모드 안내 */
+    var iw = $('acc-income-input-wrap');
+    var hn = $('acc-house-note');
+    if (iw) iw.hidden = (c.mode !== 'input');
+    if (hn) {
+      if (c.mode === 'house') {
+        hn.hidden = false;
+        hn.textContent = '가사종사자는 일용근로자 임금을 수입감소액으로 봅니다. 2026년 하반기 기준 1일 ' + won(DAY_WAGE) +
+          '((보통인부 172,698원 + 단순노무종사원 95,767원) ÷ 2)을 자동 적용했습니다.';
+      } else if (c.mode === 'none') {
+        hn.hidden = false;
+        hn.textContent = '무직자·학생·연금생활자는 수입의 감소가 없는 것으로 보아 약관상 휴업손해가 0원입니다.';
+      } else {
+        hn.hidden = true; hn.textContent = '';
+      }
+    }
+    var inNote = $('acc-income-note');
+    if (inNote) {
+      inNote.textContent = '월 소득 ÷ 30일 = 1일 수입감소액 ' + won(c.daily) + ' · 약관 휴업손해는 입원일수 기준 85% 적용';
+    }
+    var fn = $('acc-fault-note');
+    if (fn) {
+      fn.textContent = '내 과실 ' + c.fault + '% → 손해액의 ' + (100 - c.fault) + '% 반영 (소송 위자료는 과실의 60%만 참작)';
+    }
+    /* 과실 칩 상태 */
+    Array.prototype.forEach.call(document.querySelectorAll('#acc-fault-chips [data-fault]'), function (b) {
+      b.setAttribute('aria-pressed', Number(b.dataset.fault) === c.fault ? 'true' : 'false');
+    });
+    /* 후유장해 영역 */
+    var dw = $('acc-disability-wrap');
+    if (dw) dw.hidden = !c.hasDis;
+    var dn = $('acc-disability-note');
+    if (dn) {
+      if (c.hasDis && c.rate > 0) {
+        dn.hidden = false;
+        dn.textContent = '약관 후유장해 위자료 산정액 ' + won(c.disPolicy) + ' — 부상 위자료(' + won(c.baseWijaryo) + ')보다 크면 그 금액을 적용합니다. 소송 기준 후유장해 위자료는 1억 × 노동능력상실률로 참고 산정합니다.';
+      } else if (c.hasDis) {
+        dn.hidden = false;
+        dn.textContent = '노동능력상실률(%)을 입력하면 후유장해 위자료가 반영됩니다.';
+      } else {
+        dn.hidden = true; dn.textContent = '';
+      }
+    }
+
+    /* 결과 카드 */
+    var pt = $('acc-policy-total'); if (pt) pt.textContent = won(c.policyTotal);
+    var psub = $('acc-policy-sub');
+    if (psub) psub.textContent = '과실 ' + c.fault + '% 상계 후 · 항목 합계 ' + won(c.policySub);
+    var ct = $('acc-court-total'); if (ct) ct.textContent = wonRange(c.courtLow, c.courtHigh);
+    var tg = $('acc-target'); if (tg) tg.textContent = wonRange(c.targetLow, c.targetHigh);
+
+    /* 보험사 약관 내역 */
+    var pl = $('acc-policy-list');
+    if (pl) {
+      var h = '';
+      if (c.disApplied) {
+        h += '<li><span class="k">위자료 <small>부상 ' + won(c.baseWijaryo) + ' / 후유장해 ' + won(c.disPolicy) + ' 중 큰 금액</small></span><span class="v">' + won(c.policyWijaryo) + '</span></li>';
+      } else {
+        h += '<li><span class="k">위자료 <small>' + c.grade + '급 부상 위자료 정액</small></span><span class="v">' + won(c.policyWijaryo) + '</span></li>';
+      }
+      h += '<li><span class="k">휴업손해 <small>1일 ' + won(c.daily) + ' × 입원 ' + c.hosp + '일 × 85%</small></span><span class="v">' + won(c.policyLeave) + '</span></li>';
+      h += '<li><span class="k">통원교통비 <small>' + c.visit + '일 × 8,000원</small></span><span class="v">' + won(c.policyTransit) + '</span></li>';
+      if (c.futureEligible) {
+        h += '<li' + (c.policyFuture === 0 ? ' class="na"' : '') + '><span class="k">향후치료비 <small>1~11급 지급 대상</small></span><span class="v">' + won(c.policyFuture) + '</span></li>';
+      } else {
+        h += '<li class="na"><span class="k">향후치료비 <small>12~14급은 약관상 지급 대상 아님</small></span><span class="v">0원</span></li>';
+      }
+      h += '<li class="minus"><span class="k">과실상계 <small>' + c.fault + '%</small></span><span class="v">-' + won(c.policyCut) + '</span></li>';
+      h += '<li class="big total"><span class="k">보험사 약관 산정액</span><span class="v">' + won(c.policyTotal) + '</span></li>';
+      pl.innerHTML = h;
+    }
+
+    /* 소송 기준 내역 */
+    var cl = $('acc-court-list');
+    if (cl) {
+      var s = '';
+      s += '<li><span class="k">위자료 <small>부상 참고범위 ' + fmtInt(c.courtRange[0]) + '~' + fmtInt(c.courtRange[1]) + '원' +
+        (c.courtDis > 0 ? ' + 후유장해 1억×' + c.rate + '%' : '') + ' · 과실 60%만 참작</small></span><span class="v">' + wonRange(c.courtWijLow, c.courtWijHigh) + '</span></li>';
+      s += '<li><span class="k">휴업손해 <small>1일 ' + won(c.daily) + ' × 입원 ' + c.hosp + '일 × 100%</small></span><span class="v">' + won(c.courtLeave) + '</span></li>';
+      s += '<li><span class="k">통원교통비 <small>' + c.visit + '일 × 8,000원</small></span><span class="v">' + won(c.courtTransit) + '</span></li>';
+      s += '<li' + (c.courtFuture === 0 ? ' class="na"' : '') + '><span class="k">향후치료비 <small>입력한 예상액</small></span><span class="v">' + won(c.courtFuture) + '</span></li>';
+      s += '<li class="minus"><span class="k">과실상계 <small>재산손해 ' + c.fault + '%</small></span><span class="v">-' + won(c.courtPropCut) + '</span></li>';
+      s += '<li class="big total"><span class="k">소송 기준 참고 범위</span><span class="v">' + wonRange(c.courtLow, c.courtHigh) + '</span></li>';
+      cl.innerHTML = s;
+    }
+
+    /* 주의 문구 */
+    var warns = [];
+    if (c.grade >= 12 && c.futureIn > 0) {
+      warns.push('12~14급(경상환자)은 개정 표준약관상 향후치료비 지급 대상이 아닙니다. 약관 기준 계산에는 넣지 않았고, 소송 기준 참고액에는 입력값을 반영했습니다.');
+    }
+    if (c.mode === 'none' && c.hosp > 0) {
+      warns.push('무직·학생·연금생활자는 수입 감소가 없는 것으로 보아 약관상 휴업손해가 0원입니다.');
+    }
+    if (c.mode === 'input' && c.income === 0 && c.hosp > 0) {
+      warns.push('월 소득을 입력하면 휴업손해가 계산됩니다.');
+    }
+    if (c.hasDis && c.rate === 0) {
+      warns.push('후유장해가 있다면 노동능력상실률(%)을 입력해 주세요.');
+    }
+    if (c.fault >= 80) {
+      warns.push('과실 비율이 높아 상계 후 금액이 크게 줄어듭니다. 과실비율에 다툼이 있으면 분쟁심의위원회 심의를 검토해 보세요.');
+    }
+    if (c.hosp + c.visit === 0) {
+      warns.push('입원·통원 일수를 입력하면 휴업손해·통원교통비가 반영됩니다.');
+    }
+    var wbox = $('acc-warn');
+    if (wbox) {
+      if (warns.length) {
+        wbox.hidden = false;
+        wbox.innerHTML = warns.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+      } else {
+        wbox.hidden = true; wbox.innerHTML = '';
+      }
+    }
+  }
+
+  /* ============================================================
+     계산 2 : 음주운전 처벌 · 면허구제
+     ============================================================ */
+  function calcDui() {
+    var mode = fieldValue('dui.mode') || 'bac';
+    var count = fieldValue('dui.count') || 'first';
+    var accident = fieldValue('dui.accident') || 'none';
+    var job = fieldValue('dui.job') || 'normal';
+    var b = duiBacRaw();
+
+    var r = {
+      mode: mode, count: count, accident: accident, job: job,
+      bac: isFinite(b) ? b : 0, bacValid: isFinite(b),
+      valid: true, tierLabel: '', statute: '', jail: '', fine: '',
+      extras: [], adminType: 'none', adminMain: '', disqual: 0, disqualBasis: '',
+      exclusions: [], guideTone: 'info', guideLabel: '', guideText: ''
+    };
+
+    if (mode === 'refuse') {
+      r.tierLabel = '측정 거부';
+      if (count === 'repeat') {
+        r.statute = '도로교통법 제148조의2 제1항 제1호';
+        r.jail = '1년 이상 6년 이하 징역';
+        r.fine = '500만원 이상 3천만원 이하 벌금';
+      } else {
+        r.statute = '도로교통법 제148조의2 제2항 제1호';
+        r.jail = '1년 이상 5년 이하 징역';
+        r.fine = '500만원 이상 2천만원 이하 벌금';
+      }
+      r.adminType = 'cancel';
+      r.adminMain = '면허 취소';
+      r.disqual = (accident !== 'none' || count === 'repeat') ? 2 : 1;
+      if (accident === 'injury') r.disqualBasis = '음주측정거부·음주운전으로 교통사고 — 도로교통법 제82조 제2항 제6호 나목';
+      else if (count === 'repeat') r.disqualBasis = '음주운전·측정거부·측정방해 2회 이상 — 같은 항 제6호 가목';
+      else if (accident === 'property') r.disqualBasis = '음주측정거부로 교통사고(물건 손괴 포함) — 같은 항 제6호 나목';
+      else r.disqualBasis = '음주측정거부로 처음 취소, 사고 없음 — 같은 항 제7호';
+    } else {
+      if (!r.bacValid || r.bac < 0.03) {
+        r.valid = false;
+        r.tierLabel = '0.03% 미만';
+        r.adminType = 'none';
+        r.adminMain = '해당 없음 (0.03% 미만)';
+      } else {
+        var tier = r.bac < 0.08 ? 'low' : (r.bac < 0.2 ? 'mid' : 'high');
+        r.tierLabel = tier === 'low' ? '0.03% 이상 0.08% 미만' : (tier === 'mid' ? '0.08% 이상 0.2% 미만' : '0.2% 이상');
+        if (count === 'repeat') {
+          r.statute = '도로교통법 제148조의2 제1항 ' + (tier === 'high' ? '제2호' : '제3호');
+          r.jail = tier === 'high' ? '2년 이상 6년 이하 징역' : '1년 이상 5년 이하 징역';
+          r.fine = tier === 'high' ? '1천만원 이상 3천만원 이하 벌금' : '500만원 이상 2천만원 이하 벌금';
+        } else {
+          r.statute = '도로교통법 제148조의2 제3항 ' + (tier === 'low' ? '제3호' : (tier === 'mid' ? '제2호' : '제1호'));
+          if (tier === 'low') { r.jail = '1년 이하 징역'; r.fine = '500만원 이하 벌금'; }
+          else if (tier === 'mid') { r.jail = '1년 이상 2년 이하 징역'; r.fine = '500만원 이상 1천만원 이하 벌금'; }
+          else { r.jail = '2년 이상 5년 이하 징역'; r.fine = '1천만원 이상 2천만원 이하 벌금'; }
+        }
+        var adminCancel = (accident === 'injury') || (count === 'repeat') || (r.bac >= 0.08);
+        if (adminCancel) {
+          r.adminType = 'cancel';
+          r.adminMain = '면허 취소';
+          if (accident === 'injury') r.disqualBasis = '음주운전으로 교통사고 — 도로교통법 제82조 제2항 제6호 나목';
+          else if (count === 'repeat') r.disqualBasis = '음주운전·측정거부·측정방해 2회 이상 — 같은 항 제6호 가목';
+          else if (accident === 'property') r.disqualBasis = '음주운전으로 교통사고(물건 손괴 포함) — 같은 항 제6호 나목';
+          else r.disqualBasis = '음주운전으로 처음 취소, 사고 없음 — 같은 항 제7호';
+          r.disqual = (accident === 'injury' || count === 'repeat' || accident === 'property') ? 2 : 1;
+        } else {
+          r.adminType = 'suspend';
+          r.adminMain = '벌점 100점 · 면허 정지 100일';
+        }
+      }
+    }
+
+    /* 추가되는 죄명 */
+    if (accident === 'injury') {
+      r.extras.push({
+        k: '특정범죄가중처벌법 제5조의11 제1항 (위험운전치상)',
+        v: '1년 이상 15년 이하 징역 또는 1천만원 이상 3천만원 이하 벌금'
+      });
+    }
+
+    /* 면허구제 가능성 */
+    var excl = [];
+    if (mode === 'refuse') excl.push('음주측정 거부');
+    else if (r.bac > 0.1) excl.push('혈중알코올농도 0.1% 초과');
+    if (accident === 'injury') excl.push('음주운전 중 인적 피해 교통사고');
+    if (count === 'repeat') excl.push('과거 5년 내 음주운전 전력(재범)');
+    r.exclusions = excl;
+
+    if (!r.valid) {
+      r.guideTone = 'info';
+      r.guideLabel = '처분 대상 아님';
+      r.guideText = '혈중알코올농도가 0.03% 미만이면 도로교통법 제44조 제4항의 음주운전 기준에 해당하지 않아 처분·구제 절차가 필요하지 않습니다. 측정 수치에 다툼이 있으면 전문가와 상담해 보세요.';
+    } else if (job === 'living' && excl.length === 0) {
+      r.guideTone = 'ok';
+      if (r.adminType === 'suspend') {
+        r.guideLabel = '생계형 감경 가능 — 정지 1/2';
+        r.guideText = '운전이 가족 생계 유지의 중요한 수단이어서 이의신청이 받아들여지면 정지기간이 1/2로 줄어 100일 → 50일이 됩니다(처분기준 별표 28).';
+      } else {
+        r.guideLabel = '생계형 감경 가능 — 취소 → 110점 정지';
+        r.guideText = '운전이 가족 생계 유지의 중요한 수단이어서 이의신청이 받아들여지면 취소처분이 처분벌점 110점의 면허 정지처분(약 110일)으로 감경될 수 있습니다(처분기준 별표 28).';
+      }
+    } else if (job === 'living' && excl.length > 0) {
+      r.guideTone = 'warn';
+      r.guideLabel = '감경 제외 사유 있음';
+      r.guideText = '생계형 운전이어도 ' + excl.join(', ') + ' 사유가 있으면 감경이 어렵습니다. 측정 절차·수치의 신뢰성을 다투는 행정심판·행정소송을 검토합니다.';
+    } else if (excl.length > 0) {
+      r.guideTone = 'warn';
+      r.guideLabel = '절차·수치 다툼 중심 검토';
+      r.guideText = '감경 제외 사유(' + excl.join(', ') + ')에 해당할 수 있어, 처분의 절차적 하자나 수치의 신빙성을 다투는 방향을 검토합니다. 운전이 생계의 중요한 수단이라면 생계형 감경 요건도 함께 확인하세요.';
+    } else {
+      r.guideTone = 'info';
+      r.guideLabel = '생계형 감경 검토 가능';
+      r.guideText = '운전이 가족 생계 유지의 중요한 수단이 되는 경우 이의신청(처분 받은 날부터 60일 이내)으로 감경을 신청할 수 있습니다. 현재 조건으로는 감경 제외 사유(0.1% 초과·인적 피해·측정거부·5년 내 전력)에 해당하지 않습니다.';
+    }
+
+    return r;
+  }
+
+  function renderDui() {
+    var r = calcDui();
+    var bacTx = $('f-dui-bac');
+    var bacShow = $('dui-bac-show');
+    var bacTier = $('dui-bac-tier');
+    var bacWrap = $('dui-bac-wrap');
+    var refuseNote = $('dui-refuse-note');
+    var isRefuse = (r.mode === 'refuse');
+
+    if (bacWrap) bacWrap.hidden = isRefuse;
+    if (refuseNote) refuseNote.hidden = !isRefuse;
+    if (!isRefuse) {
+      if (bacShow) bacShow.textContent = r.bacValid ? r.bac.toFixed(3) : '—';
+      if (bacTier) {
+        if (!r.bacValid) bacTier.textContent = '수치를 입력해 주세요';
+        else if (r.bac < 0.03) bacTier.textContent = '0.03% 미만 — 음주운전 기준 미달';
+        else bacTier.textContent = r.tierLabel + (r.count === 'repeat' ? ' · 10년 내 재범 가중' : ' · 초범');
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('#dui-bac-chips [data-bac]'), function (b) {
+        b.setAttribute('aria-pressed', r.bacValid && Math.abs(Number(b.dataset.bac) - r.bac) < 0.0005 ? 'true' : 'false');
+      });
+    }
+
+    var accLabel = r.accident === 'none' ? '사고 없음' : (r.accident === 'property' ? '대물사고' : '치상·위험운전치상');
+    var cntLabel = r.count === 'repeat' ? '10년 내 2회 이상' : '초범';
+    var modeLabel = isRefuse ? '측정 거부' : (r.bacValid ? '혈중알코올농도 ' + r.bac.toFixed(3) + '%' : '수치 미입력');
+
+    /* 꼬리표 */
+    var tag = $('dui-tag'), tagSub = $('dui-tag-sub');
+    if (tag) {
+      tag.classList.remove('cancel', 'muted');
+      if (!r.valid) { tag.textContent = '처분 대상 아님'; tag.classList.add('muted'); }
+      else if (r.adminType === 'cancel') { tag.textContent = '면허 취소'; tag.classList.add('cancel'); }
+      else { tag.textContent = '면허 정지 100일'; }
+    }
+    if (tagSub) {
+      tagSub.textContent = modeLabel + ' · ' + cntLabel + ' · ' + accLabel + ' · ' + (r.job === 'living' ? '생계형 운전' : '생계형 운전 아님');
+    }
+
+    /* 요약 타일 */
+    var pj = $('dui-pen-jail'), pf = $('dui-pen-fine');
+    if (r.valid) {
+      if (pj) pj.textContent = r.jail;
+      if (pf) pf.textContent = r.fine + (r.extras.length ? ' · ' + r.extras[0].k + ' 별도 적용' : '') + ' (' + r.statute + ')';
+    } else {
+      if (pj) pj.textContent = '해당 없음';
+      if (pf) pf.textContent = '혈중알코올농도 0.03% 미만은 음주운전 처벌 대상이 아닙니다.';
+    }
+    var am = $('dui-admin-main'), asb = $('dui-admin-sub');
+    if (am) am.textContent = r.adminMain;
+    if (asb) {
+      if (r.adminType === 'cancel') asb.textContent = '결격기간 ' + r.disqual + '년 · ' + r.disqualBasis;
+      else if (r.adminType === 'suspend') asb.textContent = '도로교통법 시행규칙 별표 28 (벌점 100점 · 1점 = 1일)';
+      else asb.textContent = '도로교통법 제44조 제4항의 0.03% 기준 미달';
+    }
+    var gm = $('dui-guide-main'), gs = $('dui-guide-sub');
+    if (gm) gm.textContent = r.guideLabel;
+    if (gs) gs.textContent = r.guideText;
+
+    /* 형사 처벌 자세히 */
+    var cl = $('dui-crim-list');
+    if (cl) {
+      if (r.valid) {
+        var h = '';
+        h += '<li><span class="k">적용 조문</span><span class="v">' + esc(r.statute) + '</span></li>';
+        h += '<li><span class="k">징역</span><span class="v">' + esc(r.jail) + '</span></li>';
+        h += '<li><span class="k">벌금</span><span class="v">' + esc(r.fine) + '</span></li>';
+        r.extras.forEach(function (ex) {
+          h += '<li><span class="k">' + esc(ex.k) + '</span><span class="v">' + esc(ex.v) + '</span></li>';
+        });
+        cl.innerHTML = h;
+      } else {
+        cl.innerHTML = '<li class="na"><span class="k">형사 처벌</span><span class="v">해당 없음 (0.03% 미만)</span></li>';
+      }
+    }
+    var cn = $('dui-crim-note');
+    if (cn) {
+      cn.textContent = '법정형은 징역과 벌금 중 하나를 선택해 처벌하는 범위이고, 실제 형량은 혈중알코올농도·사고 경위·피해 회복·반성·전력 등을 종합해 정해집니다. 징역형의 집행유예 여부도 양형 요소입니다.';
+    }
+
+    /* 행정 처분 자세히 */
+    var al = $('dui-admin-list');
+    if (al) {
+      var a = '';
+      a += '<li><span class="k">행정 처분</span><span class="v">' + esc(r.adminMain) + '</span></li>';
+      if (r.adminType === 'cancel') {
+        a += '<li><span class="k">결격기간</span><span class="v">' + r.disqual + '년</span></li>';
+        a += '<li><span class="k">근거</span><span class="v">도로교통법 제82조 제2항</span></li>';
+      } else if (r.adminType === 'suspend') {
+        a += '<li><span class="k">결격기간</span><span class="v">없음 (정지처분)</span></li>';
+        a += '<li><span class="k">근거</span><span class="v">도로교통법 제93조, 시행규칙 별표 28</span></li>';
+      } else {
+        a += '<li class="na"><span class="k">처분</span><span class="v">해당 없음</span></li>';
+      }
+      al.innerHTML = a;
+    }
+    var an = $('dui-admin-note');
+    if (an) {
+      if (r.adminType === 'cancel') {
+        an.textContent = '결격기간은 원칙적으로 면허가 취소된 날부터 셉니다. 기간이 끝나도 특별교통안전 의무교육을 받아야 면허를 다시 받을 수 있고, 사상 후 미조치(도주)는 5년, 사망사고는 5년이 적용됩니다. 5년 안에 다시 위반해 취소되면 음주운전 방지장치 부착 조건부 운전면허 대상이 될 수 있습니다.';
+      } else if (r.adminType === 'suspend') {
+        an.textContent = '정지처분은 결격기간이 따로 없습니다. 처분을 받은 날부터 정지기간만큼 운전할 수 없고, 벌점·누산점수가 1년 121점 이상이면 취소로 바뀔 수 있습니다.';
+      } else {
+        an.textContent = '혈중알코올농도 0.03% 미만은 음주운전 단속·처분 대상이 아닙니다. 다만 현장 상황이나 측정 오차에 따라 달라질 수 있습니다.';
+      }
+    }
+
+    /* 면허구제 체크포인트 */
+    var gb = $('dui-guide-box');
+    if (gb) gb.innerHTML = '<b>' + esc(r.guideLabel) + '</b><span class="ib-sub">' + esc(r.guideText) + '</span>';
+    var gl = $('dui-guide-list');
+    if (gl) {
+      var g = [];
+      if (r.valid) {
+        if (r.adminType === 'cancel') {
+          g.push('이의신청: 처분을 받은 날부터 60일 이내 시·도경찰청장에게 (운전면허행정처분 이의심의위원회 심의) — 도로교통법 제94조');
+          g.push('행정심판: 처분이 있음을 안 날부터 90일, 처분이 있은 날부터 180일 이내 — 행정심판법 제27조');
+          g.push('행정소송: 면허 취소처분은 행정심판을 먼저 거쳐야 하며(도로교통법 제142조), 재결서를 받은 날부터 90일 이내 제기');
+        } else {
+          g.push('이의신청: 처분을 받은 날부터 60일 이내 시·도경찰청장에게 (운전면허행정처분 이의심의위원회 심의) — 도로교통법 제94조');
+          g.push('행정심판: 처분이 있음을 안 날부터 90일, 처분이 있은 날부터 180일 이내 — 행정심판법 제27조');
+        }
+        g.push('집행정지: 행정심판·행정소송과 함께 처분의 효력을 임시로 멈추는 신청을 검토할 수 있습니다.');
+        g.push('측정 절차: 측정 전 입헹굼물 제공 여부, 측정 시각·장소·기기, 술에 취한 상태였다고 볼 상당한 이유가 있었는지');
+        g.push('수치의 신빙성: 호흡측정과 채혈 수치의 차이, 위드마크 추정 시 전제 계산');
+        g.push('감경 사유: 생계형 운전, 모범운전자(3년 이상 봉사), 도주 운전자 검거 표창');
+        g.push('재량·비례: 처분기준의 재량권 일탈·남용이나 비례원칙 위반 여부');
+        g.push('기한 관리: 이의신청을 해도 행정심판 90일 기한은 멈추지 않습니다.');
+      } else {
+        g.push('0.03% 미만이면 처분 대상이 아니어서 이의신청·행정심판을 검토할 사안이 아닙니다.');
+        g.push('측정 과정에 문제가 있었다면 측정 기록(시각·장소·입헹굼물·기기)을 먼저 확보해 두세요.');
+      }
+      gl.innerHTML = g.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    }
+
+    /* 주의 문구 */
+    var warns = [];
+    if (r.accident === 'injury') {
+      warns.push('사람을 다치게 한 경우 특정범죄가중처벌법 제5조의11(위험운전치상: 1년 이상 15년 이하 징역 또는 1천만원 이상 3천만원 이하 벌금)이 함께 적용될 수 있고, 면허는 수치와 관계없이 취소됩니다. 사망에 이르게 하면 무기 또는 3년 이상의 징역입니다.');
+    }
+    if (r.accident === 'property' && r.valid) {
+      warns.push('대물사고가 있어도 음주운전 처벌과 면허 처분은 그대로 적용됩니다. 사고 후 조치 없이 떠나면 도로교통법 제151조(5년 이하 징역 또는 2천만원 이하 벌금)가 추가될 수 있습니다.');
+    }
+    if (isRefuse) {
+      warns.push('측정 거부는 수치와 무관하게 구간이 정해지지 않고 곧바로 1년 이상의 징역형 하한이 적용되며, 면허도 취소됩니다.');
+    }
+    if (r.count === 'repeat' && r.valid) {
+      warns.push('벌금 이상의 형이 확정된 날부터 10년 내 재범은 도로교통법 제148조의2 제1항의 가중처벌이 적용됩니다. 면허 행정처분에서는 2001. 6. 30. 이후의 음주운전 전력이 모두 횟수에 들어갑니다.');
+    }
+    if (!isRefuse && r.valid && r.bac >= 0.2) {
+      warns.push('0.2% 이상 구간은 징역 2년 이상, 벌금 1천만원 이상으로 하한이 높아집니다.');
+    }
+    var wb = $('dui-warn');
+    if (wb) {
+      if (warns.length) {
+        wb.hidden = false;
+        wb.innerHTML = warns.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+      } else {
+        wb.hidden = true; wb.innerHTML = '';
+      }
+    }
+  }
+
+  /* ============================================================
+     체크리스트
+     ============================================================ */
+  function buildPrepList() {
+    var box = $('dui-prep-list');
+    if (!box) return;
+    box.innerHTML = PREP_ITEMS.map(function (it) {
+      return '<label class="check-item"><input type="checkbox" data-check="prep.' + it.id + '">' +
+        '<span class="check-box" aria-hidden="true"></span>' +
+        '<span class="check-text">' + esc(it.label) + '<span class="check-desc">' + esc(it.desc) + '</span></span></label>';
+    }).join('');
+  }
+  function prepDoneCount() {
+    var n = 0;
+    PREP_ITEMS.forEach(function (it) {
+      var el = document.querySelector('[data-check="prep.' + it.id + '"]');
+      if (el && el.checked) n++;
+    });
+    return n;
+  }
+  function updatePrepProgress() {
+    var p = $('dui-prep-progress');
+    if (!p) return;
+    var done = prepDoneCount();
+    p.textContent = done + ' / ' + PREP_ITEMS.length + ' 완료';
+    p.classList.toggle('done', done === PREP_ITEMS.length);
+  }
+
+  /* ============================================================
+     요약문 (복사 · 인쇄)
+     ============================================================ */
+  function accSummaryText() {
+    var c = calcAccident();
+    var L = [];
+    L.push('[교통사고 합의금 예상 요약]');
+    L.push('· 상해 급수: ' + c.grade + '급 (' + GRADE_INFO[c.grade] + ')');
+    L.push('· 입원 ' + c.hosp + '일 / 통원 ' + c.visit + '일 · 과실 ' + c.fault + '%');
+    L.push('· 소득: ' + c.incomeLabel);
+    L.push('· 향후치료비: ' + (c.futureIn > 0 ? won(c.futureIn) : '없음') + ' · 후유장해: ' + ((c.hasDis && c.rate > 0) ? ('노동능력상실률 ' + c.rate + '%') : '없음'));
+    L.push('');
+    L.push('[보험사 약관 기준] 자동차보험 표준약관 별표 1');
+    if (c.disApplied) {
+      L.push('· 위자료: ' + won(c.policyWijaryo) + ' (부상 ' + won(c.baseWijaryo) + ' / 후유장해 ' + won(c.disPolicy) + ' 중 큰 금액)');
+    } else {
+      L.push('· 위자료: ' + won(c.policyWijaryo) + ' (' + c.grade + '급 부상 위자료)');
+    }
+    L.push('· 휴업손해: ' + won(c.policyLeave) + ' (1일 ' + won(c.daily) + ' × 입원 ' + c.hosp + '일 × 85%)');
+    L.push('· 통원교통비: ' + won(c.policyTransit) + ' (' + c.visit + '일 × 8,000원)');
+    L.push('· 향후치료비: ' + (c.futureEligible ? won(c.policyFuture) : '0원 (12~14급은 약관상 지급 대상 아님)'));
+    L.push('· 과실상계: -' + won(c.policyCut) + ' (' + c.fault + '%)');
+    L.push('= 보험사 약관 산정액: ' + won(c.policyTotal));
+    L.push('');
+    L.push('[소송(법원) 기준 참고]');
+    L.push('· 위자료: ' + wonRange(c.courtWijLow, c.courtWijHigh) + ' (부상 참고범위 ' + fmtInt(c.courtRange[0]) + '~' + fmtInt(c.courtRange[1]) + '원' + (c.courtDis > 0 ? ' + 후유장해 1억×' + c.rate + '%' : '') + ', 과실 60%만 참작)');
+    L.push('· 휴업손해: ' + won(c.courtLeave) + ' (1일 ' + won(c.daily) + ' × 입원 ' + c.hosp + '일 × 100%)');
+    L.push('· 통원교통비: ' + won(c.courtTransit) + ' · 향후치료비: ' + won(c.courtFuture));
+    L.push('· 과실상계(재산손해): -' + won(c.courtPropCut));
+    L.push('= 소송 기준 참고 범위: ' + wonRange(c.courtLow, c.courtHigh));
+    L.push('');
+    L.push('[예상 합의금 범위] ' + wonRange(c.targetLow, c.targetHigh));
+    L.push('  (보험사 약관 산정액 ~ 소송 기준 참고 상한)');
+    L.push('');
+    L.push('※ 자동차보험 표준약관 별표 1과 공개 판결례를 바탕으로 한 참고용 시뮬레이션이며, 실제 합의금은 과실비율·치료비·소득 증빙·판정·판결에 따라 달라집니다.');
+    return L.join('\n');
+  }
+
+  function duiSummaryText() {
+    var r = calcDui();
+    var L = [];
+    L.push('[음주운전 처벌·면허구제 예상 요약]');
+    if (r.mode === 'refuse') L.push('· 측정 결과: 측정 거부');
+    else L.push('· 혈중알코올농도: ' + (r.bacValid ? r.bac.toFixed(3) + '% (' + r.tierLabel + ')' : '미입력'));
+    L.push('· 적발 이력: ' + (r.count === 'repeat' ? '10년 내 2회 이상' : '초범') +
+      ' · 사고: ' + (r.accident === 'none' ? '없음' : (r.accident === 'property' ? '대물사고' : '치상·위험운전치상')) +
+      ' · 생계형 운전: ' + (r.job === 'living' ? '예' : '아니오'));
+    L.push('');
+    L.push('[형사 처벌 법정형]');
+    if (r.valid) {
+      L.push('· ' + r.statute);
+      L.push('· ' + r.jail + ' / ' + r.fine);
+      r.extras.forEach(function (ex) { L.push('· ' + ex.k + ': ' + ex.v); });
+    } else {
+      L.push('· 해당 없음 (혈중알코올농도 0.03% 미만)');
+    }
+    L.push('');
+    L.push('[행정 처분]');
+    L.push('· ' + r.adminMain);
+    if (r.adminType === 'cancel') L.push('· 결격기간 ' + r.disqual + '년 (' + r.disqualBasis + ')');
+    else if (r.adminType === 'suspend') L.push('· 벌점 100점 · 면허 정지 100일 (도로교통법 제93조, 시행규칙 별표 28)');
+    L.push('');
+    L.push('[면허구제 가능성] ' + r.guideLabel);
+    L.push('· ' + r.guideText);
+    L.push('· 이의신청 60일 / 행정심판 90일(안 날부터)·180일(있은 날부터) / 취소처분 행정소송은 행정심판 재결 후 90일');
+    L.push('');
+    L.push('[준비 체크리스트 ' + prepDoneCount() + '/' + PREP_ITEMS.length + ' 완료]');
+    PREP_ITEMS.forEach(function (it) {
+      var el = document.querySelector('[data-check="prep.' + it.id + '"]');
+      L.push((el && el.checked ? '☑ ' : '☐ ') + it.label);
+    });
+    L.push('');
+    L.push('※ 법령·판례 기준 참고용 시뮬레이션이며 실제 처분·판결은 구체적 사정에 따라 달라집니다.');
+    return L.join('\n');
+  }
+
+  function buildAccPrintHTML() {
+    var c = calcAccident();
+    var d = new Date();
+    var dateStr = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    var h = '';
+    h += '<div class="pr-title">교통사고 합의금 예상 요약</div>';
+    h += '<div class="pr-date">' + dateStr + ' 기준</div>';
+    h += '<div class="pr-h">1. 입력 내용</div>';
+    h += '<table>';
+    h += '<tr><th>상해 급수</th><td>' + c.grade + '급 (' + esc(GRADE_INFO[c.grade]) + ')</td></tr>';
+    h += '<tr><th>치료 기간</th><td>입원 ' + c.hosp + '일 / 통원 ' + c.visit + '일</td></tr>';
+    h += '<tr><th>소득</th><td>' + esc(c.incomeLabel) + '</td></tr>';
+    h += '<tr><th>과실 비율</th><td>' + c.fault + '%</td></tr>';
+    h += '<tr><th>향후치료비</th><td>' + (c.futureIn > 0 ? won(c.futureIn) : '없음') + '</td></tr>';
+    h += '<tr><th>후유장해</th><td>' + ((c.hasDis && c.rate > 0) ? ('노동능력상실률 ' + c.rate + '%' + (c.age65 ? ' (65세 이상)' : '')) : '없음') + '</td></tr>';
+    h += '</table>';
+    h += '<div class="pr-h">2. 보험사 약관 기준 (자동차보험 표준약관 별표 1)</div>';
+    h += '<table>';
+    if (c.disApplied) h += '<tr><th>위자료</th><td>' + won(c.policyWijaryo) + ' (부상 ' + won(c.baseWijaryo) + ' / 후유장해 ' + won(c.disPolicy) + ' 중 큰 금액)</td></tr>';
+    else h += '<tr><th>위자료</th><td>' + won(c.policyWijaryo) + ' (' + c.grade + '급 부상 위자료)</td></tr>';
+    h += '<tr><th>휴업손해</th><td>' + won(c.policyLeave) + ' (1일 ' + won(c.daily) + ' × 입원 ' + c.hosp + '일 × 85%)</td></tr>';
+    h += '<tr><th>통원교통비</th><td>' + won(c.policyTransit) + ' (' + c.visit + '일 × 8,000원)</td></tr>';
+    h += '<tr><th>향후치료비</th><td>' + (c.futureEligible ? won(c.policyFuture) : '0원 (12~14급은 약관상 지급 대상 아님)') + '</td></tr>';
+    h += '<tr><th>과실상계 (' + c.fault + '%)</th><td>-' + won(c.policyCut) + '</td></tr>';
+    h += '<tr class="pr-total"><th>보험사 약관 산정액</th><td>' + won(c.policyTotal) + '</td></tr>';
+    h += '</table>';
+    h += '<div class="pr-h">3. 소송(법원) 기준 참고</div>';
+    h += '<table>';
+    h += '<tr><th>위자료</th><td>' + wonRange(c.courtWijLow, c.courtWijHigh) + ' (부상 참고범위 ' + fmtInt(c.courtRange[0]) + '~' + fmtInt(c.courtRange[1]) + '원' + (c.courtDis > 0 ? ' + 후유장해 1억×' + c.rate + '%' : '') + ', 과실 60%만 참작)</td></tr>';
+    h += '<tr><th>휴업손해</th><td>' + won(c.courtLeave) + ' (1일 ' + won(c.daily) + ' × 입원 ' + c.hosp + '일 × 100%)</td></tr>';
+    h += '<tr><th>통원교통비</th><td>' + won(c.courtTransit) + '</td></tr>';
+    h += '<tr><th>향후치료비</th><td>' + won(c.courtFuture) + '</td></tr>';
+    h += '<tr><th>과실상계 (재산손해 ' + c.fault + '%)</th><td>-' + won(c.courtPropCut) + '</td></tr>';
+    h += '<tr class="pr-total"><th>소송 기준 참고 범위</th><td>' + wonRange(c.courtLow, c.courtHigh) + '</td></tr>';
+    h += '</table>';
+    h += '<div class="pr-h">4. 예상 합의금 범위</div>';
+    h += '<table><tr class="pr-total"><th>보험사 약관 산정액 ~ 소송 기준 참고 상한</th><td>' + wonRange(c.targetLow, c.targetHigh) + '</td></tr></table>';
+    h += '<p class="pr-note">※ 자동차보험 표준약관 별표 1과 공개 판결례를 바탕으로 한 참고용 시뮬레이션입니다. 실제 보험금·합의금은 과실비율, 실제 발생한 치료비, 소득 증빙, 후유장해 판정, 판결·조정 결과에 따라 달라집니다.</p>';
+    return h;
+  }
+
+  function buildDuiPrintHTML() {
+    var r = calcDui();
+    var d = new Date();
+    var dateStr = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    var h = '';
+    h += '<div class="pr-title">음주운전 처벌·면허구제 예상 요약</div>';
+    h += '<div class="pr-date">' + dateStr + ' 기준</div>';
+    h += '<div class="pr-h">1. 입력 내용</div>';
+    h += '<table>';
+    h += '<tr><th>측정 결과</th><td>' + (r.mode === 'refuse' ? '측정 거부' : (r.bacValid ? r.bac.toFixed(3) + '% (' + esc(r.tierLabel) + ')' : '미입력')) + '</td></tr>';
+    h += '<tr><th>적발 이력</th><td>' + (r.count === 'repeat' ? '10년 내 2회 이상' : '초범') + '</td></tr>';
+    h += '<tr><th>사고 피해</th><td>' + (r.accident === 'none' ? '단순 적발(사고 없음)' : (r.accident === 'property' ? '대물사고' : '치상·위험운전치상')) + '</td></tr>';
+    h += '<tr><th>생계형 운전</th><td>' + (r.job === 'living' ? '예' : '아니오') + '</td></tr>';
+    h += '</table>';
+    h += '<div class="pr-h">2. 형사 처벌 법정형</div>';
+    h += '<table>';
+    if (r.valid) {
+      h += '<tr><th>적용 조문</th><td>' + esc(r.statute) + '</td></tr>';
+      h += '<tr><th>징역</th><td>' + esc(r.jail) + '</td></tr>';
+      h += '<tr><th>벌금</th><td>' + esc(r.fine) + '</td></tr>';
+      r.extras.forEach(function (ex) { h += '<tr><th>' + esc(ex.k) + '</th><td>' + esc(ex.v) + '</td></tr>'; });
+    } else {
+      h += '<tr><th>형사 처벌</th><td>해당 없음 (혈중알코올농도 0.03% 미만)</td></tr>';
+    }
+    h += '</table>';
+    h += '<div class="pr-h">3. 행정 처분 · 결격기간</div>';
+    h += '<table>';
+    h += '<tr><th>행정 처분</th><td>' + esc(r.adminMain) + '</td></tr>';
+    if (r.adminType === 'cancel') h += '<tr><th>결격기간</th><td>' + r.disqual + '년 (' + esc(r.disqualBasis) + ')</td></tr>';
+    else if (r.adminType === 'suspend') h += '<tr><th>벌점·정지</th><td>벌점 100점 · 면허 정지 100일 (도로교통법 제93조, 시행규칙 별표 28)</td></tr>';
+    h += '</table>';
+    h += '<div class="pr-h">4. 면허구제 가능성</div>';
+    h += '<table><tr><th>' + esc(r.guideLabel) + '</th><td>' + esc(r.guideText) + '</td></tr></table>';
+    h += '<ul class="pr-list">';
+    h += '<li>이의신청: 처분을 받은 날부터 60일 이내 시·도경찰청장에게 (도로교통법 제94조)</li>';
+    h += '<li>행정심판: 처분이 있음을 안 날부터 90일, 처분이 있은 날부터 180일 이내 (행정심판법 제27조)</li>';
+    h += '<li>행정소송: 면허 취소처분은 행정심판을 먼저 거치고, 재결서를 받은 날부터 90일 이내 (도로교통법 제142조)</li>';
+    h += '</ul>';
+    h += '<div class="pr-h">5. 초기 수사·양형자료 준비 체크리스트 (' + prepDoneCount() + '/' + PREP_ITEMS.length + ')</div>';
+    h += '<ul class="pr-list">';
+    PREP_ITEMS.forEach(function (it) {
+      var el = document.querySelector('[data-check="prep.' + it.id + '"]');
+      h += '<li>' + (el && el.checked ? '☑ ' : '☐ ') + esc(it.label) + ' — ' + esc(it.desc) + '</li>';
+    });
+    h += '</ul>';
+    h += '<p class="pr-note">※ 법령·판례 기준 참고용 시뮬레이션이며 실제 처분·판결은 구체적 사정에 따라 달라집니다.</p>';
+    return h;
+  }
+
+  /* ============================================================
+     복사 · 인쇄 · 토스트
+     ============================================================ */
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function flashBtn(btn, label) {
+    if (!btn) return;
+    var old = btn.dataset.label || btn.textContent;
+    btn.dataset.label = old;
+    btn.textContent = label;
+    setTimeout(function () { if (btn.dataset.label) btn.textContent = btn.dataset.label; }, 1800);
+  }
+  function copyText(text, btn) {
+    if (legacyCopy(text)) {
+      flashBtn(btn, '복사 완료');
+      showToast('요약이 복사되었습니다. 상담·합의 자료로 붙여 넣어 보세요');
+      return true;
+    }
+    showToast('복사가 되지 않으면 화면을 길게 눌러 복사해 주세요');
+    return false;
+  }
+  function copyActive() {
+    if (state.tab === 'dui') return copyText(duiSummaryText(), state.view === 'result' ? $('btn-bottom') : $('btn-copy-dui'));
+    return copyText(accSummaryText(), state.view === 'result' ? $('btn-bottom') : $('btn-copy-acc'));
+  }
+  function populatePrintSheet() {
+    var sheet = $('printSheet');
+    if (!sheet) return;
+    sheet.innerHTML = state.tab === 'dui' ? buildDuiPrintHTML() : buildAccPrintHTML();
+  }
+  function printActive(tab) {
+    var sheet = $('printSheet');
+    if (sheet) sheet.innerHTML = (tab === 'dui') ? buildDuiPrintHTML() : buildAccPrintHTML();
+    showToast("인쇄 창에서 대상을 'PDF로 저장'으로 선택하세요");
+    if (typeof window.print === 'function') window.print();
+  }
+
+  /* ============================================================
+     탭 · 화면 전환
+     ============================================================ */
+  function setTab(tab, opts) {
+    opts = opts || {};
+    state.tab = tab === 'dui' ? 'dui' : 'accident';
+    document.body.classList.toggle('tab-dui', state.tab === 'dui');
+    document.body.classList.toggle('tab-accident', state.tab === 'accident');
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tab'), function (b) {
+      b.setAttribute('aria-selected', b.dataset.tab === state.tab ? 'true' : 'false');
+    });
+    var pa = $('panel-accident'), pd = $('panel-dui');
+    if (pa) pa.hidden = state.tab !== 'accident';
+    if (pd) pd.hidden = state.tab !== 'dui';
+    saveSS('tab', state.tab);
+    updateBottomBar();
+    if (opts.scroll !== false && !isWide() && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }
+  function updateBottomBar() {
+    var main = $('btn-bottom'), back = $('btn-bottom-back');
+    if (!main) return;
+    if (state.view === 'result') {
+      main.textContent = '요약 복사';
+      if (back) back.hidden = false;
+    } else {
+      main.textContent = '결과 보기';
+      if (back) back.hidden = true;
+    }
+  }
+  function setView(view, opts) {
+    opts = opts || {};
+    state.view = view === 'result' ? 'result' : 'form';
+    document.body.classList.toggle('view-result', state.view === 'result');
+    document.body.classList.toggle('view-form', state.view === 'form');
+    Array.prototype.forEach.call(document.querySelectorAll('.view-btn'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.view === state.view ? 'true' : 'false');
+    });
+    saveSS('view', state.view);
+    updateBottomBar();
+    if (opts.scroll !== false && !isWide() && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }
+
+  /* ============================================================
+     입력 이벤트 · 조건부 UI
+     ============================================================ */
+  function syncConditional() {
+    /* 교통사고 */
+    var mode = fieldValue('acc.incomeMode') || 'input';
+    var iw = $('acc-income-input-wrap');
+    if (iw) iw.hidden = (mode !== 'input');
+    /* 음주운전 */
+    var dm = fieldValue('dui.mode') || 'bac';
+    var bw = $('dui-bac-wrap');
+    if (bw) bw.hidden = (dm === 'refuse');
+    var rn = $('dui-refuse-note');
+    if (rn) rn.hidden = (dm !== 'refuse');
+  }
+
+  function renderAll() {
+    syncConditional();
+    renderAcc();
+    renderDui();
+    updatePrepProgress();
+  }
+
+  function syncFault(src) {
+    var rg = $('f-acc-fault-range'), tx = $('f-acc-fault');
+    if (!rg || !tx) return;
+    if (src === rg) {
+      tx.value = rg.value;
+      saveLS('f_acc.fault', rg.value);
+    } else if (src === tx) {
+      var d = digitsOnly(tx.value).slice(0, 3);
+      if (tx.value !== d) tx.value = d;
+      var v = d === '' ? 0 : Math.min(100, Number(d));
+      rg.value = String(v);
+      saveLS('f_acc.fault', String(v));
+    } else {
+      var d2 = digitsOnly(tx.value).slice(0, 3);
+      var v2 = d2 === '' ? 0 : Math.min(100, Number(d2));
+      rg.value = String(v2);
+      tx.value = String(v2);
+    }
+  }
+  function syncBac(src) {
+    var rg = $('f-dui-bac-range'), tx = $('f-dui-bac');
+    if (!rg || !tx) return;
+    if (src === rg) {
+      tx.value = Number(rg.value).toFixed(3);
+      saveLS('f_dui.bac', tx.value);
+    } else if (src === tx) {
+      var s = String(tx.value).replace(/[^0-9.]/g, '');
+      var i = s.indexOf('.');
+      if (i >= 0) s = s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, '').slice(0, 3);
+      s = s.slice(0, 5);
+      if (tx.value !== s) tx.value = s;
+      var n = parseFloat(s);
+      if (isFinite(n)) rg.value = String(Math.min(0.3, Math.max(0.03, n)));
+      saveLS('f_dui.bac', s);
+    } else {
+      var n2 = parseFloat(tx.value);
+      if (!isFinite(n2)) n2 = 0.05;
+      rg.value = String(Math.min(0.3, Math.max(0.03, n2)));
+      tx.value = String(n2);
+    }
+  }
+
+  function onFieldEvent(e) {
+    var t = e.target;
+    if (!t || !t.dataset) return;
+    if (t.dataset.field) {
+      var name = t.dataset.field;
+      if (t.dataset.amount) {
+        var d = digitsOnly(t.value).slice(0, 12);
+        t.value = d ? fmtInt(Number(d)) : '';
+        saveLS('f_' + name, d);
+      } else if (t.type === 'radio') {
+        saveLS('f_' + name, t.value);
+      } else if (name === 'acc.fault') {
+        syncFault(t);
+      } else if (name === 'dui.bac') {
+        syncBac(t);
+      } else {
+        saveLS('f_' + name, t.value);
+      }
+      renderAll();
+      return;
+    }
+    if (t.dataset.check !== undefined) {
+      saveLS('c_' + t.dataset.check, t.checked ? '1' : '');
+      renderAll();
+    }
+  }
+
+  /* ============================================================
+     예시 · 초기화
+     ============================================================ */
+  function fillSample() {
+    if (state.tab === 'dui') {
+      setField('dui.mode', 'bac');
+      setField('dui.bac', '0.09');
+      setField('dui.count', 'first');
+      setField('dui.accident', 'property');
+      setField('dui.job', 'living');
+      renderAll();
+      showToast('음주운전 예시를 채웠습니다 (0.09% · 초과·물적 사고·생계형)');
+    } else {
+      setField('acc.grade', '11');
+      setField('acc.hosp', '7');
+      setField('acc.visit', '21');
+      setField('acc.incomeMode', 'input');
+      setField('acc.income', '3500000');
+      setField('acc.fault', '30');
+      setField('acc.future', '2000000');
+      setCheck('acc.disability', false);
+      setCheck('acc.age65', false);
+      setField('acc.rate', '');
+      renderAll();
+      showToast('교통사고 예시를 채웠습니다 (11급 뇌진탕 · 입원 7일 · 과실 30%)');
+    }
+    if (!isWide()) setView('result', { scroll: true });
+  }
+
+  var resetTimer = null;
+  function doReset() {
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PFX) === 0) keys.push(k);
+      }
+      keys.forEach(function (key) { localStorage.removeItem(key); });
+    } catch (e) {}
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      var def = fieldDefaults[name];
+      if (def === undefined) return;
+      var list = fieldEls(name);
+      if (list[0].type === 'radio') {
+        list.forEach(function (r) { r.checked = (r.value === def); });
+      } else if (list[0].dataset.amount) {
+        var d = digitsOnly(def);
+        list[0].value = d ? fmtInt(Number(d)) : '';
+      } else {
+        list.forEach(function (x) { x.value = def; });
+      }
+    });
+    allChecks().forEach(function (el) {
+      var cp = el.dataset.check;
+      el.checked = !!checkDefaults[cp];
+    });
+    syncFault(null);
+    syncBac(null);
+    renderAll();
+    showToast('입력값을 기본값으로 되돌렸습니다');
+  }
+
+  /* ============================================================
+     초기화
+     ============================================================ */
+  var GRADE_SHORT = {
+    1: '수술한 심장 파열·고도 뇌손상', 2: '수술한 신장 파열 등', 3: '십자인대 모두 파열 등', 4: '각막 이식술 등',
+    5: '안정성 척추체 골절 등', 6: '뇌손상 수술 등', 7: '쇄골 골절 등', 8: '뇌손상(비수술) 등',
+    9: '늑골 골절·추간판 탈출증 등', 10: '3cm 이상 얼굴 열상 등', 11: '뇌진탕·코뼈 골절 등',
+    12: '척추·관절 단순 염좌 등', 13: '고막 파열·흉부 타박 등', 14: '손발가락 염좌·단순 타박 등'
+  };
+  function buildGradeOptions() {
+    var sel = $('f-acc-grade');
+    if (!sel) return;
+    var h = '';
+    for (var g = 1; g <= 14; g++) {
+      h += '<option value="' + g + '">' + g + '급 · ' + esc(GRADE_SHORT[g]) + ' (' + fmtInt(POLICY_GRADE[g]) + '원)</option>';
+    }
+    sel.innerHTML = h;
+    sel.value = '12';
+  }
+
+  function restoreAll() {
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      var saved = loadLS('f_' + name, null);
+      if (saved === null) return;
+      if (el.dataset.amount) {
+        var d = digitsOnly(saved);
+        setFieldDOM(name, d ? fmtInt(Number(d)) : '');
+      } else {
+        setFieldDOM(name, saved);
+      }
+    });
+    allChecks().forEach(function (el) {
+      var saved = loadLS('c_' + el.dataset.check, null);
+      if (saved !== null) el.checked = (saved === '1');
+    });
+  }
+
+  function captureDefaults() {
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      var list = fieldEls(name);
+      if (list[0].type === 'radio') {
+        for (var i = 0; i < list.length; i++) if (list[i].checked) { fieldDefaults[name] = list[i].value; break; }
+      } else if (list[0].dataset.amount) {
+        fieldDefaults[name] = digitsOnly(list[0].value);
+      } else {
+        fieldDefaults[name] = list[0].value;
+      }
+    });
+    allChecks().forEach(function (el) { checkDefaults[el.dataset.check] = !!el.checked; });
+  }
+
+  function init() {
+    var savedTab = loadSS('tab', 'accident');
+    state.tab = savedTab === 'dui' ? 'dui' : 'accident';
+    state.view = loadSS('view', 'form') === 'result' ? 'result' : 'form';
+
+    buildGradeOptions();
+    buildPrepList();
+    captureDefaults();
+    restoreAll();
+
+    /* 슬라이더·직접입력 짝 맞추기(저장하지 않음) */
+    syncFault(null);
+    syncBac(null);
+
+    document.addEventListener('input', onFieldEvent);
+    document.addEventListener('change', onFieldEvent);
+
+    /* 빠른 선택 칩 */
+    var fbox = $('acc-fault-chips');
+    if (fbox) fbox.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-fault]') : null;
+      if (!b) return;
+      setField('acc.fault', b.dataset.fault);
+      renderAll();
+    });
+    var bbox = $('dui-bac-chips');
+    if (bbox) bbox.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-bac]') : null;
+      if (!b) return;
+      setField('dui.bac', b.dataset.bac);
+      syncBac(null);
+      renderAll();
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tab'), function (b) {
+      b.addEventListener('click', function () { setTab(b.dataset.tab, { scroll: false }); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.view-btn'), function (b) {
+      b.addEventListener('click', function () { setView(b.dataset.view, { scroll: false }); });
+    });
+
+    var resetBtn = $('btn-reset');
+    resetBtn.addEventListener('click', function () {
+      if (resetBtn.dataset.armed === '1') {
+        clearTimeout(resetTimer);
+        resetBtn.dataset.armed = '';
+        resetBtn.textContent = '초기화';
+        resetBtn.classList.remove('armed');
+        doReset();
+      } else {
+        resetBtn.dataset.armed = '1';
+        resetBtn.textContent = '초기화할까요?';
+        resetBtn.classList.add('armed');
+        resetTimer = setTimeout(function () {
+          resetBtn.dataset.armed = '';
+          resetBtn.textContent = '초기화';
+          resetBtn.classList.remove('armed');
+        }, 3200);
+      }
+    });
+
+    $('btn-example').addEventListener('click', fillSample);
+    $('btn-copy-acc').addEventListener('click', function () { copyText(accSummaryText(), $('btn-copy-acc')); });
+    $('btn-copy-dui').addEventListener('click', function () { copyText(duiSummaryText(), $('btn-copy-dui')); });
+    $('btn-print-acc').addEventListener('click', function () { printActive('accident'); });
+    $('btn-print-dui').addEventListener('click', function () { printActive('dui'); });
+
+    $('btn-bottom').addEventListener('click', function () {
+      if (state.view === 'form') setView('result', { scroll: true });
+      else copyActive();
+    });
+    $('btn-bottom-back').addEventListener('click', function () { setView('form', { scroll: true }); });
+
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('beforeprint', populatePrintSheet);
+    }
+
+    setTab(state.tab, { scroll: false });
+    setView(state.view, { scroll: false });
+    renderAll();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

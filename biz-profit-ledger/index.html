@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>소상공인 진짜 순수익 &amp; 부가세 예상 장부</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --track: #C9CFD7;
+    --amber: #8A5A00;
+    --warn-bg: #FFF4DC;
+    --red: #B93327;
+    --rule: #E4E7EC;
+    --r-card: 20px;
+    --r-part: 12px;
+    /* chart · badge colors */
+    --c-mat: #D99A1E;
+    --c-del: #DE6F2C;
+    --c-card: #7D6BC4;
+    --c-fix: #4F7DA8;
+    --c-tax: #C24A3E;
+    --c-net: #1E8A5C;
+    --sales-bg: #E4F2EA; --sales-ink: #1B6E49;
+    --mat-bg: #FBF0D8;   --mat-ink: #7A5300;
+    --fee-bg: #EFEBFA;   --fee-ink: #4D3F91;
+    --fix-bg: #E5EEF6;   --fix-ink: #2F5577;
+    --tax-bg: #FAE5E2;   --tax-ink: #8E2E24;
+    --green-ink: #1B6E49;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --track: #363A43;
+      --amber: #E7B45C;
+      --warn-bg: #3A2E16;
+      --red: #F08A7E;
+      --rule: rgb(255 255 255 / .13);
+      --c-mat: #E8B44A;
+      --c-del: #EE8A4F;
+      --c-card: #A593E6;
+      --c-fix: #75A5D0;
+      --c-tax: #EC7266;
+      --c-net: #45B985;
+      --sales-bg: rgb(69 185 133 / .18); --sales-ink: #7BDBAC;
+      --mat-bg: rgb(232 180 74 / .16);   --mat-ink: #F0C878;
+      --fee-bg: rgb(165 147 230 / .16);  --fee-ink: #C2B4F2;
+      --fix-bg: rgb(117 165 208 / .16);  --fix-ink: #A3C8E8;
+      --tax-bg: rgb(236 114 102 / .18);  --tax-ink: #F29A91;
+      --green-ink: #7BDBAC;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  body.tab-guide, body.tab-ledger { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button {
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: transform .12s ease-out, background .15s ease-out, color .15s ease-out, opacity .15s ease-out;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { cursor: default; }
+  button:focus-visible, a:focus-visible, .seg-opt input:focus-visible + span { outline: 2px solid var(--key); outline-offset: 2px; }
+  a { color: inherit; }
+
+  .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 16px 16px 20px; }
+
+  /* ---------- header ---------- */
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin-bottom: 12px; }
+  .brand { flex: 1 1 190px; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
+  @media (max-width: 439px) {
+    .brand h1 { font-size: 18px; }
+  }
+  .brand .sub { margin: 3px 0 0; font-size: 12.5px; color: var(--quiet); }
+  .top-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+  .btn-quiet { height: 44px; padding: 0 14px; border-radius: var(--r-part); background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .btn-quiet.armed { background: var(--key); color: var(--on-key); }
+  .btn-key-sm { height: 44px; padding: 0 14px; border-radius: var(--r-part); background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+  /* ---------- top tabs ---------- */
+  .doc-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 10px; max-width: 620px; }
+  .doc-tabs.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 720px; }
+  .doc-tab { height: 46px; min-width: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; letter-spacing: -.01em; padding: 0 4px; }
+  .doc-tab[aria-selected="true"] { background: var(--key); color: var(--on-key); }
+  .doc-tab-ico { font-size: 15px; line-height: 1; }
+  .doc-tabs.cols-3 .doc-tab { font-size: 11.5px; gap: 3px; }
+  @media (max-width: 369px) {
+    .doc-tabs.cols-3 .doc-tab { font-size: 10.5px; gap: 2px; }
+    .doc-tabs.cols-3 .doc-tab-ico { font-size: 13px; }
+  }
+  @media (min-width: 440px) {
+    .doc-tab { font-size: 14px; gap: 6px; }
+    .doc-tabs.cols-3 .doc-tab { font-size: 13.5px; gap: 6px; }
+  }
+  @media (min-width: 1000px) {
+    .doc-tab { font-size: 15px; }
+    .doc-tabs.cols-3 .doc-tab { font-size: 14.5px; }
+  }
+
+  /* ---------- mobile view toggle ---------- */
+  .view-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 12px; max-width: 620px; }
+  .view-btn { height: 44px; border-radius: 999px; font-size: 13.5px; font-weight: 800; color: var(--quiet); }
+  .view-btn[aria-pressed="true"] { background: var(--fill); color: var(--text); }
+  body.tab-guide .view-toggle, body.tab-ledger .view-toggle { display: none; }
+
+  /* ---------- layout ---------- */
+  .layout { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .col-form, .col-result { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .guide-col { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 880px; min-width: 0; }
+  .ledger-layout { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .ledger-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  @media (max-width: 999px) {
+    body.view-form .col-result { display: none; }
+    body.view-result .col-form { display: none; }
+  }
+  @media (min-width: 1000px) {
+    body { padding-bottom: 24px; }
+    body.tab-guide, body.tab-ledger { padding-bottom: 24px; }
+    .wrap { padding: 22px 24px 24px; }
+    .brand h1 { font-size: 24px; }
+    .doc-tabs { max-width: 560px; }
+    .doc-tab { cursor: pointer; }
+    .view-toggle { display: none; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 440px); gap: 20px; align-items: start; }
+    .col-result { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 2px; }
+    .ledger-layout { display: grid; grid-template-columns: minmax(320px, 390px) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .ledger-col.left { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 2px; }
+  }
+
+  /* ---------- cards ---------- */
+  .card { background: var(--card); border-radius: var(--r-card); padding: 16px; min-width: 0; }
+  .card-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; text-wrap: balance; }
+  .card-sub { margin: 4px 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+  .card-sub.small { margin: 2px 0 8px; }
+  .card-title .opt { font-size: 12px; font-weight: 500; color: var(--quiet); }
+  .opt { font-weight: 600; font-size: 12px; color: var(--quiet); }
+  .note { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+
+  /* ---------- checklist ---------- */
+  .checklist { display: flex; flex-direction: column; gap: 2px; }
+  .check-grid { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 520px) {
+    .check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
+  }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 9px 2px; cursor: pointer; user-select: none; -webkit-user-select: none; transition: transform .12s ease-out; }
+  .check-item:active { transform: scale(.985); }
+  .check-item input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .check-box { flex: 0 0 auto; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px; border: 1.5px solid var(--quiet); display: grid; place-items: center; transition: background .15s ease-out, border-color .15s ease-out; }
+  .check-box::after { content: ''; width: 11px; height: 6px; margin-top: -3px; border-left: 2px solid var(--on-key); border-bottom: 2px solid var(--on-key); transform: rotate(-45deg) scale(0); transition: transform .15s ease-out; }
+  .check-item input:checked + .check-box { background: var(--key); border-color: var(--key); }
+  .check-item input:checked + .check-box::after { transform: rotate(-45deg) scale(1); }
+  .check-item input:focus-visible + .check-box { outline: 2px solid var(--key); outline-offset: 2px; }
+  .check-text { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.5; }
+  .check-desc { display: block; margin-top: 2px; font-size: 12px; line-height: 1.45; font-weight: 500; color: var(--quiet); }
+  .check-item input:checked + .check-box + .check-text { color: var(--quiet); }
+
+  /* ---------- fields ---------- */
+  .fields { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .fields.tight { gap: 10px; }
+  @media (min-width: 620px) {
+    .fields.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field.span-2 { grid-column: 1 / -1; }
+  .field label, .field .field-label { font-size: 13.5px; font-weight: 700; line-height: 1.4; }
+  .field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .link-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; font-size: 12.5px; font-weight: 700; color: var(--quiet); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  .control { display: block; width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; border: 0; border-radius: var(--r-part); background: var(--fill); color: var(--text); font-size: 15px; font-weight: 500; line-height: 1.45; outline: none; -webkit-appearance: none; appearance: none; }
+  .control::placeholder { color: var(--faint); font-weight: 400; }
+  .control:focus { box-shadow: 0 0 0 2px var(--key); }
+  .control:disabled { opacity: .45; }
+  select.control {
+    padding-right: 36px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--quiet) 50%), linear-gradient(135deg, var(--quiet) 50%, transparent 50%);
+    background-position: calc(100% - 19px) 50%, calc(100% - 14px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    background-origin: border-box;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--fill); font-size: 13px; font-weight: 700; color: var(--text); }
+  .chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+
+  .subblock { margin-top: 14px; }
+  .subblock-head { margin: 0 0 8px; font-size: 13px; font-weight: 800; }
+
+  .info-box { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-part); background: var(--fill); font-size: 13px; line-height: 1.55; }
+  .info-box b { font-weight: 800; }
+  .info-box .ib-sub { display: block; margin-top: 3px; font-size: 12px; line-height: 1.5; color: var(--quiet); }
+  .field .info-box { margin-top: 0; }
+
+  .warn-box { margin: 10px 0 0; padding: 11px 12px; border-radius: var(--r-part); background: var(--warn-bg); color: var(--amber); font-size: 13px; font-weight: 600; line-height: 1.55; }
+  .warn-box p { margin: 0; }
+  .warn-box p + p { margin-top: 4px; }
+
+  /* ---------- summary tiles & calc list ---------- */
+  .verdict-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 0; }
+  .verdict-tag { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 14.5px; font-weight: 800; line-height: 1.3; }
+  .verdict-tag.muted { background: var(--fill); color: var(--quiet); }
+  .verdict-tag.caution { background: var(--warn-bg); color: var(--amber); }
+
+  .sum-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .sum-tile { padding: 12px 14px; border-radius: var(--r-part); background: var(--fill); min-width: 0; }
+  .sum-tile.wide { grid-column: 1 / -1; }
+  .sum-tile.accent { background: var(--key); color: var(--on-key); }
+  .sum-label { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+  .sum-label em { font-style: normal; opacity: .85; }
+  .sum-tile.accent .sum-label { color: var(--on-key); opacity: .82; }
+  .sum-value { display: block; margin-top: 2px; font-size: 18px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; }
+  .sum-value.range { font-size: 16.5px; }
+  .sum-value.sm { font-size: 15px; line-height: 1.42; }
+  .sum-tile.accent .sum-value { font-size: 24px; }
+  .sum-sub { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.5; color: var(--quiet); }
+  .sum-tile.accent .sum-sub { color: var(--on-key); opacity: .82; }
+  .calc-list { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .calc-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; line-height: 1.5; }
+  .calc-list li + li { padding-top: 6px; border-top: 1px solid var(--rule); }
+  .calc-list .k { color: var(--quiet); min-width: 0; }
+  .calc-list .k small { display: block; font-size: 11.5px; line-height: 1.45; }
+  .calc-list .v { font-weight: 700; text-align: right; white-space: nowrap; }
+  .calc-list li.big .v { font-size: 15px; }
+  .calc-list li.minus .v { color: var(--red); }
+  .calc-list li.plus .v { color: var(--green-ink); }
+  .calc-list li.total { border-top: 2px solid var(--text); padding-top: 8px; margin-top: 2px; }
+  .calc-list li.total .k { color: var(--text); font-weight: 800; }
+  .calc-list li.total .v { font-size: 15px; }
+  .calc-list li.na .v { color: var(--quiet); font-weight: 600; white-space: normal; text-align: right; }
+
+  .basis-block { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .basis-block:first-of-type { margin-top: 4px; padding-top: 0; border-top: 0; }
+  .basis-h { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; }
+
+  /* ---------- segmented ---------- */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-part); background: var(--fill); }
+  .seg.seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .seg.seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .seg-opt { position: relative; display: block; cursor: pointer; min-width: 0; }
+  .seg-opt input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .seg-opt span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 6px; border-radius: 9px; font-size: 13.5px; font-weight: 700; color: var(--quiet); text-align: center; line-height: 1.3; transition: background .15s ease-out, color .15s ease-out; }
+  .seg.seg-3 .seg-opt span { font-size: 12.5px; padding: 4px; }
+  .seg.seg-4 .seg-opt span { font-size: 12.5px; padding: 4px 2px; }
+  .seg-opt input:checked + span { background: var(--key); color: var(--on-key); }
+
+  /* ---------- steps ---------- */
+  .steps { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 12px; }
+  .steps li { position: relative; padding-left: 34px; font-size: 13px; line-height: 1.62; }
+  .steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--key); color: var(--on-key); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; line-height: 1; }
+  .steps b { display: block; font-size: 14px; font-weight: 800; line-height: 1.45; }
+
+  /* ---------- guide list ---------- */
+  .guide-list { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .guide-list li { position: relative; padding-left: 11px; font-size: 12.5px; line-height: 1.55; }
+  .guide-list li::before { content: ''; position: absolute; left: 1px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--quiet); }
+  .guide-list li b { font-weight: 800; }
+  .guide-progress { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .guide-progress.done { color: var(--text); }
+
+  details.faq { border-top: 1px solid var(--rule); }
+  details.faq:first-of-type { border-top: 0; }
+  details.faq summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 44px; padding: 12px 2px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 800; letter-spacing: -.01em; line-height: 1.45; }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after { content: '＋'; flex: 0 0 auto; font-size: 17px; font-weight: 600; color: var(--quiet); line-height: 1.2; }
+  details.faq[open] summary::after { content: '－'; }
+  .faq-body { padding: 0 2px 14px; font-size: 13px; line-height: 1.68; }
+  .faq-body p { margin: 0 0 8px; }
+  .faq-body ul { margin: 0 0 8px; padding-left: 18px; }
+  .faq-body li { margin-bottom: 4px; }
+  .faq-body strong { font-weight: 800; }
+  .faq-body .law { font-size: 12px; color: var(--quiet); }
+  .faq-body .mini-table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 12.5px; }
+  .faq-body .mini-table th, .faq-body .mini-table td { border: 1px solid var(--rule); padding: 5px 7px; text-align: left; }
+  .faq-body .mini-table th { background: var(--fill); font-weight: 700; }
+
+  /* ---------- mix bar chart ---------- */
+  .mix-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .mix-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; font-size: 12px; color: var(--quiet); }
+  .mix-head b { color: var(--text); font-weight: 800; font-size: 13px; }
+  .mix-bar { display: flex; height: 20px; border-radius: 999px; overflow: hidden; background: var(--fill); }
+  .mix-seg { height: 100%; min-width: 0; transition: width .18s ease; box-shadow: inset -2px 0 0 var(--card); }
+  .mix-seg:last-child { box-shadow: none; }
+  .mix-seg.s-mat { background: var(--c-mat); }
+  .mix-seg.s-del { background: var(--c-del); }
+  .mix-seg.s-card { background: var(--c-card); }
+  .mix-seg.s-fix { background: var(--c-fix); }
+  .mix-seg.s-tax { background: var(--c-tax); }
+  .mix-seg.s-net { background: var(--c-net); }
+  .mix-legend { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .mix-legend li { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 12px; line-height: 1.45; }
+  .mix-legend .dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 3px; }
+  .mix-legend .dot.s-mat { background: var(--c-mat); }
+  .mix-legend .dot.s-del { background: var(--c-del); }
+  .mix-legend .dot.s-card { background: var(--c-card); }
+  .mix-legend .dot.s-fix { background: var(--c-fix); }
+  .mix-legend .dot.s-tax { background: var(--c-tax); }
+  .mix-legend .dot.s-net { background: var(--c-net); }
+  .mix-legend .dot.s-def { background: var(--red); }
+  .mix-legend .nm { flex: 1 1 auto; min-width: 0; color: var(--quiet); }
+  .mix-legend .val { flex: 0 0 auto; font-weight: 700; white-space: nowrap; }
+  .mix-legend .pctv { flex: 0 0 auto; width: 48px; text-align: right; color: var(--quiet); font-size: 11.5px; white-space: nowrap; }
+
+  /* ---------- ledger ---------- */
+  .lg-form { display: flex; flex-direction: column; gap: 12px; }
+  .btn-add-ledger { width: 100%; height: 50px; border-radius: 14px; background: var(--key); color: var(--on-key); font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-chip { min-height: 44px; padding: 0 12px; border-radius: var(--r-part); background: var(--fill); color: var(--text); font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .lg-list { list-style: none; margin: 0; padding: 0; }
+  .lg-item { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--rule); }
+  .lg-item:first-child { border-top: 0; padding-top: 2px; }
+  .lg-main { flex: 1 1 auto; min-width: 0; }
+  .lg-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .lg-date { font-size: 12px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .lg-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .lg-badge.b-sales { background: var(--sales-bg); color: var(--sales-ink); }
+  .lg-badge.b-mat { background: var(--mat-bg); color: var(--mat-ink); }
+  .lg-badge.b-fee { background: var(--fee-bg); color: var(--fee-ink); }
+  .lg-badge.b-fix { background: var(--fix-bg); color: var(--fix-ink); }
+  .lg-memo { margin-top: 2px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+  .lg-memo.none { color: var(--faint); }
+  .lg-amt { flex: 0 0 auto; font-size: 14px; font-weight: 800; white-space: nowrap; }
+  .lg-amt.plus { color: var(--green-ink); }
+  .lg-amt.minus { color: var(--text); }
+  .lg-del { flex: 0 0 auto; min-height: 44px; padding: 0 10px; border-radius: 10px; font-size: 12px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .lg-del.armed { background: var(--tax-bg); color: var(--tax-ink); }
+  .lg-empty { padding: 22px 8px 14px; text-align: center; color: var(--quiet); font-size: 13px; line-height: 1.6; }
+  .lg-empty b { display: block; color: var(--text); font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+
+  .m-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .m-table th, .m-table td { padding: 8px 4px; border-top: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+  .m-table th { font-size: 11.5px; font-weight: 700; color: var(--quiet); border-top: 0; }
+  .m-table th:first-child, .m-table td:first-child { text-align: left; }
+  .m-table td.neg { color: var(--red); }
+  .m-table tr.cur td { font-weight: 800; }
+
+  /* ---------- guide: schedule & compare ---------- */
+  .sched-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .sched-item { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: var(--r-part); background: var(--fill); }
+  .sched-item.next { background: var(--key); color: var(--on-key); }
+  .sched-main { flex: 1 1 auto; min-width: 0; }
+  .sched-title { font-size: 13.5px; font-weight: 800; line-height: 1.4; }
+  .sched-who { margin-top: 1px; font-size: 12px; color: var(--quiet); line-height: 1.45; }
+  .sched-item.next .sched-who { color: var(--on-key); opacity: .82; }
+  .sched-dday { flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 62px; padding: 4px 9px; border-radius: 12px; background: var(--card); color: var(--text); font-size: 12.5px; font-weight: 800; white-space: nowrap; line-height: 1.25; }
+  .sched-dday small { display: block; font-size: 10.5px; font-weight: 600; color: var(--quiet); }
+  .sched-item.next .sched-dday { background: var(--on-key); color: var(--key); }
+  .sched-item.next .sched-dday small { color: var(--key); opacity: .8; }
+
+  .chk-group + .chk-group { margin-top: 14px; }
+  .chk-group-h { margin: 0 0 2px; font-size: 13.5px; font-weight: 800; }
+
+  .cmp { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .cmp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 10px 12px; border-radius: var(--r-part); background: var(--fill); }
+  .cmp-k { grid-column: 1 / -1; font-size: 12.5px; font-weight: 800; color: var(--text); }
+  .cmp-v { font-size: 12.5px; line-height: 1.5; min-width: 0; }
+  .cmp-v b { display: block; margin-bottom: 1px; font-size: 11.5px; font-weight: 800; }
+  .cmp-v.s b { color: var(--mat-ink); }
+  .cmp-v.g b { color: var(--fix-ink); }
+
+  /* ---------- actions ---------- */
+  .btn-primary { width: 100%; max-width: 560px; height: 50px; border-radius: 14px; background: var(--key); color: var(--on-key); font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-doc { height: 46px; border-radius: var(--r-part); font-size: 13.5px; font-weight: 800; }
+  .btn-primary.btn-doc { max-width: none; }
+  .btn-secondary { display: flex; align-items: center; justify-content: center; height: 46px; padding: 0 12px; border-radius: var(--r-part); background: var(--fill); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; text-align: center; transition: transform .12s ease-out, background .15s ease-out; }
+  .btn-secondary:active { transform: scale(.97); }
+  .doc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+  /* ---------- footer ---------- */
+  .foot { margin: 16px 4px 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+  .foot p { margin: 0; }
+  .foot p.required { font-weight: 700; color: var(--text); }
+
+  /* ---------- bottom bar & toast ---------- */
+  .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: center; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--ground); }
+  .bottom-bar .btn-primary { flex: 1 1 auto; }
+  .btn-bottom-back { flex: 0 0 auto; height: 50px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 800; }
+  .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 50; max-width: calc(100% - 32px); padding: 11px 18px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 14px; font-weight: 600; text-align: center; opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .18s ease-out, transform .18s ease-out; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (min-width: 1000px) {
+    .bottom-bar { display: none; }
+    .toast { bottom: 24px; }
+  }
+  body.tab-guide .bottom-bar, body.tab-ledger .bottom-bar { display: none; }
+  body.tab-guide .toast, body.tab-ledger .toast { bottom: 24px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .001ms !important; }
+  }
+
+  /* ---------- print sheet ---------- */
+  .print-sheet { display: none; }
+  @page { size: A4; margin: 14mm 15mm 13mm 15mm; }
+  @media print {
+    html { color-scheme: light !important; }
+    html, body { background: #FFFFFF !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; }
+    body { padding-bottom: 0 !important; word-break: keep-all; overflow-wrap: break-word; }
+    body > *:not(#printSheet) { display: none !important; }
+    #printSheet {
+      display: block !important;
+      font-family: "Batang", "바탕", "Nanum Myeongjo", "Noto Serif KR", serif;
+      font-size: 10.5pt; font-weight: 400; line-height: 1.5; color: #000000; text-align: left;
+    }
+    #printSheet .pr-title { margin: 0 0 1.2mm; text-align: center; font-size: 18pt; font-weight: 700; letter-spacing: .12em; line-height: 1.3; }
+    #printSheet .pr-date { margin: 0 0 3.5mm; text-align: center; font-size: 9pt; }
+    #printSheet .pr-h { margin: 3.5mm 0 1.2mm; font-size: 11.5pt; font-weight: 700; border-bottom: 1.2pt solid #000; padding-bottom: .8mm; break-after: avoid; page-break-after: avoid; }
+    #printSheet table { width: 100%; border-collapse: collapse; margin: 0 0 1.5mm; }
+    #printSheet th, #printSheet td { border: .6pt solid #000; padding: 1.2mm 2mm; font-size: 9.5pt; text-align: left; vertical-align: top; }
+    #printSheet th { width: 32%; font-weight: 700; }
+    #printSheet td.pr-num { text-align: right; white-space: nowrap; }
+    #printSheet tr { break-inside: avoid; page-break-inside: avoid; }
+    #printSheet .pr-total td { font-weight: 700; }
+    #printSheet .pr-list { margin: 0 0 1.5mm; padding-left: 5mm; font-size: 9.5pt; }
+    #printSheet .pr-list li { margin-bottom: .8mm; }
+    #printSheet .pr-note { margin: 3mm 0 0; font-size: 8.5pt; line-height: 1.5; }
+  }
+</style>
+<style>
+/* hub back link */
+.hub-back{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;padding:5px 11px;border-radius:999px;background:var(--fill,rgba(127,127,127,.1));color:var(--quiet,#5F656D);font-size:12.5px;font-weight:600;text-decoration:none;line-height:1.2}
+.hub-back:hover{opacity:.72}
+.hub-back:focus-visible{outline:2px solid var(--text,#111);outline-offset:2px}
+</style>
+</head>
+<body class="view-form tab-calc">
+<div class="wrap">
+<a href="../" class="hub-back" aria-label="전체 앱 목록으로 돌아가기">← 전체 앱 목록으로 돌아가기</a>
+  <header class="top">
+    <div class="brand">
+      <h1>소상공인 진짜 순수익 &amp; 부가세 예상 장부</h1>
+      <p class="sub">매출·수수료·고정비·부가세를 한눈에 — 진짜 순수익, 일별 장부, 절세 체크리스트</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-key-sm" id="btn-example">예시 채우기</button>
+      <button type="button" class="btn-quiet" id="btn-reset">초기화</button>
+    </div>
+  </header>
+
+  <div class="doc-tabs cols-3" role="tablist" aria-label="도구 선택">
+    <button type="button" class="doc-tab" role="tab" id="tab-calc" data-tab="calc" aria-selected="true" aria-controls="panel-calc"><span class="doc-tab-ico" aria-hidden="true">🏪</span>순수익 계산</button>
+    <button type="button" class="doc-tab" role="tab" id="tab-ledger" data-tab="ledger" aria-selected="false" aria-controls="panel-ledger"><span class="doc-tab-ico" aria-hidden="true">📒</span>일별 장부</button>
+    <button type="button" class="doc-tab" role="tab" id="tab-guide" data-tab="guide" aria-selected="false" aria-controls="panel-guide"><span class="doc-tab-ico" aria-hidden="true">🧾</span>부가세·절세</button>
+  </div>
+
+  <div class="view-toggle" role="group" aria-label="화면 전환">
+    <button type="button" class="view-btn" data-view="form" aria-pressed="true">입력</button>
+    <button type="button" class="view-btn" data-view="result" aria-pressed="false">순수익 결과</button>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PANEL 1 : 오늘/이번 달 순수익 계산기                            -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
+    <div class="layout">
+      <div class="col-form">
+
+        <section class="card">
+          <h2 class="card-title">이번 달 매출 <span class="opt">(부가세 포함 금액)</span></h2>
+          <p class="card-sub">총매출과 비율로 나누거나, 카드·현금·배달앱 매출을 직접 적을 수 있습니다.</p>
+          <div class="field">
+            <span class="field-label">매출 입력 방식</span>
+            <div class="seg" role="radiogroup" aria-label="매출 입력 방식">
+              <label class="seg-opt"><input type="radio" name="salesMode" data-field="sales.mode" value="ratio" checked><span>총매출 + 비율</span></label>
+              <label class="seg-opt"><input type="radio" name="salesMode" data-field="sales.mode" value="direct"><span>항목별 직접 입력</span></label>
+            </div>
+          </div>
+
+          <div id="mix-ratio-block" class="subblock">
+            <div class="field">
+              <label for="f-total">이번 달 총매출</label>
+              <input class="control" id="f-total" data-field="sales.total" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 25,000,000" value="25,000,000">
+            </div>
+            <div class="fields two" style="margin-top:12px;">
+              <div class="field">
+                <label for="f-mixCard">카드 매출 비율 <span class="opt">(%)</span></label>
+                <input class="control" id="f-mixCard" data-field="mix.card" data-pct="1" type="text" inputmode="decimal" autocomplete="off" value="45">
+              </div>
+              <div class="field">
+                <label for="f-mixCash">현금 매출 비율 <span class="opt">(%)</span></label>
+                <input class="control" id="f-mixCash" data-field="mix.cash" data-pct="1" type="text" inputmode="decimal" autocomplete="off" value="25">
+              </div>
+              <div class="field">
+                <label for="f-mixDeliv">배달앱 매출 비율 <span class="opt">(%)</span></label>
+                <input class="control" id="f-mixDeliv" data-field="mix.delivery" data-pct="1" type="text" inputmode="decimal" autocomplete="off" value="30">
+              </div>
+            </div>
+          </div>
+
+          <div id="mix-direct-block" class="subblock" hidden>
+            <div class="fields two">
+              <div class="field">
+                <label for="f-dirCard">카드 매출</label>
+                <input class="control" id="f-dirCard" data-field="dir.card" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="0">
+              </div>
+              <div class="field">
+                <label for="f-dirCash">현금 매출</label>
+                <input class="control" id="f-dirCash" data-field="dir.cash" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="0">
+              </div>
+              <div class="field">
+                <label for="f-dirDeliv">배달앱 매출</label>
+                <input class="control" id="f-dirDeliv" data-field="dir.delivery" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="0">
+              </div>
+            </div>
+          </div>
+          <div class="info-box" id="mix-info" aria-live="polite"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">원재료 · 매입원가</h2>
+          <p class="card-sub">식자재·부자재·포장재 등 매출을 만들기 위해 직접 들어간 돈(한 달 기준).</p>
+          <div class="field">
+            <label for="f-material">월 원재료·매입원가</label>
+            <input class="control" id="f-material" data-field="cost.material" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 7,500,000" value="7,500,000">
+          </div>
+          <div class="chips" role="group" aria-label="매출 대비 원가율 빠른 선택">
+            <button type="button" class="chip" data-mat-pct="25">매출의 25%</button>
+            <button type="button" class="chip" data-mat-pct="30">30%</button>
+            <button type="button" class="chip" data-mat-pct="35">35%</button>
+            <button type="button" class="chip" data-mat-pct="40">40%</button>
+          </div>
+          <p class="note" id="material-note"></p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">배달앱 · 카드 수수료</h2>
+          <p class="card-sub">요율은 부가세 별도 기준입니다 — 배달의민족·쿠팡이츠 상생요금제, 2026년 카드 우대수수료율.</p>
+
+          <div class="subblock" style="margin-top:4px;">
+            <div class="field">
+              <label for="f-delivRate">배달앱 중개수수료율 <span class="opt">(%)</span></label>
+              <input class="control" id="f-delivRate" data-field="deliv.rate" data-pct="1" type="text" inputmode="decimal" autocomplete="off" value="6.8">
+              <div class="chips" role="group" aria-label="배달앱 요율 프리셋">
+                <button type="button" class="chip" data-deliv-rate="7.8">1구간 7.8%</button>
+                <button type="button" class="chip" data-deliv-rate="6.8">2·3구간 6.8%</button>
+                <button type="button" class="chip" data-deliv-rate="2.0">4구간 2.0%</button>
+              </div>
+              <p class="note" style="margin-top:2px;">상생요금제: 상위 35% 이내·신규 7.8% / 35~50%·50~80% 6.8% / 하위 20% 2.0% · 3개월마다 구간이 바뀝니다. 포장(픽업) 주문은 6.8%.</p>
+            </div>
+            <div class="fields two" style="margin-top:12px;">
+              <div class="field">
+                <label for="f-delivFee">건당 배달비 <span class="opt">(사장님 부담)</span></label>
+                <input class="control" id="f-delivFee" data-field="deliv.fee" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 2,800" value="2,800">
+              </div>
+              <div class="field">
+                <label for="f-delivOrders">월 배달 주문 건수</label>
+                <input class="control" id="f-delivOrders" data-field="deliv.orders" data-digits="6" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 300" value="300">
+              </div>
+            </div>
+            <label class="check-item" style="margin-top:4px;">
+              <input type="checkbox" data-check="deliv.vat" checked>
+              <span class="check-box" aria-hidden="true"></span>
+              <span class="check-text">배달앱 수수료·배달비에 부가세 10% 별도 가산 <span class="check-desc">요율·배달비는 부가세 별도 고지가 일반적입니다(일반과세자는 매입세액 공제 가능).</span></span>
+            </label>
+            <div class="info-box" id="deliv-info" aria-live="polite"></div>
+          </div>
+
+          <div class="subblock">
+            <div class="field">
+              <label for="f-cardRate">카드 수수료율 <span class="opt">(%)</span></label>
+              <input class="control" id="f-cardRate" data-field="card.rate" data-pct="2" type="text" inputmode="decimal" autocomplete="off" value="0.40">
+              <div class="chips" role="group" aria-label="카드 수수료율 프리셋">
+                <button type="button" class="chip" data-card-rate="0.4">영세 0.40%</button>
+                <button type="button" class="chip" data-card-rate="1.0">중소1 1.00%</button>
+                <button type="button" class="chip" data-card-rate="1.15">중소2 1.15%</button>
+                <button type="button" class="chip" data-card-rate="1.45">중소3 1.45%</button>
+              </div>
+              <p class="note" style="margin-top:2px;">2026년 우대수수료율(신용카드) — 연매출 3억 이하 0.40% / 3~5억 1.00% / 5~10억 1.15% / 10~30억 1.45% (체크카드 0.15~1.15%). 매 반기 재선정, 카드매출조회(cardsales.or.kr)에서 확인.</p>
+            </div>
+            <div class="info-box" id="card-info" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">임대료 · 인건비 · 고정비</h2>
+          <p class="card-sub">매출과 상관없이 매달 나가는 고정비를 적습니다.</p>
+          <div class="fields two">
+            <div class="field">
+              <label for="f-rent">임대료 · 관리비</label>
+              <input class="control" id="f-rent" data-field="cost.rent" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 2,200,000" value="2,200,000">
+            </div>
+            <div class="field">
+              <label for="f-labor">인건비 <span class="opt">(급여·아르바이트·4대보험)</span></label>
+              <input class="control" id="f-labor" data-field="cost.labor" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 3,800,000" value="3,800,000">
+            </div>
+            <div class="field span-2">
+              <label for="f-other">기타 고정비 <span class="opt">(공과금·통신·광고·포장재·구독료·배달앱 결제수수료 등)</span></label>
+              <input class="control" id="f-other" data-field="cost.other" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1,000,000" value="1,000,000">
+            </div>
+          </div>
+          <div class="info-box" id="fixed-info" aria-live="polite"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">과세유형 · 부가세 적립</h2>
+          <p class="card-sub">부가세는 손님이 낸 돈 중 세무서에 낼 몫입니다. 따로 적립해 둘 금액을 계산합니다.</p>
+          <div class="field">
+            <span class="field-label">과세유형</span>
+            <div class="seg" role="radiogroup" aria-label="과세유형">
+              <label class="seg-opt"><input type="radio" name="taxType" data-field="tax.type" value="general" checked><span>일반과세자</span></label>
+              <label class="seg-opt"><input type="radio" name="taxType" data-field="tax.type" value="simple"><span>간이과세자</span></label>
+            </div>
+          </div>
+
+          <div id="general-block" class="subblock">
+            <div class="field">
+              <label for="f-inputRate">매입세액 공제 대상 비율 <span class="opt">(원재료·매입원가 중)</span></label>
+              <input class="control" id="f-inputRate" data-field="tax.inputRate" data-pct="1" type="text" inputmode="decimal" autocomplete="off" value="50">
+              <p class="note" style="margin-top:0;">세금계산서·의제매입세액 공제 등으로 매입세액을 돌려받을 수 있는 비중. 음식점은 농수산물 의제매입 공제를 챙기면 더 커질 수 있습니다.</p>
+            </div>
+            <label class="check-item" style="margin-top:8px;">
+              <input type="checkbox" data-check="tax.cardCredit" checked>
+              <span class="check-box" aria-hidden="true"></span>
+              <span class="check-text">카드 매출세액공제 반영 <span class="check-desc">신용카드 매출의 1.3% · 연 1,000만원 한도 (소매·음식점·숙박업 등 개인사업자, 2026년 말까지).</span></span>
+            </label>
+          </div>
+
+          <div id="simple-block" class="subblock" hidden>
+            <div class="field">
+              <label for="f-simpleRate">업종별 부가가치율</label>
+              <select class="control" id="f-simpleRate" data-field="tax.simpleRate" autocomplete="off">
+                <option value="15">소매업 — 15% (실효 1.5%)</option>
+                <option value="20">제조·농림어·숙박업 — 20% (실효 2.0%)</option>
+                <option value="30" selected>음식점·건설·운수창고업 — 30% (실효 3.0%)</option>
+                <option value="40">서비스·부동산임대 등 — 40% (실효 4.0%)</option>
+              </select>
+              <p class="note" style="margin-top:0;">납부세액 = 공급대가 × 부가가치율 × 10% − 매입 공급대가 × 0.5% · 연 1회(1월 1~25일) 신고</p>
+            </div>
+          </div>
+
+          <div class="info-box" id="tax-info" aria-live="polite"></div>
+          <div class="warn-box" id="tax-warn" hidden></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">하루 순수익 기준</h2>
+          <div class="fields two">
+            <div class="field">
+              <label for="f-days">월 영업일수</label>
+              <input class="control" id="f-days" data-field="ops.days" data-digits="2" type="text" inputmode="numeric" autocomplete="off" value="26">
+              <p class="note" style="margin-top:0;">월 순수익을 영업일수로 나눠 하루 순수익을 보여줍니다(1~31일).</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">기준과 주의사항</h2>
+          <p class="card-sub">제목을 누르면 자세한 내용이 열립니다.</p>
+          <details class="faq">
+            <summary>‘진짜 순수익’은 어떻게 계산되나요?</summary>
+            <div class="faq-body">
+              <p><strong>진짜 순수익 = 매출 − 원재료·매입원가 − 배달앱 수수료·배달비 − 카드수수료 − 임대료·관리비 − 인건비 − 기타 고정비 − 부가세 예상 적립액</strong>입니다.</p>
+              <p>부가세는 손님이 낸 매출에 포함된 세금을 대신 내는 것이므로, ‘내 손에 남는 돈’을 알려면 먼저 빼 두어야 합니다. 종합소득세·4대보험료·대출 상환·감가상각은 여기에 반영되지 않으므로 따로 적립·확인하세요.</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>부가세 예상 적립액은 어떻게 계산하나요?</summary>
+            <div class="faq-body">
+              <p><strong>일반과세자</strong>: 매출을 부가세 포함가로 보고 <strong>매출세액(매출 ÷ 11)</strong>에서 매입세액(원재료·매입원가 ÷ 11 × 매입공제율), 배달앱 수수료·배달비의 매입세액(10%), 카드 매출세액공제(카드 매출의 1.3%·연 1,000만원 한도)를 뺀 금액입니다.</p>
+              <p><strong>간이과세자</strong>: <strong>연 공급대가 × 업종별 부가가치율 × 10% − 매입 공급대가 × 0.5%</strong>로 계산하고 연 1회(1월) 신고합니다. 연 공급대가 4,800만원 미만이면 납부의무가 면제됩니다(신고는 필수).</p>
+              <p>매출이 매달 비슷하게 유지된다고 가정한 <strong>추정치</strong>입니다. 실제 세액은 매입 증빙·의제매입세액 공제·감면·신고 내역에 따라 달라지므로 세무사와 확인하세요.</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>2026년 카드 우대수수료율 구간을 알려주세요</summary>
+            <div class="faq-body">
+              <p>연 매출 30억원 이하 가맹점에 적용되는 우대수수료율(신용카드)입니다. 매 반기 매출 기준으로 다시 정합니다.</p>
+              <table class="mini-table">
+                <tr><th>연 매출 구간</th><th>신용카드</th><th>체크카드</th></tr>
+                <tr><td>3억원 이하 (영세)</td><td>0.40%</td><td>0.15%</td></tr>
+                <tr><td>3~5억원 (중소1)</td><td>1.00%</td><td>0.75%</td></tr>
+                <tr><td>5~10억원 (중소2)</td><td>1.15%</td><td>0.90%</td></tr>
+                <tr><td>10~30억원 (중소3)</td><td>1.45%</td><td>1.15%</td></tr>
+              </table>
+              <p>내 가맹점 수수료율은 여신금융협회 ‘가맹점 매출거래정보 통합조회(cardsales.or.kr)’ 또는 카드매출조회 앱에서 확인할 수 있습니다. 배달앱 주문의 결제·정산 수수료는 별도(쿠팡이츠 결제대행 수수료 3% 별도 등)이므로 ‘기타 고정비’에 넣거나 수수료율에 더해 반영하세요.</p>
+              <p class="law">근거: 금융위원회 2026년 상·하반기 영세·중소가맹점 선정 결과, 여신전문금융업법 제18조의3</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>배달앱 상생요금제 요율과 배달비는?</summary>
+            <div class="faq-body">
+              <p>배달의민족(2025.2.26~2028.2.25)과 쿠팡이츠(2025.4.1~)가 같은 4구간 요율제를 씁니다. 요율·배달비는 모두 부가세 별도입니다.</p>
+              <table class="mini-table">
+                <tr><th>배달 매출 구간</th><th>중개이용료</th><th>사장님 부담 배달비</th></tr>
+                <tr><td>상위 35% 이내·신규</td><td>7.8%</td><td>2,400~3,400원</td></tr>
+                <tr><td>35% 초과~50%</td><td>6.8%</td><td>2,100~3,100원</td></tr>
+                <tr><td>50% 초과~80%</td><td>6.8%</td><td>1,900~2,900원</td></tr>
+                <tr><td>80% 초과~100%</td><td>2.0%</td><td>1,900~2,900원</td></tr>
+              </table>
+              <p>구간은 3개월마다 매출에 따라 바뀌므로 사장님 앱의 정산 화면에서 이번 분기 요율을 확인하세요. 포장·픽업 주문은 2026년 4월부터 6.8%입니다.</p>
+              <p class="law">근거: 배민·쿠팡이츠 상생요금제 공지(각사 사장님 포털)</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>간이과세 기준과 납부면제는 어떻게 되나요?</summary>
+            <div class="faq-body">
+              <ul>
+                <li><strong>간이과세자</strong>: 직전 연도 공급대가 합계액이 <strong>1억 400만원 미만</strong>인 개인사업자(부동산임대업·과세유흥장소는 4,800만원 미만). 일부 업종·지역은 배제됩니다.</li>
+                <li><strong>납부의무 면제</strong>: 간이과세자의 해당 과세기간 공급대가가 <strong>4,800만원 미만</strong>이면 부가세 납부의무가 면제됩니다. 다만 신고는 해야 합니다.</li>
+                <li><strong>세금계산서</strong>: 공급대가 4,800만원 미만은 발급할 수 없고(영수증만), 4,800만~1억 400만원 미만은 발급할 수 있습니다.</li>
+                <li><strong>카드 영세 기준과 별개</strong>: 2026년 5월 6일 개정으로 카드 영세가맹점(연매출 3억원 이하) 기준에서 간이과세자 기준이 삭제되었습니다.</li>
+              </ul>
+              <p class="law">근거: 부가가치세법 제61조·제62조·제69조, 같은 법 시행령 제109조, 여신전문금융업법 시행령 제6조의13</p>
+            </div>
+          </details>
+        </section>
+
+        <footer class="foot">
+          <p>2026년 기준 부가가치세법·소득세법, 금융위원회 카드 우대수수료율, 배달앱 상생요금제 공지와 일반적인 사업장 가정을 바탕으로 한 참고용 계산 도구입니다. 실제 부가세·종합소득세와 순수익은 매입 증빙, 의제매입세액 공제, 감면, 구체적 계약 조건에 따라 달라집니다.</p>
+          <p>이 페이지는 세무사·변호사 상담을 대신하지 않습니다.</p>
+        </footer>
+      </div>
+
+      <div class="col-result">
+        <section class="card">
+          <h2 class="card-title">이번 달 진짜 순수익</h2>
+          <div class="verdict-line"><span class="verdict-tag" id="res-verdict">입력 필요</span></div>
+          <p class="card-sub" id="res-verdict-sub" style="margin:8px 0 0;"></p>
+          <div class="sum-grid">
+            <div class="sum-tile accent wide">
+              <span class="sum-label">진짜 내 손에 남는 순수익 <em>(부가세 적립 후)</em></span>
+              <span class="sum-value" id="res-net">—</span>
+              <span class="sum-sub" id="res-net-sub"></span>
+            </div>
+            <div class="sum-tile">
+              <span class="sum-label">순이익률</span>
+              <span class="sum-value" id="res-margin">—</span>
+              <span class="sum-sub" id="res-margin-sub">매출 대비</span>
+            </div>
+            <div class="sum-tile">
+              <span class="sum-label">하루 순수익</span>
+              <span class="sum-value" id="res-day">—</span>
+              <span class="sum-sub" id="res-day-sub"></span>
+            </div>
+            <div class="sum-tile">
+              <span class="sum-label">부가세 월 적립 권장</span>
+              <span class="sum-value sm" id="res-vat">—</span>
+              <span class="sum-sub" id="res-vat-sub"></span>
+            </div>
+            <div class="sum-tile">
+              <span class="sum-label">다음 신고 예상 납부</span>
+              <span class="sum-value sm" id="res-vatdue">—</span>
+              <span class="sum-sub" id="res-vatdue-sub"></span>
+            </div>
+          </div>
+          <div class="mix-wrap">
+            <div class="mix-head"><b>매출 100%는 어디로 가나</b><span id="mix-base"></span></div>
+            <div class="mix-bar" id="mix-bar" role="img" aria-label="매출 대비 원가·수수료·고정비·부가세·순수익 비중"></div>
+            <ul class="mix-legend" id="mix-legend"></ul>
+          </div>
+          <div class="doc-actions">
+            <button type="button" class="btn-primary btn-doc" id="btn-copy-calc">요약 복사</button>
+            <button type="button" class="btn-secondary btn-doc btn-print" id="btn-print-calc">🖨️ 인쇄·PDF</button>
+          </div>
+          <div class="warn-box" id="calc-warn" role="alert" hidden></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">항목별 산출 내역</h2>
+          <div class="basis-block">
+            <h3 class="basis-h">매출 구성 <span class="opt">카드 · 현금 · 배달앱</span></h3>
+            <ul class="calc-list" id="list-sales"></ul>
+          </div>
+          <div class="basis-block">
+            <h3 class="basis-h">비용 <span class="opt">원가 · 수수료 · 고정비</span></h3>
+            <ul class="calc-list" id="list-cost"></ul>
+          </div>
+          <div class="basis-block">
+            <h3 class="basis-h">부가세 예상 <span class="opt" id="tax-basis-label">일반과세자</span></h3>
+            <ul class="calc-list" id="list-tax"></ul>
+            <p class="note" id="tax-note"></p>
+          </div>
+          <div class="basis-block">
+            <h3 class="basis-h">진짜 순수익</h3>
+            <ul class="calc-list" id="list-net"></ul>
+            <p class="note" id="net-note"></p>
+          </div>
+        </section>
+        <footer class="foot">
+          <p>참고용 추정치입니다. 실제 세금·순수익은 매입 증빙과 신고 내역에 따라 달라집니다.</p>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PANEL 2 : 일별 매출·지출 간편 장부                              -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger" hidden>
+    <div class="ledger-layout">
+      <div class="ledger-col left">
+        <section class="card">
+          <h2 class="card-title">새 기록 추가</h2>
+          <p class="card-sub">오늘 매출·지출 한 건부터 적어 두면 월별 순수익이 자동으로 집계됩니다.</p>
+          <div class="lg-form">
+            <div class="fields two">
+              <div class="field">
+                <label for="lg-date">날짜</label>
+                <input class="control" id="lg-date" type="date">
+              </div>
+              <div class="field">
+                <label for="lg-amount">금액</label>
+                <input class="control" id="lg-amount" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1,250,000" value="">
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">구분</span>
+              <div class="seg seg-4" role="radiogroup" aria-label="장부 구분">
+                <label class="seg-opt"><input type="radio" name="lgCat" data-field="lg.cat" value="매출" checked><span>매출</span></label>
+                <label class="seg-opt"><input type="radio" name="lgCat" data-field="lg.cat" value="원가·매입"><span>원가·매입</span></label>
+                <label class="seg-opt"><input type="radio" name="lgCat" data-field="lg.cat" value="수수료"><span>수수료</span></label>
+                <label class="seg-opt"><input type="radio" name="lgCat" data-field="lg.cat" value="고정비"><span>고정비</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="lg-memo">메모 <span class="opt">(선택)</span></label>
+              <input class="control" id="lg-memo" type="text" autocomplete="off" maxlength="60" placeholder="예: 점심 매출, 식자재 구입, 배민 정산">
+            </div>
+            <button type="button" class="btn-add-ledger" id="btn-lg-add">＋ 장부에 추가</button>
+            <button type="button" class="btn-secondary" id="btn-lg-sample">이번 달 예시 4건 넣어보기</button>
+          </div>
+        </section>
+        <footer class="foot">
+          <p>장부 기록은 이 미니앱의 저장 공간(localStorage)에 기록별로 저장됩니다. 같은 기기의 다른 화면에서도 그대로 이어집니다.</p>
+        </footer>
+      </div>
+
+      <div class="ledger-col right">
+        <section class="card">
+          <h2 class="card-title">월별 합계 · 순수익</h2>
+          <div class="field" style="margin-top:8px;">
+            <label for="lg-month">기간 선택</label>
+            <select class="control" id="lg-month" autocomplete="off"></select>
+          </div>
+          <div class="sum-grid">
+            <div class="sum-tile accent wide">
+              <span class="sum-label">순수익 <em>(매출 − 지출)</em></span>
+              <span class="sum-value" id="lg-res-net">—</span>
+              <span class="sum-sub" id="lg-res-net-sub"></span>
+            </div>
+            <div class="sum-tile">
+              <span class="sum-label">매출 합계</span>
+              <span class="sum-value sm" id="lg-res-rev">—</span>
+              <span class="sum-sub" id="lg-res-rev-sub"></span>
+            </div>
+            <div class="sum-tile">
+              <span class="sum-label">지출 합계</span>
+              <span class="sum-value sm" id="lg-res-exp">—</span>
+              <span class="sum-sub" id="lg-res-exp-sub"></span>
+            </div>
+          </div>
+          <div class="basis-block">
+            <h3 class="basis-h">구분별 집계</h3>
+            <ul class="calc-list" id="lg-cat-list"></ul>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="field-head" style="margin-bottom:4px;">
+            <h2 class="card-title" style="margin:0;">장부 내역 <span class="opt" id="lg-count"></span></h2>
+            <button type="button" class="btn-chip" id="btn-lg-csv">📄 CSV 내보내기</button>
+          </div>
+          <ul class="lg-list" id="lg-list" style="margin-top:6px;"></ul>
+          <div class="doc-actions">
+            <button type="button" class="btn-primary btn-doc" id="btn-copy-ledger">요약 복사</button>
+            <button type="button" class="btn-secondary btn-doc btn-print" id="btn-print-ledger">🖨️ 인쇄·PDF</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">월별 요약</h2>
+          <p class="card-sub">기록이 있는 달의 매출·지출·순수익을 한눈에 봅니다.</p>
+          <div style="overflow-x:auto;">
+            <table class="m-table" id="lg-monthly-table">
+              <thead><tr><th>월</th><th>매출</th><th>지출</th><th>순수익</th></tr></thead>
+              <tbody id="lg-monthly-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PANEL 3 : 부가세·종소세 절세 체크리스트                         -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <div class="guide-col">
+      <section class="card">
+        <h2 class="card-title">부가세 · 종합소득세 신고 일정</h2>
+        <p class="card-sub" id="sched-today">오늘 기준 가장 가까운 신고 일정을 D-day로 보여줍니다.</p>
+        <ul class="sched-list" id="sched-list"></ul>
+        <p class="note">납부기한이 토요일·공휴일이면 다음 영업일까지입니다. 부가세 예정고지는 4월·10월에 고지되며 대상 사업자는 해당 달 25일까지 납부합니다.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">적격증빙 챙기기 체크리스트</h2>
+        <p class="card-sub">항목을 누르면 체크가 저장됩니다. 증빙 한 장이 부가세·종소세를 줄입니다.</p>
+        <p class="guide-progress" id="chk-progress">0 / 0 완료</p>
+        <div id="chk-groups"></div>
+        <div class="doc-actions">
+          <button type="button" class="btn-primary btn-doc" id="btn-copy-guide">요약 복사</button>
+          <button type="button" class="btn-secondary btn-doc btn-print" id="btn-print-guide">🖨️ 인쇄·PDF</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">간이과세자 vs 일반과세자 핵심 비교</h2>
+        <p class="card-sub">직전 연도 공급대가 1억 400만원 미만 개인사업자는 간이과세 대상입니다(부동산임대·과세유흥장소는 4,800만원).</p>
+        <div class="cmp">
+          <div class="cmp-row">
+            <div class="cmp-k">적용 기준</div>
+            <div class="cmp-v s"><b>간이과세자</b>직전 연도 공급대가 1억 400만원 미만 개인사업자(부동산임대·과세유흥장소 4,800만원)</div>
+            <div class="cmp-v g"><b>일반과세자</b>그 외 사업자 — 1억 400만원 이상, 법인, 간이과세 배제 업종 등</div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-k">부가세 계산</div>
+            <div class="cmp-v s"><b>간이과세자</b>공급대가 × 업종별 부가가치율(15~40%) × 10% − 매입 공급대가 × 0.5%</div>
+            <div class="cmp-v g"><b>일반과세자</b>매출세액(공급가액 × 10%) − 매입세액(적격증빙 전액 공제, 환급 가능)</div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-k">실효 부가세율</div>
+            <div class="cmp-v s"><b>간이과세자</b>1.5 ~ 4.0%</div>
+            <div class="cmp-v g"><b>일반과세자</b>원칙 10% (매입세액 공제 후)</div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-k">신고 횟수</div>
+            <div class="cmp-v s"><b>간이과세자</b>연 1회 — 1월 1~25일</div>
+            <div class="cmp-v g"><b>일반과세자</b>연 2회 — 1월·7월 1~25일 확정신고</div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-k">세금계산서</div>
+            <div class="cmp-v s"><b>간이과세자</b>공급대가 4,800만원 미만 발급 불가(영수증만) · 4,800만원 이상 발급 가능</div>
+            <div class="cmp-v g"><b>일반과세자</b>항상 발급 가능</div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-k">매입세액 공제</div>
+            <div class="cmp-v s"><b>간이과세자</b>매입 공급대가 × 0.5%만 인정</div>
+            <div class="cmp-v g"><b>일반과세자</b>적격증빙 매입세액 전액 공제</div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-k">납부의무 면제</div>
+            <div class="cmp-v s"><b>간이과세자</b>해당 과세기간 공급대가 4,800만원 미만 (신고는 필수)</div>
+            <div class="cmp-v g"><b>일반과세자</b>없음</div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-k">카드 매출세액공제</div>
+            <div class="cmp-v s"><b>간이과세자</b>영수증 발급 간이과세자 등 공제 가능 (1.3%, 연 1,000만원 한도)</div>
+            <div class="cmp-v g"><b>일반과세자</b>소매·음식점·숙박업 등 개인사업자 1.3%, 연 1,000만원 한도 (2026년 말까지, 연장 논의 중)</div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-k">유리한 경우</div>
+            <div class="cmp-v s"><b>간이과세자</b>매출 규모가 작고 매입증빙이 어려운 업종</div>
+            <div class="cmp-v g"><b>일반과세자</b>매입·시설투자가 많거나 거래처가 세금계산서를 요구하는 경우</div>
+          </div>
+        </div>
+        <p class="note">2026년 5월 6일 개정으로 카드 영세가맹점(연매출 3억원 이하) 기준에서 간이과세자 기준이 삭제되었습니다. 카드수수료 우대와 간이과세는 따로 판정합니다.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">놓치기 쉬운 절세 포인트</h2>
+        <ul class="guide-list">
+          <li><b>매입 적격증빙 빠짐없이</b> — 세금계산서·신용카드매출전표·현금영수증(지출증빙)이 있어야 매입세액 공제와 필요경비 인정을 받습니다. 간이과세자도 매입 공급대가의 0.5%만 공제되니 계산서 수취 비중이 중요합니다.</li>
+          <li><b>음식점 의제매입세액 공제</b> — 면세 농수산물·가공식품을 사들인 경우 일정률(개인사업자 6/106, 연매출 1억원 이하 8/108 등)을 매입세액으로 공제받을 수 있습니다. 매입 영수증·신용카드 전표를 모아 두세요.</li>
+          <li><b>카드·현금영수증 매출세액공제</b> — 개인사업자(소매·음식점·숙박업 등)는 카드·현금영수증 매출의 1.3%(연 1,000만원 한도)를 부가세에서 공제받습니다(2026년 말까지). 홈택스에서 빠짐없이 신청하세요.</li>
+          <li><b>사업용 신용카드 홈택스 등록</b> — 사업용 신용카드를 홈택스에 등록하면 사용내역이 자동 수집되어 적격증빙 누락을 막고 부가세·종소세 신고가 쉬워집니다.</li>
+          <li><b>노란우산공제·연금저축</b> — 소기업·소상공인은 노란우산공제 연 최대 500만원(소득 규모별 한도)을 소득공제받을 수 있고, 사업자도 연금저축·IRP로 종합소득공제를 받을 수 있습니다.</li>
+          <li><b>배달앱 수수료·배달비 증빙</b> — 중개이용료·배달비·결제대행 수수료는 부가세 별도 청구가 일반적이므로 세금계산서를 받아 매입세액 공제를 챙기세요.</li>
+          <li><b>부가세·종소세 통장 분리</b> — 매달 매출의 일정 비율(이 앱의 ‘월 적립 권장액’)을 별도 통장에 쌓아 두면 1월·7월 25일 납부 부담이 줄어듭니다.</li>
+          <li><b>복식부기 의무·기장세액공제</b> — 직전 연도 수입금액이 업종별 기준(도소매 등 3억원, 음식점·제조 등 1억 5천만원, 부동산임대·서비스 등 7,500만원) 이상이면 복식부기 의무자입니다. 간편장부 대상자가 세무사 기장을 받으면 기장세액공제(연 최대 100만원)를 받을 수 있습니다.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">자주 묻는 질문</h2>
+        <details class="faq">
+          <summary>배달앱 매출도 부가세 신고 대상인가요?</summary>
+          <div class="faq-body">
+            <p>네. 홀·포장·배달앱·카드·현금 매출을 모두 포함해 신고합니다. 배달앱이 정산하면서 뗀 중개이용료·배달비·결제수수료는 세금계산서를 받아 두면 부가세 매입세액 공제를 받을 수 있습니다.</p>
+            <p>다만 쿠팡이츠 결제대행 수수료(3%, 부가세 별도)처럼 앱마다 처리 방식이 다르므로 정산내역서의 과세·면세 구분을 확인하세요.</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>간이과세자는 언제 세금계산서를 발급할 수 있나요?</summary>
+          <div class="faq-body">
+            <p>연 공급대가 <strong>4,800만원 미만</strong>이면 세금계산서를 발급할 수 없고 영수증만 발급합니다. <strong>4,800만~1억 400만원 미만</strong>이면 세금계산서를 발급할 수 있습니다.</p>
+            <p>4,800만원 미만이면 부가세 납부의무도 면제되지만, 다음 해 1월 25일까지 신고는 해야 합니다.</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>매입 증빙이 없으면 어떻게 되나요?</summary>
+          <div class="faq-body">
+            <p>일반과세자는 적격증빙이 없으면 매입세액 공제를 받지 못해 그만큼 부가세를 더 내게 됩니다. 종합소득세에서도 필요경비로 인정받기 어려워 소득이 커지고 세금이 늘 수 있습니다.</p>
+            <p>간이과세자도 세금계산서·영수증 등 매입 증빙이 있어야 매입 공급대가의 0.5%를 공제받습니다. 시장·농가에서 산 농수산물은 신용카드·현금영수증·간이과세자 영수증을 모아 의제매입세액 공제를 신청하세요.</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>카드수수료 우대 구간은 어떻게 정해지나요?</summary>
+          <div class="faq-body">
+            <p>카드사가 매 반기 종료일 기준 최근 매출을 바탕으로 정해 다음 반기에 적용합니다. 연 매출 3억원 이하가 영세(신용 0.40%), 3~5억원 1.00%, 5~10억원 1.15%, 10~30억원 1.45%입니다.</p>
+            <p>내 가맹점에 적용되는 수수료율은 여신금융협회 ‘가맹점 매출거래정보 통합조회(cardsales.or.kr)’ 또는 카드매출조회 앱에서 확인하세요.</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>부가세 적립액과 종합소득세는 어떻게 다른가요?</summary>
+          <div class="faq-body">
+            <p><strong>부가세</strong>는 손님이 낸 매출에 포함된 세금을 사업자를 거쳐 세무서에 내는 것으로, 일반과세자는 1월·7월, 간이과세자는 1월에 신고·납부합니다. 이 앱은 그중 매달 적립해 둘 금액을 보여 줍니다.</p>
+            <p><strong>종합소득세</strong>는 1년 동안 벌어들인 순소득에 대해 다음 해 5월에 내는 세금입니다. 이 앱의 ‘진짜 순수익’은 부가세만 빼고 계산한 금액이므로, 종합소득세·4대보험료·대출 상환은 따로 적립·확인하세요.</p>
+          </div>
+        </details>
+      </section>
+
+      <footer class="foot">
+        <p>2026년 기준 부가가치세법·소득세법, 국세청 신고 안내, 금융위원회 카드 우대수수료율을 바탕으로 한 일반 정보입니다. 실제 세액과 유리한 과세유형은 매출·매입 구조, 업종, 지역에 따라 달라지므로 세무사와 상담하세요.</p>
+        <p>이 페이지는 세무사·변호사 상담을 대신하지 않습니다.</p>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-bar" id="bottomBar">
+  <button type="button" class="btn-secondary btn-bottom-back" id="btn-bottom-back" hidden>← 입력</button>
+  <button type="button" class="btn-primary" id="btn-bottom">순수익 결과 보기</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="print-sheet" id="printSheet" aria-hidden="true"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     상수 · 기준 데이터 (2026년)
+     ============================================================ */
+  var PFX = 'bpl_';
+  var SAMPLE_TAG = '[예시] ';
+
+  var CHK_GROUPS = [
+    { id: 'sales', title: '매출 · 수수료 증빙', sub: '매출 누락 방지 · 매출세액공제', items: [
+      { id: 'card', label: '신용카드 매출전표·현금영수증 발급 내역 정리', desc: '카드 매출세액공제(1.3%, 연 1,000만원 한도) 신청에 필요' },
+      { id: 'cash', label: '현금영수증 가맹점 등록·발급 확인', desc: '현금 매출 누락 방지 · 매출세액공제 대상' },
+      { id: 'deliv', label: '배달앱 정산내역서·중개이용료 세금계산서 수취', desc: '중개수수료·배달비 매입세액 공제 (부가세 별도)' },
+      { id: 'pg', label: '배달앱 결제(PG) 수수료 세금계산서 확인', desc: '쿠팡이츠 결제대행 수수료 3% 별도 등' },
+      { id: 'salesrec', label: '일별 매출 기록 · 카드사 매출 대사', desc: '신고 매출과 카드·배달앱 정산 금액 차이 확인' }
+    ] },
+    { id: 'buy', title: '매입 · 경비 증빙', sub: '매입세액 공제 · 필요경비', items: [
+      { id: 'invoice', label: '매입처별 세금계산서 합계표 제출 준비', desc: '일반과세자: 1월·7월 확정신고 시 제출(홈택스 자동 조회 가능)' },
+      { id: 'proof', label: '적격증빙 수취: 세금계산서·신용카드매출전표·현금영수증(지출증빙)', desc: '적격증빙이 없으면 매입세액 공제·필요경비 인정이 불리' },
+      { id: 'agri', label: '농수산물·가공식품 매입 영수증 정리 (음식점 의제매입세액 공제)', desc: '신용카드·현금영수증·간이과세자 영수증 등으로 공제 신청' },
+      { id: 'rent', label: '임대차계약서·임대료·관리비 세금계산서/영수증', desc: '월세·관리비·공과금 고정비 증빙' },
+      { id: 'labor', label: '근로계약서·급여대장·급여 이체내역·4대보험 납부확인서', desc: '인건비 필요경비 · 원천세 신고 근거' },
+      { id: 'bizcard', label: '사업용 신용카드 홈택스 등록', desc: '카드 사용내역이 홈택스에 자동 수집되어 증빙 누락 방지' },
+      { id: 'asset', label: '고정자산 취득 증빙(집기·장비·인테리어)', desc: '감가상각 또는 즉시 비용 처리 근거' },
+      { id: 'nos', label: '노란우산공제·연금저축 납입증명', desc: '소득공제 (노란우산공제 연 최대 500만원 한도 등)' }
+    ] },
+    { id: 'check', title: '신고 전 최종 점검', sub: '과세유형 · 기장의무 · 기한', items: [
+      { id: 'type', label: '간이과세 기준(연 공급대가 1억 400만원) 초과·전환 여부 확인', desc: '초과 시 다음 해 7월부터 일반과세자로 전환' },
+      { id: 'book', label: '복식부기 의무 여부 확인 (업종별 직전 연도 수입금액)', desc: '도소매 등 3억 · 음식점 등 1.5억 · 부동산임대 등 7,500만원 이상' },
+      { id: 'interim', label: '중간예납·예정고지 납부 여부 확인', desc: '종소세 중간예납 11월 30일 · 부가세 예정고지 4월·10월' },
+      { id: 'deadline', label: '신고·납부 기한 캘린더 등록', desc: '부가세 1·7월 25일 · 종소세 5월 31일(성실신고 6월 30일)' },
+      { id: 'advisor', label: '세무사 상담·기장 자료 전달', desc: '장부·증빙·계좌내역을 신고 전에 전달' }
+    ] }
+  ];
+
+  var SCHEDULES = [
+    { id: 'vat1', title: '부가세 1기 확정신고·납부', who: '일반과세자 · 1~6월분 · 7월 1일~25일', month: 7, day: 25 },
+    { id: 'vat2', title: '부가세 2기 확정신고·납부', who: '일반과세자 · 7~12월분 · 1월 1일~25일', month: 1, day: 25 },
+    { id: 'vatsimple', title: '부가세 간이과세 신고·납부', who: '간이과세자 · 전년도 1~12월분 · 1월 1일~25일 (연 1회)', month: 1, day: 25 },
+    { id: 'income', title: '종합소득세 확정신고·납부', who: '전년도 소득분 · 개인사업자 · 5월 1일~31일', month: 5, day: 31 },
+    { id: 'sincere', title: '성실신고확인대상자 종합소득세 신고', who: '성실신고확인대상 사업자 · 6월 1일~30일', month: 6, day: 30 },
+    { id: 'interim', title: '종합소득세 중간예납', who: '11월 1~15일 고지 · 11월 30일까지 납부 (신규·휴폐업 등 제외, 세액 50만원 미만 소액부징수)', month: 11, day: 30 }
+  ];
+
+  var CAT_BADGE = { '매출': 'b-sales', '원가·매입': 'b-mat', '수수료': 'b-fee', '고정비': 'b-fix' };
+  var EXP_CATS = ['원가·매입', '수수료', '고정비'];
+
+  var state = { tab: 'calc', view: 'form', lgMonth: '' };
+  var entries = [];
+  var fieldDefaults = {};
+  var checkDefaults = {};
+  var armedDelId = null;
+  var armedDelTimer = null;
+
+  /* ============================================================
+     유틸
+     ============================================================ */
+  function $(id) { return document.getElementById(id); }
+  function trimStr(x) { return String(x == null ? '' : x).replace(/^\s+|\s+$/g, ''); }
+  function digitsOnly(x) { return String(x == null ? '' : x).replace(/[^0-9]/g, ''); }
+  function digitsNum(x) { var d = digitsOnly(x); return d === '' ? 0 : Number(d); }
+  function cleanDec(x, maxDec) {
+    var v = String(x == null ? '' : x).replace(/[^0-9.]/g, '');
+    var parts = v.split('.');
+    if (parts.length > 2) v = parts[0] + '.' + parts.slice(1).join('');
+    if (v.indexOf('.') >= 0 && maxDec != null) {
+      parts = v.split('.');
+      v = parts[0] + '.' + parts[1].slice(0, maxDec);
+    }
+    if (v.charAt(0) === '.') v = '0' + v;
+    return v;
+  }
+  function parsePct(x) { var v = parseFloat(String(x == null ? '' : x).replace(',', '.')); return isNaN(v) ? 0 : v; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtInt(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); }
+  function won(n) { return fmtInt(n) + '원'; }
+  function pct(x) { return (Math.round((Number(x) || 0) * 10) / 10).toFixed(1) + '%'; }
+  function wonShort(n) {
+    n = Math.round(Number(n) || 0);
+    if (n === 0) return '0원';
+    if (n < 10000) return fmtInt(n) + '원';
+    var man = Math.round(n / 10000);
+    if (man < 10000) return fmtInt(man) + '만원';
+    var eok = Math.floor(man / 10000);
+    var rem = man % 10000;
+    return fmtInt(eok) + '억' + (rem ? ' ' + fmtInt(rem) + '만' : '') + '원';
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayStart() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function todayISO() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function fmtToday() { var d = new Date(); return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); }
+  function monthLabel(ym) { if (!ym || ym === 'all') return '전체 기간'; var p = ym.split('-'); return p[0] + '년 ' + parseInt(p[1], 10) + '월'; }
+  function dayDiff(from, to) { return Math.round((to.getTime() - from.getTime()) / 86400000); }
+  function isoAgoInMonth(k) {
+    var d = new Date();
+    var day = Math.max(1, d.getDate() - k);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(day);
+  }
+
+  function saveLS(key, val) {
+    try {
+      if (val === '' || val == null) localStorage.removeItem(PFX + key);
+      else localStorage.setItem(PFX + key, String(val));
+    } catch (e) {}
+  }
+  function loadLS(key, def) {
+    try {
+      var v = localStorage.getItem(PFX + key);
+      return v === null ? def : v;
+    } catch (e) { return def; }
+  }
+  function saveSS(key, val) {
+    try {
+      if (val === '' || val == null) sessionStorage.removeItem(PFX + key);
+      else sessionStorage.setItem(PFX + key, String(val));
+    } catch (e) {}
+  }
+  function loadSS(key, def) {
+    try {
+      var v = sessionStorage.getItem(PFX + key);
+      return v === null ? def : v;
+    } catch (e) { return def; }
+  }
+
+  function fieldEls(name) { return Array.prototype.slice.call(document.querySelectorAll('[data-field="' + name + '"]')); }
+  function allFields() { return Array.prototype.slice.call(document.querySelectorAll('[data-field]')); }
+  function allChecks() { return Array.prototype.slice.call(document.querySelectorAll('[data-check]')); }
+  function fieldValue(name) {
+    var list = fieldEls(name);
+    if (!list.length) return '';
+    if (list[0].type === 'radio') {
+      for (var i = 0; i < list.length; i++) if (list[i].checked) return list[i].value;
+      return '';
+    }
+    return list[0].value;
+  }
+  function checkEl(name) { return document.querySelector('[data-check="' + name + '"]'); }
+  function isChecked(name) { var el = checkEl(name); return !!(el && el.checked); }
+  function setFieldDOM(name, val) {
+    var list = fieldEls(name);
+    if (!list.length) return;
+    if (list[0].type === 'radio') {
+      list.forEach(function (r) { r.checked = (r.value === val); });
+    } else {
+      list.forEach(function (el) { el.value = (val == null ? '' : val); });
+    }
+  }
+  function setField(name, val) {
+    var v = val == null ? '' : String(val);
+    var list = fieldEls(name);
+    if (!list.length) return;
+    if (list[0].dataset.amount) {
+      var d = digitsOnly(v);
+      setFieldDOM(name, d ? fmtInt(Number(d)) : '');
+      saveLS('f_' + name, d);
+      return;
+    }
+    if (list[0].dataset.pct) {
+      var cv = cleanDec(v, parseInt(list[0].dataset.pct, 10) || 1);
+      setFieldDOM(name, cv);
+      saveLS('f_' + name, cv);
+      return;
+    }
+    if (list[0].dataset.digits) {
+      var dv = digitsOnly(v).slice(0, parseInt(list[0].dataset.digits, 10) || 6);
+      setFieldDOM(name, dv);
+      saveLS('f_' + name, dv);
+      return;
+    }
+    if (list[0].type === 'radio') {
+      list.forEach(function (r) { r.checked = (r.value === v); });
+    } else {
+      list.forEach(function (el) { el.value = v; });
+    }
+    saveLS('f_' + name, v);
+  }
+  function isWide() {
+    return !!(window.matchMedia && window.matchMedia('(min-width: 1000px)').matches);
+  }
+
+  /* ============================================================
+     부가세 신고 일정 계산
+     ============================================================ */
+  function nextVatSchedule(type, now) {
+    var y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+    if (type === 'simple') {
+      var dueY = (m === 1 && d <= 25) ? y : y + 1;
+      return {
+        label: '간이과세 신고·납부',
+        period: (dueY - 1) + '년 1~12월분',
+        due: new Date(dueY, 0, 25),
+        dueText: dueY + '.1.25',
+        months: 12
+      };
+    }
+    var due, period, label;
+    if (m === 1 && d <= 25) {
+      due = new Date(y, 0, 25);
+      period = (y - 1) + '년 7~12월분 (2기)';
+      label = '2기 확정신고·납부';
+    } else if (m <= 6 || (m === 7 && d <= 25)) {
+      due = new Date(y, 6, 25);
+      period = y + '년 1~6월분 (1기)';
+      label = '1기 확정신고·납부';
+    } else {
+      due = new Date(y + 1, 0, 25);
+      period = y + '년 7~12월분 (2기)';
+      label = '2기 확정신고·납부';
+    }
+    return { label: label, period: period, due: due, dueText: due.getFullYear() + '.' + (due.getMonth() + 1) + '.' + due.getDate(), months: 6 };
+  }
+
+  function getAllSchedules(now) {
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var list = SCHEDULES.map(function (s) {
+      var due = new Date(now.getFullYear(), s.month - 1, s.day);
+      if (due < today) due = new Date(now.getFullYear() + 1, s.month - 1, s.day);
+      var diff = dayDiff(today, due);
+      return {
+        id: s.id, title: s.title, who: s.who, due: due,
+        dueText: due.getFullYear() + '.' + (due.getMonth() + 1) + '.' + due.getDate(),
+        diff: diff
+      };
+    });
+    list.sort(function (a, b) { return a.due - b.due; });
+    return list;
+  }
+  function ddayText(diff) {
+    if (diff === 0) return '오늘 마감';
+    return 'D-' + diff;
+  }
+
+  /* ============================================================
+     계산 : 오늘/이번 달 순수익 & 부가세
+     ============================================================ */
+  function calcAll() {
+    var mode = fieldValue('sales.mode') === 'direct' ? 'direct' : 'ratio';
+    var totalInput = digitsNum($('f-total').value);
+    var mixCard = parsePct($('f-mixCard').value);
+    var mixCash = parsePct($('f-mixCash').value);
+    var mixDeliv = parsePct($('f-mixDeliv').value);
+    var mixSum = mixCard + mixCash + mixDeliv;
+
+    var sCard, sCash, sDeliv, total;
+    if (mode === 'direct') {
+      sCard = digitsNum($('f-dirCard').value);
+      sCash = digitsNum($('f-dirCash').value);
+      sDeliv = digitsNum($('f-dirDeliv').value);
+      total = sCard + sCash + sDeliv;
+    } else {
+      total = totalInput;
+      if (total > 0 && mixSum > 0) {
+        sCard = total * mixCard / mixSum;
+        sCash = total * mixCash / mixSum;
+        sDeliv = total * mixDeliv / mixSum;
+      } else if (total > 0) {
+        sCard = total; sCash = 0; sDeliv = 0;
+      } else {
+        sCard = 0; sCash = 0; sDeliv = 0;
+      }
+    }
+
+    var material = digitsNum($('f-material').value);
+    var delivRate = parsePct($('f-delivRate').value);
+    var delivFee = digitsNum($('f-delivFee').value);
+    var delivOrders = digitsNum($('f-delivOrders').value);
+    var delivVat = isChecked('deliv.vat');
+    var vatMul = delivVat ? 1.1 : 1;
+    var delivCommBase = sDeliv * delivRate / 100;
+    var delivFeeBase = delivFee * delivOrders;
+    var delivComm = delivCommBase * vatMul;
+    var delivFeeTotal = delivFeeBase * vatMul;
+    var delivTotal = delivComm + delivFeeTotal;
+
+    var cardRate = parsePct($('f-cardRate').value);
+    var cardFee = sCard * cardRate / 100;
+
+    var rent = digitsNum($('f-rent').value);
+    var labor = digitsNum($('f-labor').value);
+    var other = digitsNum($('f-other').value);
+    var fixed = rent + labor + other;
+    var totalCosts = material + delivTotal + cardFee + fixed;
+    var opProfit = total - totalCosts;
+
+    var taxType = fieldValue('tax.type') === 'simple' ? 'simple' : 'general';
+    var simpleRate = parseFloat($('f-simpleRate').value) || 30;
+    var inputRate = parsePct($('f-inputRate').value);
+    var useCardCredit = isChecked('tax.cardCredit');
+    var days = digitsNum($('f-days').value);
+    if (days < 1) days = 1;
+    if (days > 31) days = 31;
+
+    var annualRev = total * 12;
+
+    var outVat = total / 11;
+    var inMat = material / 11 * (inputRate / 100);
+    var inDeliv = (delivCommBase + delivFeeBase) * 0.10;
+    var cardCreditAnnual = useCardCredit ? Math.min(sCard * 12 * 0.013, 10000000) : 0;
+    var cardCreditMonth = cardCreditAnnual / 12;
+
+    var vatMonth = 0, vatAnnual = 0, exempt = false;
+    var simpleBefore = 0, simpleInput = 0;
+    if (taxType === 'general') {
+      vatMonth = Math.max(0, outVat - inMat - inDeliv - cardCreditMonth);
+      vatAnnual = vatMonth * 12;
+    } else {
+      exempt = annualRev > 0 && annualRev < 48000000;
+      simpleBefore = annualRev * (simpleRate / 100) * 0.10;
+      simpleInput = material * 12 * 0.005;
+      vatAnnual = exempt ? 0 : Math.max(0, simpleBefore - simpleInput);
+      vatMonth = vatAnnual / 12;
+    }
+
+    var net = opProfit - vatMonth;
+    var margin = total > 0 ? net / total * 100 : 0;
+    var dayNet = net / days;
+    var materialRate = total > 0 ? material / total * 100 : 0;
+    var costRate = total > 0 ? totalCosts / total * 100 : 0;
+
+    var now = new Date();
+    var sched = nextVatSchedule(taxType, now);
+    var dueDays = dayDiff(todayStart(), sched.due);
+    var vatDue = Math.round(vatMonth) * sched.months;
+
+    return {
+      mode: mode, totalInput: totalInput, mixCard: mixCard, mixCash: mixCash, mixDeliv: mixDeliv, mixSum: mixSum,
+      sCard: sCard, sCash: sCash, sDeliv: sDeliv, total: total,
+      material: material, materialRate: materialRate,
+      delivRate: delivRate, delivFee: delivFee, delivOrders: delivOrders, delivVat: delivVat,
+      delivCommBase: delivCommBase, delivFeeBase: delivFeeBase,
+      delivComm: delivComm, delivFeeTotal: delivFeeTotal, delivTotal: delivTotal,
+      cardRate: cardRate, cardFee: cardFee,
+      rent: rent, labor: labor, other: other, fixed: fixed,
+      totalCosts: totalCosts, costRate: costRate, opProfit: opProfit,
+      taxType: taxType, simpleRate: simpleRate, inputRate: inputRate, useCardCredit: useCardCredit, days: days,
+      annualRev: annualRev,
+      outVat: outVat, inMat: inMat, inDeliv: inDeliv,
+      cardCreditAnnual: cardCreditAnnual, cardCreditMonth: cardCreditMonth,
+      vatMonth: vatMonth, vatAnnual: vatAnnual, exempt: exempt, simpleBefore: simpleBefore, simpleInput: simpleInput,
+      net: net, margin: margin, dayNet: dayNet,
+      sched: sched, dueDays: dueDays, vatDue: vatDue
+    };
+  }
+
+  function calcLi(k, v, cls, small) {
+    return '<li' + (cls ? ' class="' + cls + '"' : '') + '>' +
+      '<span class="k">' + k + (small ? '<small>' + small + '</small>' : '') + '</span>' +
+      '<span class="v">' + v + '</span></li>';
+  }
+  function naLi(k, v, small) {
+    return '<li class="na"><span class="k">' + k + (small ? '<small>' + small + '</small>' : '') + '</span><span class="v">' + v + '</span></li>';
+  }
+  function markChips(sel, key, current, tol) {
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (b) {
+      var v = parseFloat(b.dataset[key]);
+      b.setAttribute('aria-pressed', (Math.abs(v - current) < (tol || 0.005)) ? 'true' : 'false');
+    });
+  }
+
+  /* ============================================================
+     렌더 : 순수익 계산
+     ============================================================ */
+  function renderCalc() {
+    var c = calcAll();
+    var hasSales = c.total > 0;
+
+    markChips('[data-mat-pct]', 'matPct', c.materialRate, 0.05);
+    markChips('[data-deliv-rate]', 'delivRate', c.delivRate, 0.005);
+    markChips('[data-card-rate]', 'cardRate', c.cardRate, 0.005);
+
+    /* --- 입력 카드 안내 --- */
+    var mixInfo = '';
+    if (c.mode === 'direct') {
+      mixInfo = '<b>매출 합계 ' + won(c.total) + '</b>' +
+        '<span class="ib-sub">카드 ' + won(c.sCard) + ' · 현금 ' + won(c.sCash) + ' · 배달앱 ' + won(c.sDeliv) + '</span>';
+    } else {
+      var sumWarn = (c.mixSum > 0 && Math.abs(c.mixSum - 100) > 0.05) ? ' · 비율 합계 ' + pct(c.mixSum) + ' → 100%로 환산해 배분' : '';
+      mixInfo = '<b>매출 구성 — 카드 ' + won(c.sCard) + ' (' + pct(c.mixSum > 0 ? c.mixCard / c.mixSum * 100 : 0) + ')' +
+        ' · 현금 ' + won(c.sCash) + ' (' + pct(c.mixSum > 0 ? c.mixCash / c.mixSum * 100 : 0) + ')' +
+        ' · 배달앱 ' + won(c.sDeliv) + ' (' + pct(c.mixSum > 0 ? c.mixDeliv / c.mixSum * 100 : 0) + ')</b>' +
+        '<span class="ib-sub">매출 합계 ' + won(c.total) + sumWarn + '</span>';
+    }
+    $('mix-info').innerHTML = mixInfo;
+
+    $('material-note').textContent = hasSales
+      ? '매출 대비 원재료·매입원가 비율 ' + pct(c.materialRate) + ' (' + won(Math.round(c.material)) + ')'
+      : '매출을 입력하면 원가율이 표시됩니다.';
+
+    $('deliv-info').innerHTML = '<b>배달앱 비용 합계 ' + won(Math.round(c.delivTotal)) + '</b>' +
+      '<span class="ib-sub">중개수수료 ' + won(Math.round(c.delivComm)) + ' (배달매출 ' + won(Math.round(c.sDeliv)) + ' × ' + c.delivRate + '%' + (c.delivVat ? ' × 1.1' : '') + ')' +
+      '<br>배달비 ' + won(Math.round(c.delivFeeTotal)) + ' (' + won(c.delivFee) + ' × ' + fmtInt(c.delivOrders) + '건' + (c.delivVat ? ' × 1.1' : '') + ')' +
+      (c.sDeliv > 0 ? '<br>배달앱 매출의 ' + pct(c.delivTotal / c.sDeliv * 100) + '가 수수료·배달비로 나갑니다' : '') + '</span>';
+
+    $('card-info').innerHTML = '<b>카드수수료 ' + won(Math.round(c.cardFee)) + '</b>' +
+      '<span class="ib-sub">카드 매출 ' + won(Math.round(c.sCard)) + ' × ' + c.cardRate + '%' +
+      '<br>배달앱 주문의 결제·정산 수수료는 별도(쿠팡이츠 3% 별도 등)이니 ‘기타 고정비’에 반영하세요.</span>';
+
+    $('fixed-info').innerHTML = '<b>고정비 합계 ' + won(c.fixed) + '</b>' +
+      '<span class="ib-sub">임대·관리비 ' + won(c.rent) + ' · 인건비 ' + won(c.labor) + ' · 기타 ' + won(c.other) +
+      (hasSales ? ' · 매출의 ' + pct(c.total > 0 ? c.fixed / c.total * 100 : 0) : '') + '</span>';
+
+    /* --- 과세유형 안내 --- */
+    if (c.taxType === 'general') {
+      $('tax-info').innerHTML = '<b>일반과세자 · 월 부가세 예상 적립 ' + won(Math.round(c.vatMonth)) + '</b>' +
+        '<span class="ib-sub">매출세액 ' + won(Math.round(c.outVat)) + ' − 매입세액 ' + won(Math.round(c.inMat)) +
+        ' − 배달앱 매입세액 ' + won(Math.round(c.inDeliv)) + ' − 카드 매출세액공제 ' + won(Math.round(c.cardCreditMonth)) + '<br>' +
+        '다음 신고: ' + c.sched.dueText + '까지 (' + c.sched.period + ' · ' + ddayText(c.dueDays) + ') · 예상 납부 ' + won(Math.round(c.vatDue)) + '</span>';
+    } else {
+      var sink = c.exempt
+        ? '<br>연 공급대가 4,800만원 미만 → 납부의무 면제 (신고는 필수)'
+        : '<br>연 ' + won(Math.round(c.simpleBefore)) + ' − 매입공제 ' + won(Math.round(c.simpleInput)) + ' = 연 ' + won(Math.round(c.vatAnnual)) + ' (월 ' + won(Math.round(c.vatMonth)) + ')';
+      $('tax-info').innerHTML = '<b>간이과세자 · 월 부가세 예상 적립 ' + won(Math.round(c.vatMonth)) + '</b>' +
+        '<span class="ib-sub">연 공급대가 ' + won(Math.round(c.annualRev)) + ' × 부가가치율 ' + c.simpleRate + '% × 10%' + sink +
+        '<br>다음 신고: ' + c.sched.dueText + '까지 (' + c.sched.period + ' · ' + ddayText(c.dueDays) + ') · 예상 납부 ' + won(Math.round(c.vatDue)) + '</span>';
+    }
+
+    var tw = [];
+    if (c.taxType === 'general' && c.annualRev > 0 && c.annualRev < 104000000) {
+      tw.push('연 매출 환산 ' + wonShort(c.annualRev) + ' — 간이과세 기준(1억 400만원) 미만입니다. 간이과세 전환을 검토해 볼 수 있습니다(업종·지역 배제 여부 확인).');
+    }
+    if (c.taxType === 'simple' && c.annualRev >= 104000000) {
+      tw.push('연 매출 환산 ' + wonShort(c.annualRev) + ' — 간이과세 기준(1억 400만원)을 넘어 일반과세 전환 대상입니다.');
+    }
+    if (c.taxType === 'simple' && c.exempt) {
+      tw.push('연 공급대가 ' + wonShort(c.annualRev) + ' — 4,800만원 미만으로 부가세 납부의무가 면제됩니다(신고는 필수).');
+    }
+    $('tax-warn').hidden = tw.length === 0;
+    $('tax-warn').innerHTML = tw.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+
+    /* --- 결과 카드 --- */
+    var vt = $('res-verdict');
+    if (!hasSales) {
+      vt.textContent = '매출 입력 필요';
+      vt.className = 'verdict-tag muted';
+      $('res-verdict-sub').textContent = '이번 달 총매출(또는 항목별 매출)을 입력하면 진짜 순수익이 계산됩니다.';
+      $('res-net').textContent = '—';
+      $('res-net-sub').textContent = '매출을 입력해 주세요';
+      $('res-margin').textContent = '—';
+      $('res-margin-sub').textContent = '매출 대비';
+      $('res-day').textContent = '—';
+      $('res-day-sub').textContent = '월 영업일 ' + c.days + '일 기준';
+      $('res-vat').textContent = '—';
+      $('res-vat-sub').textContent = '매출을 입력하면 적립액이 계산됩니다';
+      $('res-vatdue').textContent = '—';
+      $('res-vatdue-sub').textContent = c.sched.label;
+    } else {
+      if (c.net < 0) {
+        vt.textContent = '적자 주의';
+        vt.className = 'verdict-tag caution';
+      } else if (c.margin < 8) {
+        vt.textContent = '흑자 · 얇은 마진 ' + pct(c.margin);
+        vt.className = 'verdict-tag caution';
+      } else {
+        vt.textContent = '흑자 · 순이익률 ' + pct(c.margin);
+        vt.className = 'verdict-tag';
+      }
+      $('res-verdict-sub').textContent = (c.taxType === 'general' ? '일반과세자' : '간이과세자') +
+        ' · 영업이익 ' + won(Math.round(c.opProfit)) + '에서 부가세 적립 ' + won(Math.round(c.vatMonth)) + '을 빼면 ' + won(Math.round(c.net)) + '이 남습니다.';
+      $('res-net').textContent = won(Math.round(c.net));
+      $('res-net-sub').textContent = '매출 ' + won(Math.round(c.total)) + ' − 비용 ' + won(Math.round(c.totalCosts)) + ' − 부가세 적립 ' + won(Math.round(c.vatMonth));
+      $('res-margin').textContent = pct(c.margin);
+      $('res-margin-sub').textContent = '매출 대비 순수익';
+      $('res-day').textContent = won(Math.round(c.dayNet));
+      $('res-day-sub').textContent = '월 영업일 ' + c.days + '일 기준';
+      $('res-vat').textContent = won(Math.round(c.vatMonth));
+      $('res-vat-sub').textContent = '매출의 ' + pct(c.total > 0 ? c.vatMonth / c.total * 100 : 0) + ' · 매달 따로 적립';
+      $('res-vatdue').textContent = won(Math.round(c.vatDue));
+      $('res-vatdue-sub').textContent = c.sched.dueText + '까지 · ' + c.sched.period + ' · ' + ddayText(c.dueDays);
+    }
+
+    /* --- 막대 차트 --- */
+    var segs = [
+      { k: '원재료·매입원가', cls: 's-mat', v: c.material },
+      { k: '배달앱 수수료·배달비', cls: 's-del', v: c.delivTotal },
+      { k: '카드수수료', cls: 's-card', v: c.cardFee },
+      { k: '고정비(임대·인건·기타)', cls: 's-fix', v: c.fixed },
+      { k: '부가세 적립', cls: 's-tax', v: c.vatMonth },
+      { k: '진짜 순수익', cls: 's-net', v: Math.max(0, c.net) }
+    ];
+    var den = Math.max(c.total, c.totalCosts + c.vatMonth);
+    var bar = $('mix-bar'), legend = $('mix-legend');
+    $('mix-base').textContent = hasSales ? '매출 ' + wonShort(c.total) : '';
+    if (!hasSales && den <= 0) {
+      bar.innerHTML = '';
+      legend.innerHTML = '<li><span class="nm">매출을 입력하면 비중이 표시됩니다</span></li>';
+    } else {
+      bar.innerHTML = segs.filter(function (s) { return s.v > 0; }).map(function (s) {
+        return '<span class="mix-seg ' + s.cls + '" style="width:' + (s.v / den * 100).toFixed(2) + '%"></span>';
+      }).join('');
+      var leg = segs.map(function (s) {
+        var share = c.total > 0 ? (s.v / c.total * 100) : 0;
+        return '<li><span class="dot ' + s.cls + '" aria-hidden="true"></span><span class="nm">' + s.k + '</span>' +
+          '<span class="val">' + won(Math.round(s.v)) + '</span><span class="pctv">' + pct(share) + '</span></li>';
+      });
+      if (c.net < 0) {
+        leg.push('<li><span class="dot s-def" aria-hidden="true"></span><span class="nm">부족(적자)</span><span class="val">−' + won(Math.abs(Math.round(c.net))) + '</span><span class="pctv"></span></li>');
+      }
+      legend.innerHTML = leg.join('');
+    }
+
+    /* --- 항목별 산출 내역 --- */
+    var cShare = c.total > 0 ? c.sCard / c.total * 100 : 0;
+    var hShare = c.total > 0 ? c.sCash / c.total * 100 : 0;
+    var dShare = c.total > 0 ? c.sDeliv / c.total * 100 : 0;
+    $('list-sales').innerHTML =
+      calcLi('카드 매출', won(Math.round(c.sCard)), '', '총매출의 ' + pct(cShare)) +
+      calcLi('현금 매출', won(Math.round(c.sCash)), '', '총매출의 ' + pct(hShare)) +
+      calcLi('배달앱 매출', won(Math.round(c.sDeliv)), '', '총매출의 ' + pct(dShare)) +
+      calcLi('총 매출', won(Math.round(c.total)), 'total');
+
+    $('list-cost').innerHTML =
+      calcLi('원재료·매입원가', won(Math.round(c.material)), '', '매출의 ' + pct(c.materialRate)) +
+      calcLi('배달앱 중개수수료', won(Math.round(c.delivComm)), '', '배달매출의 ' + c.delivRate + '%' + (c.delivVat ? ' · VAT 포함' : '')) +
+      calcLi('배달비', won(Math.round(c.delivFeeTotal)), '', won(c.delivFee) + ' × ' + fmtInt(c.delivOrders) + '건' + (c.delivVat ? ' · VAT 포함' : '')) +
+      calcLi('카드수수료', won(Math.round(c.cardFee)), '', '카드매출의 ' + c.cardRate + '%') +
+      calcLi('임대료·관리비', won(c.rent)) +
+      calcLi('인건비', won(c.labor)) +
+      calcLi('기타 고정비', won(c.other)) +
+      calcLi('총 비용', won(Math.round(c.totalCosts)), 'total', '매출의 ' + pct(c.costRate)) +
+      calcLi('영업이익 (비용 차감 후)', won(Math.round(c.opProfit)), 'big');
+
+    var taxList = '';
+    var basisLabel = '일반과세자';
+    if (c.taxType === 'general') {
+      taxList =
+        calcLi('매출세액', won(Math.round(c.outVat)), '', '매출 ' + won(Math.round(c.total)) + ' ÷ 11 (부가세 포함가 기준)') +
+        calcLi('매입세액 공제 (원가)', '−' + won(Math.round(c.inMat)), 'minus', '원재료 ' + won(c.material) + ' ÷ 11 × 공제율 ' + c.inputRate + '%') +
+        calcLi('배달앱 수수료·배달비 매입세액', '−' + won(Math.round(c.inDeliv)), 'minus', '중개수수료·배달비의 10% (부가세 별도 기준)') +
+        (c.useCardCredit
+          ? calcLi('카드 매출세액공제', '−' + won(Math.round(c.cardCreditMonth)), 'minus', '카드매출 1.3% · 연 한도 1,000만원 (연 ' + won(Math.round(c.cardCreditAnnual)) + ')')
+          : naLi('카드 매출세액공제', '미적용')) +
+        calcLi('월 부가세 예상 적립액', won(Math.round(c.vatMonth)), 'total', '매출의 ' + pct(c.total > 0 ? c.vatMonth / c.total * 100 : 0));
+      $('tax-note').textContent = '매출은 부가세 포함 금액으로 보고 계산했습니다. 실제 세액은 매입 증빙·의제매입세액 공제·신고 내역에 따라 달라집니다.';
+    } else {
+      var sName = { 15: '소매업', 20: '제조·농림어·숙박업', 30: '음식점·건설·운수창고업', 40: '서비스·부동산임대 등' }[c.simpleRate] || '업종';
+      basisLabel = '간이과세자 · ' + sName;
+      taxList =
+        calcLi('연 공급대가 (매출 × 12)', won(Math.round(c.annualRev)), '', '월 매출 ' + wonShort(c.total) + ' 기준') +
+        calcLi('업종별 부가가치율', c.simpleRate + '%', '', sName + ' (실효 ' + (c.simpleRate / 10).toFixed(1) + '%)');
+      if (c.exempt) {
+        taxList +=
+          naLi('부가세 납부의무', '면제', '연 공급대가 4,800만원 미만 — 신고는 필수') +
+          calcLi('월 부가세 예상 적립액', won(0), 'total');
+      } else {
+        taxList +=
+          calcLi('매출세액 상당 (공급대가 × 부가가치율 × 10%)', won(Math.round(c.simpleBefore)), '', '연 기준 ' + won(Math.round(c.simpleBefore))) +
+          calcLi('매입 공급대가 공제', '−' + won(Math.round(c.simpleInput)), 'minus', '연 매입 ' + won(c.material * 12) + ' × 0.5%') +
+          calcLi('월 부가세 예상 적립액', won(Math.round(c.vatMonth)), 'total', '연 ' + won(Math.round(c.vatAnnual)) + ' ÷ 12');
+      }
+      $('tax-note').textContent = '간이과세자는 매출에 포함된 부가세를 업종별 부가가치율로 계산해 연 1회(1월) 신고합니다. 매입 증빙(세금계산서 등)이 있어야 0.5% 공제를 받습니다.';
+    }
+    $('tax-basis-label').textContent = basisLabel;
+    $('list-tax').innerHTML = taxList;
+
+    $('list-net').innerHTML =
+      calcLi('매출 − 총 비용', won(Math.round(c.opProfit)), '', '영업이익') +
+      calcLi('− 부가세 예상 적립', '−' + won(Math.round(c.vatMonth)), 'minus', basisLabel) +
+      calcLi('진짜 순수익', won(Math.round(c.net)), 'total', hasSales ? '매출의 ' + pct(c.margin) : '') +
+      calcLi('순이익률', pct(c.margin), 'big', '매출 대비') +
+      calcLi('하루 순수익', won(Math.round(c.dayNet)), '', '월 영업일 ' + c.days + '일 기준') +
+      calcLi('연 환산 순수익', won(Math.round(c.net * 12)), '', '같은 실적이 12개월 이어진다고 가정');
+    $('net-note').textContent = '종합소득세·4대보험료·대출 상환·감가상각은 반영하지 않은 참고용 금액입니다.';
+
+    /* --- 경고 --- */
+    var warns = [];
+    if (!hasSales) {
+      warns.push('매출을 입력하면 순수익과 부가세 적립액이 계산됩니다.');
+    } else {
+      if (c.net < 0) warns.push('부가세 적립 후 ' + won(-Math.round(c.net)) + ' 적자입니다. 고정비·수수료·원가율을 점검하세요.');
+      else if (c.margin < 8) warns.push('순이익률이 ' + pct(c.margin) + '로 얇습니다. 원가율·배달앱 비중·고정비를 점검해 보세요.');
+      if (c.materialRate > 55) warns.push('원재료·매입원가가 매출의 ' + pct(c.materialRate) + '입니다. 판매가·메뉴 원가를 점검해 보세요.');
+      if (c.sDeliv > 0 && c.delivTotal / c.sDeliv > 0.20) warns.push('배달앱 매출의 ' + pct(c.delivTotal / c.sDeliv * 100) + '가 중개수수료·배달비로 나갑니다 (월 ' + won(Math.round(c.delivTotal)) + ').');
+      if (c.sDeliv / c.total > 0.5) warns.push('배달앱 매출 비중이 ' + pct(c.sDeliv / c.total * 100) + '입니다. 포장·홀 비중을 늘리거나 배달비를 재점검해 보세요.');
+      if (c.annualRev > 300000000 && c.cardRate < 1.0) warns.push('연 매출 환산 ' + wonShort(c.annualRev) + ' — 카드 우대수수료 구간(3억 초과~5억 1.00%)을 확인해 보세요.');
+      if (c.cardRate > 0 && c.cardRate < 0.4) warns.push('카드 수수료율이 0.40%보다 낮습니다. 계약 조건·체크카드 비중을 확인하세요.');
+    }
+    var wb = $('calc-warn');
+    if (warns.length) {
+      wb.hidden = false;
+      wb.innerHTML = warns.slice(0, 5).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+    } else {
+      wb.hidden = true;
+      wb.innerHTML = '';
+    }
+  }
+
+  /* ============================================================
+     장부 : 저장 · 집계 · 렌더
+     ============================================================ */
+  function loadEntries() {
+    var list = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(PFX + 'l_') !== 0) continue;
+        try {
+          var e = JSON.parse(localStorage.getItem(k));
+          if (e && typeof e === 'object' && e.date && typeof e.amount === 'number' && isFinite(e.amount)) {
+            list.push({
+              id: String(e.id || k.slice((PFX + 'l_').length)),
+              date: String(e.date),
+              cat: String(e.cat || '매출'),
+              amount: Math.round(e.amount),
+              memo: String(e.memo || '')
+            });
+          }
+        } catch (err) {}
+      }
+    } catch (e2) {}
+    return sortEntries(list);
+  }
+  function sortEntries(list) {
+    return list.sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return a.id < b.id ? 1 : (a.id > b.id ? -1 : 0);
+    });
+  }
+  function newId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function saveEntry(e) {
+    try { localStorage.setItem(PFX + 'l_' + e.id, JSON.stringify(e)); } catch (err) {}
+  }
+  function removeEntry(id) {
+    try { localStorage.removeItem(PFX + 'l_' + id); } catch (err) {}
+    entries = entries.filter(function (e) { return e.id !== id; });
+  }
+  function filteredEntries() {
+    return entries.filter(function (e) {
+      return state.lgMonth === 'all' || (e.date || '').slice(0, 7) === state.lgMonth;
+    });
+  }
+  function entriesByMonth() {
+    var map = {};
+    entries.forEach(function (e) {
+      var m = (e.date || '').slice(0, 7);
+      if (!m) return;
+      if (!map[m]) map[m] = { key: m, rev: 0, exp: 0, cats: { '원가·매입': 0, '수수료': 0, '고정비': 0 }, count: 0 };
+      var st = map[m];
+      st.count++;
+      if (e.cat === '매출') st.rev += e.amount;
+      else {
+        st.exp += e.amount;
+        if (st.cats[e.cat] === undefined) st.cats[e.cat] = 0;
+        st.cats[e.cat] += e.amount;
+      }
+    });
+    var keys = Object.keys(map).sort().reverse();
+    return { map: map, keys: keys };
+  }
+  function summarize(list) {
+    var st = { rev: 0, exp: 0, count: list.length, revCount: 0, expCount: 0, cats: { '원가·매입': 0, '수수료': 0, '고정비': 0 } };
+    list.forEach(function (e) {
+      if (e.cat === '매출') { st.rev += e.amount; st.revCount++; }
+      else {
+        st.exp += e.amount; st.expCount++;
+        if (st.cats[e.cat] === undefined) st.cats[e.cat] = 0;
+        st.cats[e.cat] += e.amount;
+      }
+    });
+    st.net = st.rev - st.exp;
+    st.margin = st.rev > 0 ? st.net / st.rev * 100 : 0;
+    return st;
+  }
+
+  function renderLedger() {
+    var bm = entriesByMonth();
+    var curMonth = todayISO().slice(0, 7);
+    var options = bm.keys.slice();
+    if (options.indexOf(curMonth) < 0) options.push(curMonth);
+    options.sort().reverse();
+
+    if (!state.lgMonth) {
+      var saved = loadSS('lgmonth', '');
+      state.lgMonth = saved || curMonth;
+    }
+    if (state.lgMonth !== 'all' && options.indexOf(state.lgMonth) < 0) state.lgMonth = curMonth;
+
+    var sel = $('lg-month');
+    var optsHtml = options.map(function (m) {
+      return '<option value="' + m + '">' + monthLabel(m) + '</option>';
+    }).join('') + '<option value="all">전체 기간</option>';
+    if (sel.innerHTML !== optsHtml) sel.innerHTML = optsHtml;
+    sel.value = state.lgMonth;
+
+    var list = filteredEntries();
+    var st = summarize(list);
+
+    $('lg-res-net').textContent = won(st.net);
+    $('lg-res-net-sub').textContent = st.rev > 0
+      ? (monthLabel(state.lgMonth) + ' · 매출의 ' + pct(st.margin) + ' · ' + st.count + '건')
+      : (state.lgMonth === 'all' ? '전체 기간에 기록이 없습니다' : monthLabel(state.lgMonth) + '에 기록이 없습니다');
+    $('lg-res-rev').textContent = won(st.rev);
+    $('lg-res-rev-sub').textContent = '매출 ' + st.revCount + '건';
+    $('lg-res-exp').textContent = won(st.exp);
+    $('lg-res-exp-sub').textContent = '지출 ' + st.expCount + '건';
+
+    var catHtml = '';
+    catHtml += calcLi('매출', '+' + won(st.rev), 'plus', st.revCount + '건');
+    EXP_CATS.forEach(function (cat) {
+      var v = st.cats[cat] || 0;
+      var share = st.rev > 0 ? ' · 매출의 ' + pct(v / st.rev * 100) : '';
+      catHtml += calcLi(cat, '−' + won(v), v > 0 ? 'minus' : '', (share ? share.replace(' · ', '') : '내역 없음'));
+    });
+    catHtml += calcLi('순수익 (매출 − 지출)', won(st.net), 'total', st.rev > 0 ? '순이익률 ' + pct(st.margin) : '');
+    $('lg-cat-list').innerHTML = catHtml;
+
+    $('lg-count').textContent = '(' + list.length + '건)';
+    var listEl = $('lg-list');
+    if (!list.length) {
+      listEl.innerHTML = '<li class="lg-empty"><b>아직 기록이 없습니다</b>위에서 오늘 매출 한 건을 적거나 ‘이번 달 예시 4건 넣어보기’를 눌러 보세요.</li>';
+    } else {
+      listEl.innerHTML = list.map(function (e) {
+        var isPlus = e.cat === '매출';
+        var badge = CAT_BADGE[e.cat] || 'b-fix';
+        var memo = e.memo ? esc(e.memo) : '메모 없음';
+        var armed = armedDelId === e.id;
+        return '<li class="lg-item">' +
+          '<div class="lg-main">' +
+            '<div class="lg-top"><span class="lg-date">' + esc((e.date || '').replace(/-/g, '.')) + '</span>' +
+            '<span class="lg-badge ' + badge + '">' + esc(e.cat) + '</span></div>' +
+            '<div class="lg-memo' + (e.memo ? '' : ' none') + '">' + memo + '</div>' +
+          '</div>' +
+          '<div class="lg-amt ' + (isPlus ? 'plus' : 'minus') + '">' + (isPlus ? '+' : '−') + won(e.amount) + '</div>' +
+          '<button type="button" class="lg-del' + (armed ? ' armed' : '') + '" data-del="' + esc(e.id) + '" aria-label="이 기록 삭제">' + (armed ? '정말 삭제?' : '삭제') + '</button>' +
+        '</li>';
+      }).join('');
+    }
+
+    var body = $('lg-monthly-body');
+    if (!bm.keys.length) {
+      body.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--quiet);">아직 기록이 없습니다</td></tr>';
+    } else {
+      body.innerHTML = bm.keys.map(function (m) {
+        var s = bm.map[m];
+        var net = s.rev - s.exp;
+        return '<tr' + (state.lgMonth === m ? ' class="cur"' : '') + '>' +
+          '<td>' + monthLabel(m) + '</td>' +
+          '<td>' + won(s.rev) + '</td>' +
+          '<td>' + won(s.exp) + '</td>' +
+          '<td' + (net < 0 ? ' class="neg"' : '') + '>' + won(net) + '</td></tr>';
+      }).join('');
+    }
+  }
+
+  function addEntryFromForm() {
+    var date = $('lg-date').value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      showToast('날짜를 선택해 주세요');
+      return;
+    }
+    var amount = digitsNum($('lg-amount').value);
+    if (amount <= 0) {
+      showToast('금액을 입력해 주세요');
+      $('lg-amount').focus();
+      return;
+    }
+    var cat = fieldValue('lg.cat') || '매출';
+    var memo = trimStr($('lg-memo').value).slice(0, 60);
+    var e = { id: newId(), date: date, cat: cat, amount: amount, memo: memo };
+    entries.push(e);
+    sortEntries(entries);
+    saveEntry(e);
+    $('lg-amount').value = '';
+    $('lg-memo').value = '';
+    state.lgMonth = date.slice(0, 7);
+    saveSS('lgmonth', state.lgMonth);
+    armedDelId = null;
+    renderLedger();
+    showToast(cat + ' ' + won(amount) + '을 장부에 추가했습니다');
+  }
+
+  function addSampleEntries() {
+    var base = todayISO().slice(0, 7);
+    var samples = [
+      { date: isoAgoInMonth(0), cat: '매출', amount: 5800000, memo: SAMPLE_TAG + '이번 주 카드·현금 매출' },
+      { date: isoAgoInMonth(3), cat: '원가·매입', amount: 1850000, memo: SAMPLE_TAG + '식자재 시장 구입' },
+      { date: isoAgoInMonth(6), cat: '수수료', amount: 320000, memo: SAMPLE_TAG + '배달앱 주간 정산 수수료' },
+      { date: isoAgoInMonth(9), cat: '고정비', amount: 2500000, memo: SAMPLE_TAG + '임대료·관리비' }
+    ];
+    samples.forEach(function (s) {
+      var e = { id: newId(), date: s.date, cat: s.cat, amount: s.amount, memo: s.memo };
+      entries.push(e);
+      saveEntry(e);
+    });
+    sortEntries(entries);
+    state.lgMonth = base;
+    saveSS('lgmonth', state.lgMonth);
+    armedDelId = null;
+    renderLedger();
+    showToast('이번 달 예시 4건을 장부에 추가했습니다');
+  }
+
+  function csvCell(s) {
+    s = String(s == null ? '' : s);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function exportCSV() {
+    var rows = filteredEntries().slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+    if (!rows.length) {
+      showToast('내보낼 장부 기록이 없습니다');
+      return;
+    }
+    var lines = [['날짜', '구분', '금액', '메모'].map(csvCell).join(',')];
+    rows.forEach(function (e) {
+      lines.push([e.date, e.cat, e.amount, e.memo].map(csvCell).join(','));
+    });
+    var csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
+    var label = state.lgMonth === 'all' ? '전체' : state.lgMonth;
+    var filename = '소상공인-장부-' + label + '.csv';
+    try {
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
+      showToast('CSV 파일을 내보냈습니다 (' + rows.length + '건 · ' + filename + ')');
+    } catch (e) {
+      showToast('CSV 내보내기를 지원하지 않는 환경입니다');
+    }
+  }
+
+  /* ============================================================
+     체크리스트 · 일정 렌더
+     ============================================================ */
+  function buildChecklists() {
+    var html = '';
+    CHK_GROUPS.forEach(function (g) {
+      html += '<div class="chk-group"><h3 class="chk-group-h">' + esc(g.title) + ' <span class="opt">' + esc(g.sub) + '</span></h3><div class="checklist check-grid">';
+      g.items.forEach(function (it) {
+        html += '<label class="check-item"><input type="checkbox" data-check="chk.' + it.id + '">' +
+          '<span class="check-box" aria-hidden="true"></span>' +
+          '<span class="check-text">' + esc(it.label) + '<span class="check-desc">' + esc(it.desc) + '</span></span></label>';
+      });
+      html += '</div></div>';
+    });
+    $('chk-groups').innerHTML = html;
+  }
+  function updateChkProgress() {
+    var done = 0, totalChk = 0;
+    CHK_GROUPS.forEach(function (g) {
+      g.items.forEach(function (it) {
+        totalChk++;
+        if (isChecked('chk.' + it.id)) done++;
+      });
+    });
+    var p = $('chk-progress');
+    p.textContent = done + ' / ' + totalChk + ' 완료' + (done === totalChk && totalChk > 0 ? ' — 모두 챙겼습니다!' : '');
+    p.classList.toggle('done', done === totalChk && totalChk > 0);
+  }
+  function renderSched() {
+    var now = new Date();
+    var list = getAllSchedules(now);
+    var html = list.map(function (s, idx) {
+      return '<li class="sched-item' + (idx === 0 ? ' next' : '') + '">' +
+        '<div class="sched-main"><div class="sched-title">' + esc(s.title) + '</div>' +
+        '<div class="sched-who">' + esc(s.who) + '</div></div>' +
+        '<span class="sched-dday">' + ddayText(s.diff) + '<small>' + esc(s.dueText) + '</small></span></li>';
+    }).join('');
+    $('sched-list').innerHTML = html;
+    if (list.length) {
+      var first = list[0];
+      $('sched-today').textContent = '오늘 ' + now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() +
+        '일 — 가장 가까운 일정은 ' + first.title + ' (' + first.dueText + ', ' + ddayText(first.diff) + ')입니다.';
+    }
+  }
+
+  /* ============================================================
+     요약 텍스트
+     ============================================================ */
+  function calcSummaryText() {
+    var c = calcAll();
+    var L = [];
+    L.push('[소상공인 진짜 순수익 & 부가세 예상 장부 — ' + fmtToday() + ']');
+    L.push('· 이번 달 매출: ' + won(Math.round(c.total)) + ' (카드 ' + won(Math.round(c.sCard)) + ' / 현금 ' + won(Math.round(c.sCash)) + ' / 배달앱 ' + won(Math.round(c.sDeliv)) + ')');
+    L.push('· 원재료·매입원가: ' + won(Math.round(c.material)) + ' (매출의 ' + pct(c.materialRate) + ')');
+    L.push('· 배달앱 수수료·배달비: ' + won(Math.round(c.delivTotal)) + ' (요율 ' + c.delivRate + '% · 배달비 ' + won(c.delivFee) + '×' + fmtInt(c.delivOrders) + '건' + (c.delivVat ? ' · VAT 포함' : '') + ')');
+    L.push('· 카드수수료: ' + won(Math.round(c.cardFee)) + ' (카드매출의 ' + c.cardRate + '%)');
+    L.push('· 고정비(임대·인건·기타): ' + won(c.fixed) + ' (임대 ' + won(c.rent) + ' / 인건 ' + won(c.labor) + ' / 기타 ' + won(c.other) + ')');
+    L.push('· 총비용: ' + won(Math.round(c.totalCosts)) + ' (매출의 ' + pct(c.costRate) + ')');
+    L.push('· 과세유형: ' + (c.taxType === 'general' ? '일반과세자' : '간이과세자 (부가가치율 ' + c.simpleRate + '%)'));
+    L.push('· 월 부가세 예상 적립액: ' + won(Math.round(c.vatMonth)) + ' (매출의 ' + pct(c.total > 0 ? c.vatMonth / c.total * 100 : 0) + ')');
+    L.push('· 다음 신고: ' + c.sched.label + ' · ' + c.sched.dueText + '까지 (' + c.sched.period + ', ' + ddayText(c.dueDays) + ') · 예상 납부 ' + won(Math.round(c.vatDue)));
+    L.push('· 진짜 순수익: ' + won(Math.round(c.net)) + ' (순이익률 ' + pct(c.margin) + ')');
+    L.push('· 하루 순수익: ' + won(Math.round(c.dayNet)) + ' (월 영업일 ' + c.days + '일 기준)');
+    L.push('※ 매출은 부가세 포함 금액, 최근 달 실적이 이어진다고 가정한 추정치입니다.');
+    return L.join('\n');
+  }
+
+  function ledgerSummaryText() {
+    var list = filteredEntries();
+    var st = summarize(list);
+    var L = [];
+    L.push('[일별 매출·지출 간편 장부 — ' + monthLabel(state.lgMonth) + ']');
+    L.push('· 매출 합계: ' + won(st.rev) + ' (' + st.revCount + '건)');
+    L.push('· 지출 합계: ' + won(st.exp) + ' (' + st.expCount + '건)');
+    L.push('  - 원가·매입 ' + won(st.cats['원가·매입']) + ' / 수수료 ' + won(st.cats['수수료']) + ' / 고정비 ' + won(st.cats['고정비']));
+    L.push('· 순수익: ' + won(st.net) + (st.rev > 0 ? ' (순이익률 ' + pct(st.margin) + ')' : ''));
+    L.push('· 기록 건수: ' + st.count + '건');
+    L.push('※ 입력한 간편 장부 기준 단순 집계입니다.');
+    return L.join('\n');
+  }
+
+  function guideSummaryText() {
+    var now = new Date();
+    var scheds = getAllSchedules(now);
+    var L = [];
+    L.push('[부가세·종소세 절세 체크리스트 — ' + fmtToday() + ']');
+    if (scheds.length) L.push('· 다음 일정: ' + scheds[0].title + ' (' + scheds[0].dueText + ', ' + ddayText(scheds[0].diff) + ')');
+    var done = 0, totalChk = 0;
+    CHK_GROUPS.forEach(function (g) { g.items.forEach(function (it) { totalChk++; if (isChecked('chk.' + it.id)) done++; }); });
+    L.push('· 적격증빙 체크: ' + done + ' / ' + totalChk + ' 완료');
+    CHK_GROUPS.forEach(function (g) {
+      var gd = 0;
+      g.items.forEach(function (it) { if (isChecked('chk.' + it.id)) gd++; });
+      L.push('  [' + g.title + '] ' + gd + '/' + g.items.length);
+      g.items.forEach(function (it) {
+        if (!isChecked('chk.' + it.id)) L.push('    ☐ ' + it.label);
+      });
+    });
+    L.push('· 간이과세 기준: 직전 연도 공급대가 1억 400만원 미만 · 납부면제 4,800만원 미만(신고는 필수)');
+    L.push('· 일반과세: 1·7월 25일 확정신고 / 간이과세: 1월 25일 연 1회');
+    L.push('· 종합소득세: 5월 31일까지(성실신고확인대상자 6월 30일) · 중간예납 11월 30일');
+    return L.join('\n');
+  }
+
+  /* ============================================================
+     인쇄용 시트
+     ============================================================ */
+  function prRow(k, v, cls, num) {
+    return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th>' + k + '</th><td' + (num === false ? '' : ' class="pr-num"') + '>' + v + '</td></tr>';
+  }
+  function buildCalcPrintHTML() {
+    var c = calcAll();
+    var H = [];
+    H.push('<div class="pr-title">소상공인 진짜 순수익 &amp; 부가세 예상 장부</div>');
+    H.push('<div class="pr-date">작성일 ' + fmtToday() + ' · 이번 달 실적 기준 참고용 추정</div>');
+    H.push('<div class="pr-h">1. 매출 · 비용 요약</div><table>');
+    H.push(prRow('총 매출', won(Math.round(c.total)) + ' (카드 ' + won(Math.round(c.sCard)) + ' · 현금 ' + won(Math.round(c.sCash)) + ' · 배달앱 ' + won(Math.round(c.sDeliv)) + ')'));
+    H.push(prRow('원재료·매입원가', won(Math.round(c.material)) + ' (매출의 ' + pct(c.materialRate) + ')'));
+    H.push(prRow('배달앱 수수료·배달비', won(Math.round(c.delivTotal)) + ' (요율 ' + c.delivRate + '% · 배달비 ' + won(c.delivFee) + '×' + fmtInt(c.delivOrders) + '건' + (c.delivVat ? ' · VAT 포함' : '') + ')'));
+    H.push(prRow('카드수수료', won(Math.round(c.cardFee)) + ' (카드매출의 ' + c.cardRate + '%)'));
+    H.push(prRow('임대료·관리비', won(c.rent)));
+    H.push(prRow('인건비', won(c.labor)));
+    H.push(prRow('기타 고정비', won(c.other)));
+    H.push(prRow('총 비용', won(Math.round(c.totalCosts)) + ' (매출의 ' + pct(c.costRate) + ')', 'pr-total'));
+    H.push(prRow('영업이익 (비용 차감 후)', won(Math.round(c.opProfit))));
+    H.push('</table>');
+    H.push('<div class="pr-h">2. 부가세 예상 (' + (c.taxType === 'general' ? '일반과세자' : '간이과세자') + ')</div><table>');
+    if (c.taxType === 'general') {
+      H.push(prRow('매출세액', won(Math.round(c.outVat))));
+      H.push(prRow('매입세액 공제 (원가의 ' + c.inputRate + '%)', '−' + won(Math.round(c.inMat))));
+      H.push(prRow('배달앱 수수료·배달비 매입세액', '−' + won(Math.round(c.inDeliv))));
+      H.push(prRow('카드 매출세액공제', c.useCardCredit ? '−' + won(Math.round(c.cardCreditMonth)) : '미적용'));
+    } else {
+      H.push(prRow('연 공급대가 (매출 × 12)', won(Math.round(c.annualRev))));
+      H.push(prRow('업종별 부가가치율', c.simpleRate + '%'));
+      if (c.exempt) H.push(prRow('부가세 납부의무', '면제 (연 공급대가 4,800만원 미만 · 신고는 필수)'));
+    }
+    H.push(prRow('월 부가세 예상 적립액', won(Math.round(c.vatMonth)), 'pr-total'));
+    H.push(prRow('다음 신고', c.sched.label + ' · ' + c.sched.dueText + '까지 (' + c.sched.period + ', ' + ddayText(c.dueDays) + ')'));
+    H.push(prRow('다음 신고 예상 납부액', won(Math.round(c.vatDue))));
+    H.push('</table>');
+    H.push('<div class="pr-h">3. 진짜 순수익</div><table>');
+    H.push(prRow('진짜 순수익 (부가세 적립 후)', won(Math.round(c.net)), 'pr-total'));
+    H.push(prRow('순이익률', pct(c.margin)));
+    H.push(prRow('하루 순수익 (월 영업일 ' + c.days + '일)', won(Math.round(c.dayNet))));
+    H.push(prRow('연 환산 순수익', won(Math.round(c.net * 12))));
+    H.push('</table>');
+    H.push('<p class="pr-note">※ 매출은 부가세 포함 금액으로 보고 최근 달 실적이 이어진다고 가정한 참고용 추정치입니다. 종합소득세·4대보험료·대출 상환·감가상각은 반영되지 않았으며, 실제 세액은 매입 증빙·의제매입세액 공제·신고 내역에 따라 달라집니다.</p>');
+    return H.join('');
+  }
+
+  function buildLedgerPrintHTML() {
+    var list = filteredEntries().slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+    var st = summarize(list);
+    var H = [];
+    H.push('<div class="pr-title">일별 매출·지출 간편 장부</div>');
+    H.push('<div class="pr-date">기간: ' + monthLabel(state.lgMonth) + ' · 작성일 ' + fmtToday() + '</div>');
+    H.push('<div class="pr-h">1. 기간 합계</div><table>');
+    H.push(prRow('매출 합계', won(st.rev) + ' (' + st.revCount + '건)'));
+    H.push(prRow('지출 합계', won(st.exp) + ' (' + st.expCount + '건)'));
+    H.push(prRow('구분별 지출', '원가·매입 ' + won(st.cats['원가·매입']) + ' / 수수료 ' + won(st.cats['수수료']) + ' / 고정비 ' + won(st.cats['고정비'])));
+    H.push(prRow('순수익', won(st.net) + (st.rev > 0 ? ' (순이익률 ' + pct(st.margin) + ')' : ''), 'pr-total'));
+    H.push('</table>');
+    H.push('<div class="pr-h">2. 장부 내역 (' + list.length + '건)</div><table>');
+    H.push('<tr><th style="width:20%;">날짜</th><th style="width:16%;">구분</th><th style="width:22%;" class="pr-num">금액</th><th>메모</th></tr>');
+    if (!list.length) H.push('<tr><td colspan="4">기록이 없습니다.</td></tr>');
+    list.forEach(function (e) {
+      H.push('<tr><td>' + esc(e.date) + '</td><td>' + esc(e.cat) + '</td><td class="pr-num">' + (e.cat === '매출' ? '+' : '−') + won(e.amount) + '</td><td>' + esc(e.memo || '') + '</td></tr>');
+    });
+    H.push('</table>');
+    var bm = entriesByMonth();
+    H.push('<div class="pr-h">3. 월별 요약</div><table>');
+    H.push('<tr><th style="width:25%;">월</th><th class="pr-num">매출</th><th class="pr-num">지출</th><th class="pr-num">순수익</th></tr>');
+    if (!bm.keys.length) H.push('<tr><td colspan="4">기록이 없습니다.</td></tr>');
+    bm.keys.forEach(function (m) {
+      var s = bm.map[m];
+      H.push('<tr><td>' + monthLabel(m) + '</td><td class="pr-num">' + won(s.rev) + '</td><td class="pr-num">' + won(s.exp) + '</td><td class="pr-num">' + won(s.rev - s.exp) + '</td></tr>');
+    });
+    H.push('</table>');
+    H.push('<p class="pr-note">※ 입력한 간편 장부 기록을 기준으로 단순 집계한 내용입니다.</p>');
+    return H.join('');
+  }
+
+  function buildGuidePrintHTML() {
+    var now = new Date();
+    var scheds = getAllSchedules(now);
+    var H = [];
+    H.push('<div class="pr-title">부가세 · 종소세 절세 체크리스트</div>');
+    H.push('<div class="pr-date">작성일 ' + fmtToday() + '</div>');
+    H.push('<div class="pr-h">1. 신고 일정</div><table>');
+    H.push('<tr><th style="width:16%;">기한</th><th style="width:32%;">일정</th><th>대상</th><th style="width:14%;" class="pr-num">D-day</th></tr>');
+    scheds.forEach(function (s) {
+      H.push('<tr><td>' + esc(s.dueText) + '</td><td>' + esc(s.title) + '</td><td>' + esc(s.who) + '</td><td class="pr-num">' + ddayText(s.diff) + '</td></tr>');
+    });
+    H.push('</table>');
+    H.push('<div class="pr-h">2. 적격증빙 체크리스트</div>');
+    CHK_GROUPS.forEach(function (g) {
+      H.push('<p><strong>[' + esc(g.title) + ']</strong></p><ul class="pr-list">');
+      g.items.forEach(function (it) {
+        H.push('<li>' + (isChecked('chk.' + it.id) ? '☑' : '☐') + ' ' + esc(it.label) + '</li>');
+      });
+      H.push('</ul>');
+    });
+    H.push('<div class="pr-h">3. 간이과세자 vs 일반과세자</div><table>');
+    H.push('<tr><th style="width:22%;">구분</th><th>간이과세자</th><th>일반과세자</th></tr>');
+    var CMP = [
+      ['적용 기준', '직전 연도 공급대가 1억 400만원 미만 개인사업자(부동산임대·과세유흥장소 4,800만원)', '그 외 사업자(1억 400만원 이상·법인 등)'],
+      ['부가세 계산', '공급대가 × 업종별 부가가치율(15~40%) × 10% − 매입 공급대가 × 0.5%', '매출세액(공급가액 × 10%) − 매입세액(전액 공제·환급 가능)'],
+      ['실효 세율', '1.5 ~ 4.0%', '원칙 10% (매입세액 공제 후)'],
+      ['신고 횟수', '연 1회 (1월 1~25일)', '연 2회 (1월·7월 1~25일)'],
+      ['세금계산서', '공급대가 4,800만원 미만 발급 불가', '항상 발급 가능'],
+      ['매입세액 공제', '매입 공급대가 × 0.5%만 인정', '적격증빙 매입세액 전액 공제'],
+      ['납부의무 면제', '공급대가 4,800만원 미만 (신고는 필수)', '없음'],
+      ['카드 매출세액공제', '영수증 발급 간이과세자 등 1.3%, 연 1,000만원 한도', '소매·음식점·숙박업 등 개인사업자 1.3%, 연 1,000만원 한도 (2026년 말까지)']
+    ];
+    CMP.forEach(function (r) {
+      H.push('<tr><th>' + r[0] + '</th><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>');
+    });
+    H.push('</table>');
+    H.push('<p class="pr-note">※ 2026년 기준 부가가치세법·소득세법, 국세청 신고 안내, 금융위원회 카드 우대수수료율을 바탕으로 한 참고용 자료입니다. 실제 세액과 유리한 과세유형은 구체적 사정에 따라 달라지므로 세무사와 상담하세요.</p>');
+    return H.join('');
+  }
+
+  /* ============================================================
+     토스트 · 복사 · 인쇄
+     ============================================================ */
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function flashBtn(btn, label) {
+    if (!btn) return;
+    var old = btn.dataset.label || btn.textContent;
+    btn.dataset.label = old;
+    btn.textContent = label;
+    setTimeout(function () { if (btn.dataset.label) btn.textContent = btn.dataset.label; }, 1800);
+  }
+  function copyText(text, btn, toastMsg) {
+    if (legacyCopy(text)) {
+      flashBtn(btn, '복사 완료');
+      showToast(toastMsg || '요약이 복사되었습니다. 메모나 세무사 상담 자료로 붙여 넣어 보세요');
+      return true;
+    }
+    showToast('복사가 되지 않으면 화면을 길게 눌러 복사해 주세요');
+    return false;
+  }
+  function currentPrintHTML(which) {
+    if (which === 'ledger') return buildLedgerPrintHTML();
+    if (which === 'guide') return buildGuidePrintHTML();
+    return buildCalcPrintHTML();
+  }
+  function populatePrintSheet() {
+    var sheet = $('printSheet');
+    if (!sheet) return;
+    sheet.innerHTML = currentPrintHTML(state.tab);
+  }
+  function printDoc(which) {
+    var sheet = $('printSheet');
+    if (sheet) sheet.innerHTML = currentPrintHTML(which);
+    showToast("인쇄 창에서 대상을 'PDF로 저장'으로 선택하세요");
+    if (typeof window.print === 'function') window.print();
+  }
+
+  /* ============================================================
+     탭 · 화면 전환
+     ============================================================ */
+  function setTab(tab, opts) {
+    opts = opts || {};
+    state.tab = (tab === 'guide' || tab === 'ledger') ? tab : 'calc';
+    document.body.classList.toggle('tab-calc', state.tab === 'calc');
+    document.body.classList.toggle('tab-ledger', state.tab === 'ledger');
+    document.body.classList.toggle('tab-guide', state.tab === 'guide');
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tab'), function (b) {
+      b.setAttribute('aria-selected', b.dataset.tab === state.tab ? 'true' : 'false');
+    });
+    var pc = $('panel-calc'), pl = $('panel-ledger'), pg = $('panel-guide');
+    if (pc) pc.hidden = state.tab !== 'calc';
+    if (pl) pl.hidden = state.tab !== 'ledger';
+    if (pg) pg.hidden = state.tab !== 'guide';
+    var ex = $('btn-example'), rs = $('btn-reset');
+    if (ex) {
+      ex.hidden = (state.tab === 'guide');
+      ex.textContent = (state.tab === 'ledger') ? '예시 4건' : '예시 채우기';
+    }
+    if (rs) rs.hidden = false;
+    saveSS('tab', state.tab);
+    updateBottomBar();
+    if (state.tab === 'ledger') renderLedger();
+    if (opts.scroll !== false && !isWide() && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }
+  function updateBottomBar() {
+    var main = $('btn-bottom'), back = $('btn-bottom-back');
+    if (!main) return;
+    if (state.tab !== 'calc') return;
+    if (state.view === 'result') {
+      main.textContent = '요약 복사';
+      if (back) back.hidden = false;
+    } else {
+      main.textContent = '순수익 결과 보기';
+      if (back) back.hidden = true;
+    }
+  }
+  function setView(view, opts) {
+    opts = opts || {};
+    state.view = view === 'result' ? 'result' : 'form';
+    document.body.classList.toggle('view-result', state.view === 'result');
+    document.body.classList.toggle('view-form', state.view === 'form');
+    Array.prototype.forEach.call(document.querySelectorAll('.view-btn'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.view === state.view ? 'true' : 'false');
+    });
+    saveSS('view', state.view);
+    updateBottomBar();
+    if (opts.scroll !== false && !isWide() && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }
+
+  /* ============================================================
+     조건부 UI · 이벤트
+     ============================================================ */
+  function syncConditional() {
+    var mode = fieldValue('sales.mode') === 'direct' ? 'direct' : 'ratio';
+    var rb = $('mix-ratio-block'), db = $('mix-direct-block');
+    if (rb) rb.hidden = (mode !== 'ratio');
+    if (db) db.hidden = (mode !== 'direct');
+    var tt = fieldValue('tax.type') === 'simple' ? 'simple' : 'general';
+    var gb = $('general-block'), sb = $('simple-block');
+    if (gb) gb.hidden = (tt !== 'general');
+    if (sb) sb.hidden = (tt !== 'simple');
+  }
+
+  function renderAll() {
+    syncConditional();
+    renderCalc();
+    updateChkProgress();
+  }
+
+  function prefillDirectFromRatio() {
+    if (digitsNum($('f-dirCard').value) || digitsNum($('f-dirCash').value) || digitsNum($('f-dirDeliv').value)) return;
+    var total = digitsNum($('f-total').value);
+    if (total <= 0) return;
+    var mc = parsePct($('f-mixCard').value), mh = parsePct($('f-mixCash').value), md = parsePct($('f-mixDeliv').value);
+    var sum = mc + mh + md;
+    var sc, sh, sd;
+    if (sum > 0) { sc = total * mc / sum; sh = total * mh / sum; sd = total * md / sum; }
+    else { sc = total; sh = 0; sd = 0; }
+    setField('dir.card', String(Math.round(sc)));
+    setField('dir.cash', String(Math.round(sh)));
+    setField('dir.delivery', String(Math.round(sd)));
+  }
+
+  function onFieldEvent(e) {
+    var t = e.target;
+    if (!t || !t.dataset) return;
+
+    if (t.id === 'lg-amount') {
+      var la = digitsOnly(t.value).slice(0, 13);
+      t.value = la ? fmtInt(Number(la)) : '';
+      return;
+    }
+
+    if (t.dataset.field) {
+      var name = t.dataset.field;
+      if (t.dataset.amount) {
+        var d = digitsOnly(t.value).slice(0, 13);
+        t.value = d ? fmtInt(Number(d)) : '';
+        saveLS('f_' + name, d);
+      } else if (t.dataset.pct) {
+        var cv = cleanDec(t.value, parseInt(t.dataset.pct, 10) || 1);
+        if (t.value !== cv) t.value = cv;
+        saveLS('f_' + name, cv);
+      } else if (t.dataset.digits) {
+        var max = parseInt(t.dataset.digits, 10) || 6;
+        var dv = digitsOnly(t.value).slice(0, max);
+        if (t.value !== dv) t.value = dv;
+        saveLS('f_' + name, dv);
+      } else if (t.type === 'radio') {
+        saveLS('f_' + name, t.value);
+      } else {
+        saveLS('f_' + name, t.value);
+      }
+      if (name === 'sales.mode' && t.value === 'direct') prefillDirectFromRatio();
+      renderAll();
+      return;
+    }
+    if (t.dataset.check !== undefined) {
+      saveLS('c_' + t.dataset.check, t.checked ? '1' : '');
+      renderAll();
+    }
+  }
+
+  /* ============================================================
+     예시 · 초기화
+     ============================================================ */
+  function fillCalcSample() {
+    setField('sales.mode', 'ratio');
+    setField('sales.total', '24000000');
+    setField('mix.card', '20');
+    setField('mix.cash', '10');
+    setField('mix.delivery', '70');
+    setField('cost.material', '10000000');
+    setField('deliv.rate', '7.8');
+    setField('deliv.fee', '3100');
+    setField('deliv.orders', '420');
+    var dv = checkEl('deliv.vat'); if (dv) { dv.checked = true; saveLS('c_deliv.vat', '1'); }
+    setField('card.rate', '0.4');
+    setField('cost.rent', '1800000');
+    setField('cost.labor', '3500000');
+    setField('cost.other', '1500000');
+    setField('tax.type', 'general');
+    setField('tax.inputRate', '50');
+    var cc = checkEl('tax.cardCredit'); if (cc) { cc.checked = true; saveLS('c_tax.cardCredit', '1'); }
+    setField('ops.days', '28');
+    renderAll();
+    showToast('배달 중심 매장 예시를 채웠습니다 (월매출 2,400만원 · 배달 70% · 1구간 7.8%)');
+    if (!isWide()) setView('result', { scroll: true });
+  }
+
+  function fillSample() {
+    if (state.tab === 'calc') fillCalcSample();
+    else if (state.tab === 'ledger') addSampleEntries();
+  }
+
+  var resetTimer = null;
+  function doReset() {
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PFX) === 0) keys.push(k);
+      }
+      keys.forEach(function (key) { localStorage.removeItem(key); });
+      var skeys = [];
+      for (var j = 0; j < sessionStorage.length; j++) {
+        var sk = sessionStorage.key(j);
+        if (sk && sk.indexOf(PFX) === 0) skeys.push(sk);
+      }
+      skeys.forEach(function (key) { sessionStorage.removeItem(key); });
+    } catch (e) {}
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      var def = fieldDefaults[name];
+      if (def === undefined) return;
+      var list = fieldEls(name);
+      if (list[0].type === 'radio') {
+        list.forEach(function (r) { r.checked = (r.value === def); });
+      } else if (list[0].dataset.amount) {
+        var d = digitsOnly(def);
+        list[0].value = d ? fmtInt(Number(d)) : '';
+      } else if (list[0].dataset.pct) {
+        list[0].value = cleanDec(def, parseInt(list[0].dataset.pct, 10) || 1);
+      } else if (list[0].dataset.digits) {
+        list[0].value = digitsOnly(def).slice(0, parseInt(list[0].dataset.digits, 10) || 6);
+      } else {
+        list.forEach(function (x) { x.value = def; });
+      }
+    });
+    allChecks().forEach(function (el) {
+      var cp = el.dataset.check;
+      el.checked = !!checkDefaults[cp];
+    });
+    entries = [];
+    armedDelId = null;
+    state.lgMonth = todayISO().slice(0, 7);
+    renderAll();
+    renderLedger();
+    showToast('입력값·장부·체크리스트를 기본값으로 되돌렸습니다');
+  }
+
+  /* ============================================================
+     초기화
+     ============================================================ */
+  function restoreAll() {
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      var saved = loadLS('f_' + name, null);
+      if (saved === null) return;
+      if (el.dataset.amount) {
+        var d = digitsOnly(saved);
+        setFieldDOM(name, d ? fmtInt(Number(d)) : '');
+      } else {
+        setFieldDOM(name, saved);
+      }
+    });
+    allChecks().forEach(function (el) {
+      var saved = loadLS('c_' + el.dataset.check, null);
+      if (saved !== null) el.checked = (saved === '1');
+    });
+  }
+
+  function captureDefaults() {
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      var list = fieldEls(name);
+      if (list[0].type === 'radio') {
+        for (var i = 0; i < list.length; i++) if (list[i].checked) { fieldDefaults[name] = list[i].value; break; }
+      } else if (list[0].dataset.amount) {
+        fieldDefaults[name] = digitsOnly(list[0].value);
+      } else if (list[0].dataset.pct) {
+        fieldDefaults[name] = list[0].value;
+      } else if (list[0].dataset.digits) {
+        fieldDefaults[name] = digitsOnly(list[0].value);
+      } else {
+        fieldDefaults[name] = list[0].value;
+      }
+    });
+    allChecks().forEach(function (el) { checkDefaults[el.dataset.check] = !!el.checked; });
+  }
+
+  function onListClick(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-del]') : null;
+    if (!btn) return;
+    var id = btn.dataset.del;
+    if (armedDelId === id) {
+      clearTimeout(armedDelTimer);
+      armedDelId = null;
+      removeEntry(id);
+      renderLedger();
+      showToast('기록을 삭제했습니다');
+    } else {
+      armedDelId = id;
+      clearTimeout(armedDelTimer);
+      armedDelTimer = setTimeout(function () {
+        armedDelId = null;
+        renderLedger();
+      }, 3200);
+      renderLedger();
+    }
+  }
+
+  function init() {
+    var savedTab = loadSS('tab', 'calc');
+    state.tab = (savedTab === 'guide' || savedTab === 'ledger') ? savedTab : 'calc';
+    state.view = loadSS('view', 'form') === 'result' ? 'result' : 'form';
+    state.lgMonth = loadSS('lgmonth', '');
+
+    $('lg-date').value = todayISO();
+    entries = loadEntries();
+
+    buildChecklists();
+    captureDefaults();
+    restoreAll();
+    renderSched();
+
+    document.addEventListener('input', onFieldEvent);
+    document.addEventListener('change', onFieldEvent);
+
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tab'), function (b) {
+      b.addEventListener('click', function () { setTab(b.dataset.tab, { scroll: false }); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.view-btn'), function (b) {
+      b.addEventListener('click', function () { setView(b.dataset.view, { scroll: false }); });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mat-pct]'), function (b) {
+      b.addEventListener('click', function () {
+        var p = parseFloat(b.dataset.matPct);
+        var cur = calcAll();
+        var amt = Math.round(cur.total * p / 100);
+        setField('cost.material', String(amt));
+        renderAll();
+        showToast('원재료·매입원가를 매출의 ' + p + '%로 채웠습니다');
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-deliv-rate]'), function (b) {
+      b.addEventListener('click', function () {
+        setField('deliv.rate', b.dataset.delivRate);
+        renderAll();
+        showToast('배달앱 중개수수료율을 ' + b.dataset.delivRate + '%로 바꿨습니다');
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-card-rate]'), function (b) {
+      b.addEventListener('click', function () {
+        setField('card.rate', b.dataset.cardRate);
+        renderAll();
+        showToast('카드 수수료율을 ' + b.dataset.cardRate + '%로 바꿨습니다');
+      });
+    });
+
+    var resetBtn = $('btn-reset');
+    resetBtn.addEventListener('click', function () {
+      if (resetBtn.dataset.armed === '1') {
+        clearTimeout(resetTimer);
+        resetBtn.dataset.armed = '';
+        resetBtn.textContent = '초기화';
+        resetBtn.classList.remove('armed');
+        doReset();
+      } else {
+        resetBtn.dataset.armed = '1';
+        resetBtn.textContent = '초기화할까요?';
+        resetBtn.classList.add('armed');
+        resetTimer = setTimeout(function () {
+          resetBtn.dataset.armed = '';
+          resetBtn.textContent = '초기화';
+          resetBtn.classList.remove('armed');
+        }, 3200);
+      }
+    });
+
+    $('btn-example').addEventListener('click', fillSample);
+
+    $('btn-copy-calc').addEventListener('click', function () { copyText(calcSummaryText(), $('btn-copy-calc')); });
+    $('btn-print-calc').addEventListener('click', function () { printDoc('calc'); });
+    $('btn-copy-ledger').addEventListener('click', function () { copyText(ledgerSummaryText(), $('btn-copy-ledger')); });
+    $('btn-print-ledger').addEventListener('click', function () { printDoc('ledger'); });
+    $('btn-copy-guide').addEventListener('click', function () { copyText(guideSummaryText(), $('btn-copy-guide'), '가이드 요약이 복사되었습니다'); });
+    $('btn-print-guide').addEventListener('click', function () { printDoc('guide'); });
+
+    $('btn-lg-add').addEventListener('click', addEntryFromForm);
+    $('btn-lg-sample').addEventListener('click', addSampleEntries);
+    $('btn-lg-csv').addEventListener('click', exportCSV);
+    $('lg-list').addEventListener('click', onListClick);
+    $('lg-month').addEventListener('change', function () {
+      state.lgMonth = $('lg-month').value;
+      saveSS('lgmonth', state.lgMonth);
+      armedDelId = null;
+      renderLedger();
+    });
+    $('lg-amount').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); addEntryFromForm(); }
+    });
+    $('lg-memo').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); addEntryFromForm(); }
+    });
+
+    $('btn-bottom').addEventListener('click', function () {
+      if (state.tab !== 'calc') return;
+      if (state.view === 'form') setView('result', { scroll: true });
+      else copyText(calcSummaryText(), $('btn-bottom'));
+    });
+    $('btn-bottom-back').addEventListener('click', function () { setView('form', { scroll: true }); });
+
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('beforeprint', populatePrintSheet);
+    }
+
+    setTab(state.tab, { scroll: false });
+    setView(state.view, { scroll: false });
+    renderAll();
+    renderLedger();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

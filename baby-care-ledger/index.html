@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>육아 수첩 · 해열제 타이머 &amp; 지원금 계산기</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --track: #C9CFD7;
+    --amber: #8A5A00;
+    --warn-bg: #FFF4DC;
+    --red: #B93327;
+    --bad-bg: #FBEAE8;
+    --ok: #0E7A45;
+    --ok-bg: #E4F3EA;
+    --rule: #E4E7EC;
+    --med-a: #B93327;
+    --med-a-bg: #FBEAE8;
+    --med-b: #1D5FA8;
+    --med-b-bg: #E7F0FA;
+    --r-card: 20px;
+    --r-part: 12px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --track: #363A43;
+      --amber: #E7B45C;
+      --warn-bg: #3A2E16;
+      --red: #F08A7E;
+      --bad-bg: #3A1D1A;
+      --ok: #6FD39B;
+      --ok-bg: #143322;
+      --rule: rgb(255 255 255 / .13);
+      --med-a: #F08A7E;
+      --med-a-bg: #3A1D1A;
+      --med-b: #7DB3EE;
+      --med-b-bg: #17293D;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button {
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: transform .12s ease-out, background .15s ease-out, color .15s ease-out, opacity .15s ease-out;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { cursor: default; }
+  button:focus-visible, a:focus-visible, .seg-opt input:focus-visible + span { outline: 2px solid var(--key); outline-offset: 2px; }
+  a { color: inherit; }
+
+  .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 16px 16px 20px; }
+
+  /* ---------- header ---------- */
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin-bottom: 12px; }
+  .brand { flex: 1 1 190px; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
+  .brand .sub { margin: 3px 0 0; font-size: 12.5px; color: var(--quiet); }
+  .top-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+  .btn-quiet { height: 44px; padding: 0 14px; border-radius: var(--r-part); background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .btn-quiet.armed { background: var(--key); color: var(--on-key); }
+  .btn-key-sm { height: 44px; padding: 0 14px; border-radius: var(--r-part); background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+  /* ---------- top tabs ---------- */
+  .doc-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 10px; max-width: 660px; }
+  .doc-tab { height: 46px; min-width: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; letter-spacing: -.01em; }
+  .doc-tab[aria-selected="true"] { background: var(--key); color: var(--on-key); }
+  .doc-tab-ico { font-size: 15px; line-height: 1; }
+  @media (min-width: 480px) {
+    .doc-tab { font-size: 14px; gap: 6px; }
+  }
+
+  /* ---------- mobile view toggle ---------- */
+  .view-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 12px; max-width: 620px; }
+  .view-btn { height: 44px; border-radius: 999px; font-size: 13.5px; font-weight: 800; color: var(--quiet); }
+  .view-btn[aria-pressed="true"] { background: var(--fill); color: var(--text); }
+
+  /* ---------- layout ---------- */
+  .layout { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .col-form, .col-doc { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  @media (max-width: 999px) {
+    body.view-form .col-doc { display: none; }
+    body.view-doc .col-form { display: none; }
+  }
+  @media (min-width: 1000px) {
+    body { padding-bottom: 24px; }
+    .wrap { padding: 22px 24px 24px; }
+    .brand h1 { font-size: 24px; }
+    .doc-tabs { max-width: 620px; }
+    .doc-tab { font-size: 15px; cursor: pointer; }
+    .view-toggle { display: none; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: 20px; align-items: start; }
+    .col-doc { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 2px; }
+  }
+
+  /* ---------- cards ---------- */
+  .card { background: var(--card); border-radius: var(--r-card); padding: 16px; min-width: 0; }
+  .card-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; text-wrap: balance; }
+  .card-sub { margin: 4px 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+  .card-title .opt { font-size: 12px; font-weight: 500; color: var(--quiet); }
+  .opt { font-weight: 600; font-size: 12px; color: var(--quiet); }
+  .note { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+  .empty-note { margin: 12px 0 0; font-size: 13px; line-height: 1.6; color: var(--quiet); }
+
+  /* ---------- guide & sub headings ---------- */
+  .guide-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .guide-list li { position: relative; padding-left: 11px; font-size: 13px; line-height: 1.55; }
+  .guide-list li::before { content: ''; position: absolute; left: 1px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--quiet); }
+  .sub-h { margin: 18px 0 2px; font-size: 14px; font-weight: 800; letter-spacing: -.01em; }
+  .sub-h:first-child { margin-top: 0; }
+
+  /* ---------- checklist ---------- */
+  .checklist { display: flex; flex-direction: column; gap: 2px; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 9px 2px; cursor: pointer; user-select: none; -webkit-user-select: none; transition: transform .12s ease-out; }
+  .check-item:active { transform: scale(.985); }
+  .check-item input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .check-box { flex: 0 0 auto; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px; border: 1.5px solid var(--quiet); display: grid; place-items: center; transition: background .15s ease-out, border-color .15s ease-out; }
+  .check-box::after { content: ''; width: 11px; height: 6px; margin-top: -3px; border-left: 2px solid var(--on-key); border-bottom: 2px solid var(--on-key); transform: rotate(-45deg) scale(0); transition: transform .15s ease-out; }
+  .check-item input:checked + .check-box { background: var(--key); border-color: var(--key); }
+  .check-item input:checked + .check-box::after { transform: rotate(-45deg) scale(1); }
+  .check-item input:focus-visible + .check-box { outline: 2px solid var(--key); outline-offset: 2px; }
+  .check-text { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.5; }
+  .check-desc { display: block; margin-top: 2px; font-size: 12px; line-height: 1.45; font-weight: 500; color: var(--quiet); }
+  .check-item input:checked + .check-box + .check-text { color: var(--quiet); }
+  .check-item input:checked + .check-box + .check-text .vax-name { text-decoration: line-through; text-decoration-color: var(--quiet); }
+
+  /* ---------- fields ---------- */
+  .fields { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 620px) {
+    .fields.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field label, .field .field-label { font-size: 13.5px; font-weight: 700; line-height: 1.4; }
+  .field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .link-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; font-size: 12.5px; font-weight: 700; color: var(--quiet); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  .control { display: block; width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; border: 0; border-radius: var(--r-part); background: var(--fill); color: var(--text); font-size: 15px; font-weight: 500; line-height: 1.45; outline: none; -webkit-appearance: none; appearance: none; }
+  .control::placeholder { color: var(--faint); font-weight: 400; }
+  .control:focus { box-shadow: 0 0 0 2px var(--key); }
+  input[type="date"].control { height: 48px; padding: 0 12px; line-height: 1.2; }
+  .inline-row { display: flex; gap: 8px; }
+  .inline-row .control { flex: 1 1 auto; min-width: 0; }
+  .btn-chip { flex: 0 0 auto; height: 48px; padding: 0 14px; border-radius: var(--r-part); background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 800; white-space: nowrap; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .chip { min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--fill); font-size: 13px; font-weight: 700; color: var(--text); }
+  .chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+
+  .subblock { margin-top: 16px; }
+  .warn-box { margin: 10px 0 0; padding: 11px 12px; border-radius: var(--r-part); background: var(--warn-bg); color: var(--amber); font-size: 13px; font-weight: 600; line-height: 1.55; }
+  .warn-box p { margin: 0; }
+  .warn-box p + p { margin-top: 4px; }
+
+  /* ---------- segmented ---------- */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-part); background: var(--fill); }
+  .seg.seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .seg-opt { position: relative; display: block; cursor: pointer; }
+  .seg-opt input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .seg-opt span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 6px; border-radius: 9px; font-size: 14px; font-weight: 700; color: var(--quiet); text-align: center; line-height: 1.25; transition: background .15s ease-out, color .15s ease-out; }
+  .seg-opt input:checked + span { background: var(--key); color: var(--on-key); }
+  .seg.seg-3 .seg-opt span { font-size: 13px; padding: 4px 4px; }
+
+  /* ---------- doses ---------- */
+  .dose-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
+  @media (min-width: 600px) {
+    .dose-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .dose-card { display: flex; flex-direction: column; gap: 2px; padding: 12px 13px; border-radius: var(--r-part); min-width: 0; }
+  .dose-card.med-a { background: var(--med-a-bg); }
+  .dose-card.med-b { background: var(--med-b-bg); }
+  .dose-tag { font-size: 11.5px; font-weight: 800; }
+  .dose-card.med-a .dose-tag { color: var(--med-a); }
+  .dose-card.med-b .dose-tag { color: var(--med-b); }
+  .dose-name { font-size: 13px; font-weight: 700; color: var(--text); }
+  .dose-ml { font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; color: var(--text); }
+  .dose-ml small { font-size: 13px; font-weight: 700; }
+  .dose-sub { font-size: 11.5px; line-height: 1.5; color: var(--text); opacity: .74; }
+
+  /* ---------- med record buttons ---------- */
+  .med-list { display: flex; flex-direction: column; gap: 8px; }
+  .med-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 54px; padding: 8px 14px; border-radius: var(--r-part); background: var(--fill); text-align: left; font-size: 14px; font-weight: 800; }
+  .med-btn.armed { outline: 2px solid var(--red); outline-offset: -2px; }
+  .med-btn-txt { min-width: 0; display: flex; flex-direction: column; }
+  .med-btn-name { font-size: 14px; font-weight: 800; line-height: 1.35; }
+  .med-btn-sub { font-size: 12px; font-weight: 500; color: var(--quiet); line-height: 1.35; }
+  .med-btn-ml { flex: 0 0 auto; font-size: 14px; font-weight: 800; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
+  .med-btn-ml.med-a { background: var(--med-a-bg); color: var(--med-a); }
+  .med-btn-ml.med-b { background: var(--med-b-bg); color: var(--med-b); }
+  .med-btn-ml.is-empty { background: var(--card); color: var(--quiet); }
+
+  .temp-chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .temp-chips .chip { padding: 0 4px; font-size: 13px; }
+
+  /* ---------- timer ---------- */
+  .timer-row { padding: 13px 14px; border-radius: var(--r-part); background: var(--fill); margin-top: 8px; }
+  .timer-row:first-child { margin-top: 0; }
+  .timer-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .med-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+  .med-dot.med-a { background: var(--med-a); }
+  .med-dot.med-b { background: var(--med-b); }
+  .timer-name { font-size: 14px; font-weight: 800; }
+  .timer-head .status-pill { margin-left: auto; }
+  .timer-times { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 10px; margin-top: 8px; flex-wrap: wrap; }
+  .timer-label { display: block; font-size: 11.5px; font-weight: 600; color: var(--quiet); line-height: 1.35; }
+  .timer-next { font-size: 20px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; }
+  .timer-count { font-size: 14px; font-weight: 800; color: var(--amber); }
+  .timer-count.ok { color: var(--ok); }
+  .timer-count.bad { color: var(--red); }
+  .timer-sub { margin: 6px 0 0; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+
+  /* ---------- timeline ---------- */
+  .timeline { display: flex; flex-direction: column; }
+  .tl-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--rule); }
+  .tl-item:first-child { border-top: 0; }
+  .tl-time { flex: 0 0 54px; display: flex; flex-direction: column; line-height: 1.3; }
+  .tl-time strong { font-size: 14px; font-weight: 800; }
+  .tl-time span { font-size: 11px; color: var(--quiet); }
+  .tl-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tl-pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .tl-pill.med-a { background: var(--med-a-bg); color: var(--med-a); }
+  .tl-pill.med-b { background: var(--med-b-bg); color: var(--med-b); }
+  .tl-pill.temp { background: var(--warn-bg); color: var(--amber); }
+  .tl-val { font-size: 13px; font-weight: 700; }
+  .tl-del { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px; color: var(--quiet); font-size: 15px; display: grid; place-items: center; }
+
+  /* ---------- summary tiles & calc list ---------- */
+  .sum-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .sum-tile { padding: 12px 14px; border-radius: var(--r-part); background: var(--fill); min-width: 0; }
+  .sum-tile.wide { grid-column: 1 / -1; }
+  .sum-label { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+  .sum-value { display: block; margin-top: 2px; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; overflow-wrap: anywhere; }
+  .sum-value.full { color: var(--red); }
+  .sum-sub { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.45; color: var(--quiet); }
+  .calc-list { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .calc-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; line-height: 1.5; }
+  .calc-list .k { color: var(--quiet); min-width: 0; }
+  .calc-list .v { font-weight: 700; text-align: right; white-space: nowrap; }
+  .calc-list .v.ok { color: var(--ok); }
+  .calc-list .v.bad { color: var(--red); }
+  .calc-list .v.warn { color: var(--amber); }
+  .calc-list li.big .v { font-size: 15px; }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 16px; border-radius: var(--r-part); background: var(--fill); }
+  .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .hero-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--quiet); line-height: 1.4; }
+  .hero-value { display: block; margin-top: 2px; font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+  .hero-desc { margin: 12px 0 0; font-size: 13px; line-height: 1.6; font-weight: 500; }
+  .risk-badge { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 30px; padding: 0 13px; border-radius: 999px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .risk-badge[data-level="safe"] { background: var(--ok-bg); color: var(--ok); }
+  .risk-badge[data-level="caution"] { background: var(--warn-bg); color: var(--amber); }
+  .risk-badge[data-level="danger"] { background: var(--bad-bg); color: var(--red); }
+  .risk-badge[data-level="none"] { background: var(--card); color: var(--quiet); }
+
+  /* ---------- status pills ---------- */
+  .status-pill { flex: 0 0 auto; display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; line-height: 1.3; }
+  .status-pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .status-pill.warn { background: var(--warn-bg); color: var(--amber); }
+  .status-pill.bad { background: var(--bad-bg); color: var(--red); }
+  .status-pill.info { background: var(--card); color: var(--quiet); }
+
+  /* ---------- deadline box ---------- */
+  .dl-box { padding: 14px; border-radius: var(--r-part); background: var(--fill); }
+  .dl-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .dl-sub { margin: 6px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--quiet); font-weight: 500; }
+
+  /* ---------- vax list ---------- */
+  .vax-sec-title { margin: 16px 0 2px; font-size: 13px; font-weight: 800; color: var(--quiet); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .vax-sec-title:first-child { margin-top: 10px; }
+  .vax-item { border-top: 1px solid var(--rule); padding: 10px 2px; }
+  .vax-item:first-of-type { border-top: 0; }
+  .vax-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .vax-name { font-size: 13.5px; font-weight: 800; line-height: 1.4; }
+  .vax-meta { display: block; margin-top: 2px; font-size: 12px; color: var(--quiet); font-weight: 500; line-height: 1.5; }
+  .vax-meta.now { color: var(--amber); font-weight: 700; }
+  .vax-meta.over { color: var(--red); font-weight: 700; }
+
+  /* ---------- roadmap (monthly segments) ---------- */
+  .roadmap { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .road-item { padding: 12px 14px; border-radius: var(--r-part); background: var(--fill); }
+  .road-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; line-height: 1.5; background: var(--card); color: var(--quiet); }
+  .road-title { margin: 6px 0 0; font-size: 14px; font-weight: 800; line-height: 1.45; letter-spacing: -.01em; }
+  .road-desc { margin: 4px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--quiet); font-weight: 500; }
+
+  /* ---------- care comparison ---------- */
+  .cmp-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .cmp-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 11px 13px; border-radius: var(--r-part); background: var(--fill); font-size: 13px; }
+  .cmp-row[aria-current="true"] { outline: 2px solid var(--key); }
+  .cmp-name { display: block; font-weight: 800; }
+  .cmp-sub { display: block; margin-top: 2px; font-size: 11.5px; color: var(--quiet); font-weight: 500; line-height: 1.45; }
+  .cmp-val { flex: 0 0 auto; font-size: 15px; font-weight: 800; text-align: right; white-space: nowrap; }
+
+  /* ---------- copy sheet ---------- */
+  .sheet-back { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / .45); display: flex; align-items: flex-end; justify-content: center; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
+  @media (min-width: 640px) { .sheet-back { align-items: center; } }
+  .sheet { width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; background: var(--card); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .sheet .card-sub { margin-bottom: 0; }
+  .copy-area { min-height: 220px; white-space: pre-wrap; font-size: 13px; line-height: 1.65; color: var(--text); background: var(--fill); user-select: text; -webkit-user-select: text; }
+  .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sheet-actions .btn-primary { max-width: none; height: 48px; border-radius: var(--r-part); font-size: 14px; }
+  .sheet-actions .btn-secondary { height: 48px; font-size: 14px; }
+
+  /* ---------- bottom bar & toast ---------- */
+  .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: center; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--ground); }
+  .btn-primary { width: 100%; max-width: 560px; height: 50px; border-radius: 14px; background: var(--key); color: var(--on-key); font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 50; max-width: calc(100% - 32px); padding: 11px 18px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 14px; font-weight: 600; text-align: center; opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .18s ease-out, transform .18s ease-out; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (min-width: 1000px) {
+    .bottom-bar { display: none; }
+    .toast { bottom: 24px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .001ms !important; }
+  }
+</style>
+<style>
+/* hub back link */
+.hub-back{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;padding:5px 11px;border-radius:999px;background:var(--fill,rgba(127,127,127,.1));color:var(--quiet,#5F656D);font-size:12.5px;font-weight:600;text-decoration:none;line-height:1.2}
+.hub-back:hover{opacity:.72}
+.hub-back:focus-visible{outline:2px solid var(--text,#111);outline-offset:2px}
+</style>
+</head>
+<body class="view-doc">
+<div class="wrap">
+<a href="../" class="hub-back" aria-label="전체 앱 목록으로 돌아가기">← 전체 앱 목록으로 돌아가기</a>
+  <header class="top">
+    <div class="brand">
+      <h1>육아 수첩 · 해열제 타이머 &amp; 지원금</h1>
+      <p class="sub">해열제 교차복용 타이머 · 예방접종·검진 D-day · 2026 육아 지원금 계산</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-key-sm" id="btn-example">예시 채우기</button>
+      <button type="button" class="btn-quiet" id="btn-reset">초기화</button>
+    </div>
+  </header>
+
+  <nav class="doc-tabs" role="tablist" aria-label="화면 선택">
+    <button type="button" class="doc-tab" role="tab" id="tab-med" data-tab="med" aria-selected="true" aria-controls="panel-med"><span class="doc-tab-ico" aria-hidden="true">🌡️</span>해열제 타이머</button>
+    <button type="button" class="doc-tab" role="tab" id="tab-vax" data-tab="vax" aria-selected="false" aria-controls="panel-vax"><span class="doc-tab-ico" aria-hidden="true">📅</span>예방접종·검진</button>
+    <button type="button" class="doc-tab" role="tab" id="tab-sub" data-tab="sub" aria-selected="false" aria-controls="panel-sub"><span class="doc-tab-ico" aria-hidden="true">💰</span>지원금 계산기</button>
+  </nav>
+
+  <!-- ===================== 1. 해열제 타이머 ===================== -->
+  <div class="tab-panel" id="panel-med" role="tabpanel" aria-labelledby="tab-med">
+    <div class="view-toggle" role="group" aria-label="타이머 현황과 기록 화면 전환">
+      <button type="button" class="view-btn" data-view="doc" aria-pressed="true">타이머 현황</button>
+      <button type="button" class="view-btn" data-view="form" aria-pressed="false">복용·체온 기록</button>
+    </div>
+
+    <div class="layout">
+      <div class="col-form">
+
+        <section class="card">
+          <h2 class="card-title">아이 체중과 1회 복용량 <span class="opt">(참고)</span></h2>
+          <p class="card-sub">나이가 아니라 체중이 기준이에요. 체중을 넣으면 시럽 1회 권장량(mL)을 계산해 드려요.</p>
+          <div class="field">
+            <div class="field-head">
+              <label for="f-weight">아이 체중 (kg)</label>
+              <span class="opt" id="age-hint"></span>
+            </div>
+            <input class="control" id="f-weight" data-field="weight" type="number" inputmode="decimal" step="0.1" min="2" max="60" autocomplete="off" placeholder="예: 12.5">
+            <p class="note" id="weight-note">표준 농도(아세트아미노펜 160mg/5mL · 이부프로펜 100mg/5mL · 덱시부프로펜 60mg/5mL) 기준입니다.</p>
+          </div>
+          <div class="dose-grid" id="dose-cards" aria-live="polite"></div>
+          <div class="warn-box" id="age-warning" hidden></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">원터치 기록</h2>
+          <p class="card-sub">누르는 순간의 시각으로 저장되고, 다음 복용 가능 시각을 바로 계산해요.</p>
+          <p class="field-label" style="margin:0 0 6px;">해열제 복용</p>
+          <div class="med-list">
+            <button type="button" class="med-btn" data-record="acet">
+              <span class="med-btn-txt"><span class="med-btn-name">아세트아미노펜</span><span class="med-btn-sub">타이레놀 · 챔프 빨강 · 세토펜</span></span>
+              <span class="med-btn-ml med-a is-empty" id="ml-acet">체중 입력</span>
+            </button>
+            <button type="button" class="med-btn" data-record="ibu">
+              <span class="med-btn-txt"><span class="med-btn-name">이부프로펜</span><span class="med-btn-sub">부루펜 · 챔프 파랑 · 캐롤</span></span>
+              <span class="med-btn-ml med-b is-empty" id="ml-ibu">체중 입력</span>
+            </button>
+            <button type="button" class="med-btn" data-record="dex">
+              <span class="med-btn-txt"><span class="med-btn-name">덱시부프로펜</span><span class="med-btn-sub">맥시부펜 · 애니펜</span></span>
+              <span class="med-btn-ml med-b is-empty" id="ml-dex">체중 입력</span>
+            </button>
+          </div>
+          <div class="warn-box" id="arm-hint" hidden></div>
+
+          <div class="subblock">
+            <p class="field-label" style="margin:0 0 6px;">체온 기록 (℃)</p>
+            <div class="temp-chips" id="temp-chips">
+              <button type="button" class="chip" data-temp="37.5">37.5</button>
+              <button type="button" class="chip" data-temp="38.0">38.0</button>
+              <button type="button" class="chip" data-temp="38.5">38.5</button>
+              <button type="button" class="chip" data-temp="39.0">39.0</button>
+              <button type="button" class="chip" data-temp="39.5">39.5</button>
+            </div>
+            <div class="inline-row" style="margin-top:8px;">
+              <input class="control" id="f-temp" type="number" inputmode="decimal" step="0.1" min="34" max="43" placeholder="직접 입력 (예: 38.2)">
+              <button type="button" class="btn-chip" id="btn-rec-temp">체온 기록</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">해열제 안전 수칙</h2>
+          <ul class="guide-list" style="margin-top:8px;">
+            <li><strong>교차복용은 아세트아미노펜 ↔ 이부프로펜·덱시부프로펜만</strong> 가능해요. 이부프로펜과 덱시부프로펜은 같은 NSAID 계열이라 번갈아 먹이면 안 돼요.</li>
+            <li>다른 계열로 바꿀 때는 <strong>최소 2시간(권장 2~3시간)</strong>, 같은 성분은 아세트아미노펜 4~6시간 · 이부프로펜·덱시부프로펜 6~8시간 간격이에요.</li>
+            <li>아세트아미노펜은 생후 4개월부터, 이부프로펜·덱시부프로펜은 생후 6개월부터예요.</li>
+            <li><strong>생후 3개월 미만</strong> 아기의 발열, 경련·심한 처짐·호흡곤란은 약보다 진료가 먼저예요.</li>
+            <li>처방약·종합감기약에 같은 해열 성분이 있는지 확인하고, 하루 최대 횟수(아세트아미노펜 5회 · 이부프로펜·덱시부프로펜 4회)를 넘기지 마세요.</li>
+          </ul>
+          <p class="note">이 화면은 기록을 돕는 참고용 도구예요. 용량과 투약은 제품 설명서와 의사·약사 안내를 따르세요.</p>
+        </section>
+
+      </div>
+
+      <div class="col-doc">
+        <section class="card">
+          <div class="field-head">
+            <h2 class="card-title">다음 복용 가능 시각</h2>
+            <span class="opt" id="clock">--:--:--</span>
+          </div>
+          <p class="card-sub">지금 시각 기준으로 실시간 계산해요.</p>
+          <div id="timer-body" aria-live="polite"></div>
+        </section>
+
+        <section class="card">
+          <div class="field-head">
+            <h2 class="card-title">최근 기록</h2>
+            <button type="button" class="link-btn" id="btn-copy-summary">요약 복사</button>
+          </div>
+          <p class="card-sub">병원·의사에게 보여 줄 요약을 복사할 수 있어요.</p>
+          <div id="timeline" class="timeline"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <button type="button" class="btn-primary" id="bottom-med">복용·체온 기록하기</button>
+    </div>
+  </div>
+
+  <!-- ===================== 2. 예방접종·검진 ===================== -->
+  <div class="tab-panel" id="panel-vax" role="tabpanel" aria-labelledby="tab-vax" hidden>
+    <div class="view-toggle" role="group" aria-label="아이 정보와 일정 화면 전환">
+      <button type="button" class="view-btn" data-view="form" aria-pressed="false">아이 정보</button>
+      <button type="button" class="view-btn" data-view="doc" aria-pressed="false">접종·검진 일정</button>
+    </div>
+
+    <div class="layout">
+      <div class="col-form">
+        <section class="card">
+          <h2 class="card-title">아이 정보</h2>
+          <p class="card-sub">생년월일을 넣으면 국가필수예방접종(NIP)과 영유아 건강검진 일정을 월령에 맞춰 D-day로 계산해 드려요. 1·3번 탭과 함께 연동돼요.</p>
+          <div class="fields">
+            <div class="field">
+              <label for="f-name">아이 이름 <span class="opt">(선택)</span></label>
+              <input class="control" id="f-name" data-field="childName" type="text" autocomplete="off" placeholder="예: 주호">
+            </div>
+            <div class="field">
+              <label for="f-birth-vax">생년월일 <span class="opt">(출산 예정일도 가능)</span></label>
+              <input class="control" id="f-birth-vax" data-field="birthDate" type="date">
+              <p class="note" id="vax-birth-hint">출산 예정일을 넣으면 예정일 기준으로 일정을 계산해요.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">일정 안내</h2>
+          <ul class="guide-list" style="margin-top:8px;">
+            <li>국가예방접종(NIP)은 「예방접종의 실시기준 및 방법」 표준일정(2026년) 기준이에요.</li>
+            <li>영유아 건강검진은 생후 14일부터 66~71개월까지 8차까지 있고, <strong>본인부담 없이</strong> 받을 수 있어요.</li>
+            <li>구강검진은 18개월 이후 검진기관으로 지정된 치과에서 별도로 받아요.</li>
+            <li>접종 내역은 예방접종도우미(nip.kdca.go.kr)에서 확인하고, 방문 전 예약 여부를 확인하세요.</li>
+          </ul>
+          <p class="note">완료 체크는 이 기기에 자동 저장돼요.</p>
+        </section>
+      </div>
+
+      <div class="col-doc">
+        <section class="card">
+          <h2 class="card-title">다음 일정</h2>
+          <div id="vax-hero" aria-live="polite"></div>
+        </section>
+
+        <section class="card">
+          <div class="field-head">
+            <h2 class="card-title">예방접종 · 검진 일정</h2>
+            <span class="opt" id="vax-count"></span>
+          </div>
+          <div class="chips" id="vax-filter" role="group" aria-label="완료 항목 표시">
+            <button type="button" class="chip" data-vfilter="todo" aria-pressed="true">다가오는 일정</button>
+            <button type="button" class="chip" data-vfilter="all" aria-pressed="false">전체 보기</button>
+          </div>
+          <div id="vax-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <button type="button" class="btn-primary" id="bottom-vax">접종·검진 일정 보기</button>
+    </div>
+  </div>
+
+  <!-- ===================== 3. 지원금 계산기 ===================== -->
+  <div class="tab-panel" id="panel-sub" role="tabpanel" aria-labelledby="tab-sub" hidden>
+    <div class="view-toggle" role="group" aria-label="조건 선택과 결과 화면 전환">
+      <button type="button" class="view-btn" data-view="form" aria-pressed="false">조건 선택</button>
+      <button type="button" class="view-btn" data-view="doc" aria-pressed="false">지원금 결과</button>
+    </div>
+
+    <div class="layout">
+      <div class="col-form">
+        <section class="card">
+          <h2 class="card-title">아이 정보</h2>
+          <p class="card-sub">2026년 기준 부모급여 · 아동수당 · 첫만남이용권 · 양육수당 · 보육료를 계산해요.</p>
+          <div class="fields">
+            <div class="field">
+              <label for="f-birth-sub">생년월일 <span class="opt">(출산 예정일도 가능)</span></label>
+              <input class="control" id="f-birth-sub" data-field="birthDate" type="date">
+            </div>
+            <div class="field">
+              <span class="field-label">자녀 순위</span>
+              <div class="seg seg-3" role="radiogroup" aria-label="자녀 순위">
+                <label class="seg-opt"><input type="radio" name="rank" data-field="rank" value="first" checked><span>첫째</span></label>
+                <label class="seg-opt"><input type="radio" name="rank" data-field="rank" value="second"><span>둘째</span></label>
+                <label class="seg-opt"><input type="radio" name="rank" data-field="rank" value="third"><span>셋째 이상</span></label>
+              </div>
+              <p class="note" style="margin-top:0;">첫만남이용권: 첫째 200만원 / 둘째 이상 300만원</p>
+            </div>
+            <div class="field">
+              <span class="field-label">거주 지역 <span class="opt">(아동수당 차등)</span></span>
+              <div class="seg seg-3" role="radiogroup" aria-label="거주 지역">
+                <label class="seg-opt"><input type="radio" name="region" data-field="region" value="metro" checked><span>수도권</span></label>
+                <label class="seg-opt"><input type="radio" name="region" data-field="region" value="nonmetro"><span>비수도권</span></label>
+                <label class="seg-opt"><input type="radio" name="region" data-field="region" value="lowpop"><span>인구감소지역</span></label>
+              </div>
+              <p class="note" style="margin-top:0;">2026년 아동수당: 수도권 월 10만 · 비수도권 10.5만 · 인구감소지역 11만원</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">양육 · 가구 상황</h2>
+          <div class="subblock" style="margin-top:0;">
+            <p class="field-label" style="margin:0 0 6px;">양육 형태</p>
+            <div class="seg seg-3" role="radiogroup" aria-label="양육 형태">
+              <label class="seg-opt"><input type="radio" name="care" data-field="care" value="home" checked><span>가정양육</span></label>
+              <label class="seg-opt"><input type="radio" name="care" data-field="care" value="daycare"><span>어린이집</span></label>
+              <label class="seg-opt"><input type="radio" name="care" data-field="care" value="kindergarten"><span>유치원</span></label>
+            </div>
+            <div class="seg" id="kg-type-wrap" style="margin-top:6px;" hidden>
+              <label class="seg-opt"><input type="radio" name="kgtype" data-field="kgtype" value="private" checked><span>사립 유치원</span></label>
+              <label class="seg-opt"><input type="radio" name="kgtype" data-field="kgtype" value="public"><span>국공립 유치원</span></label>
+            </div>
+          </div>
+          <div class="subblock">
+            <p class="field-label" style="margin:0 0 6px;">맞벌이 여부</p>
+            <div class="seg" role="radiogroup" aria-label="맞벌이 여부">
+              <label class="seg-opt"><input type="radio" name="dual" data-field="dual" value="dual" checked><span>맞벌이</span></label>
+              <label class="seg-opt"><input type="radio" name="dual" data-field="dual" value="single"><span>외벌이</span></label>
+            </div>
+          </div>
+          <div class="subblock">
+            <p class="field-label" style="margin:0 0 6px;">출산 여부</p>
+            <div class="seg" role="radiogroup" aria-label="출산 여부">
+              <label class="seg-opt"><input type="radio" name="born" data-field="born" value="born" checked><span>이미 출생</span></label>
+              <label class="seg-opt"><input type="radio" name="born" data-field="born" value="expected"><span>출산 예정</span></label>
+            </div>
+            <p class="note" id="born-hint" style="margin-top:6px;">출산 예정이면 생년월일 칸에 출산 예정일을 넣어 주세요.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-doc">
+        <section class="card">
+          <div class="field-head">
+            <h2 class="card-title">받을 수 있는 지원금</h2>
+            <button type="button" class="link-btn" id="btn-copy-benefit">요약 복사</button>
+          </div>
+          <p class="card-sub">2026년 기준 · 부모급여 · 아동수당 · 첫만남이용권 · 양육수당 · 보육료</p>
+          <div id="benefit-body" aria-live="polite"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">양육 형태별 비교 · 월별 구간</h2>
+          <div id="benefit-compare"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">신청 체크리스트</h2>
+          <div id="apply-list" class="checklist"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <button type="button" class="btn-primary" id="bottom-sub">지원금 결과 보기</button>
+    </div>
+  </div>
+
+  <footer class="foot" style="margin:18px 4px 0; display:flex; flex-direction:column; gap:4px; font-size:12px; line-height:1.55; color:var(--quiet);">
+    <p>참고용 도구예요. 진단·처방이 아니며, 투약·접종·지원금은 제품 설명서와 의사·약사·행정복지센터 안내를 따르세요.</p>
+    <p>금액·일정 기준: 2026년 보건복지부·교육부·질병관리청 안내</p>
+  </footer>
+</div>
+
+<div class="sheet-back" id="copy-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="copy-title">
+    <div class="field-head">
+      <h2 class="card-title" id="copy-title">요약</h2>
+      <button type="button" class="link-btn" id="copy-close">닫기</button>
+    </div>
+    <p class="card-sub" id="copy-hint">아래 내용을 길게 눌러 전체 선택한 뒤 복사하거나, ‘복사’ 버튼을 눌러 보세요.</p>
+    <textarea class="control copy-area" id="copy-area" readonly rows="12" aria-label="요약 내용"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="btn-secondary" id="copy-close2">닫기</button>
+      <button type="button" class="btn-primary" id="copy-try">복사</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ======================================================
+   육아 수첩 · 해열제 타이머 & 지원금 계산기
+   단일 파일 · 외부 의존성 0 · localStorage 저장
+   ====================================================== */
+(function () {
+  'use strict';
+
+  var PFX = 'bcl_';
+  var H = 3600000;
+  var DAY = 86400000;
+
+  var DRUGS = {
+    acet: { key: 'acet', grp: 'A', name: '아세트아미노펜', tag: 'A계열 · 아세트아미노펜', brand: '타이레놀 · 챔프 빨강 · 세토펜', conc: 32, concLabel: '160mg/5mL(32mg/mL)', mgLo: 10, mgHi: 15, midMg: 12.5, minH: 4, rangeTxt: '4~6시간', maxN: 5, cls: 'med-a' },
+    ibu:  { key: 'ibu',  grp: 'B', name: '이부프로펜',   tag: 'B계열 · 이부프로펜',   brand: '부루펜 · 챔프 파랑 · 캐롤', conc: 20, concLabel: '100mg/5mL(20mg/mL)', mgLo: 5,  mgHi: 10, midMg: 7.5,  minH: 6, rangeTxt: '6~8시간', maxN: 4, cls: 'med-b' },
+    dex:  { key: 'dex',  grp: 'B', name: '덱시부프로펜', tag: 'B계열 · 덱시부프로펜', brand: '맥시부펜 · 애니펜', conc: 12, concLabel: '60mg/5mL(12mg/mL)',  mgLo: 5,  mgHi: 7,  midMg: 6,    minH: 6, rangeTxt: '6~8시간', maxN: 4, cls: 'med-b' }
+  };
+  var ORDER = ['acet', 'ibu', 'dex'];
+
+  var VAX = [
+    /* ---- 국가예방접종 (NIP) ---- */
+    { id: 'bcg',   sec: 'vax', name: 'BCG(결핵) 1회', timing: '생후 4주 이내', s: { d: 0 }, e: { d: 28 }, desc: '출생 후 4주 이내 1회' },
+    { id: 'hepb1', sec: 'vax', name: 'B형간염 1차', timing: '출생 직후', s: { d: 0 }, e: { m: 1 }, desc: '출생 직후(12시간 이내 권장)' },
+    { id: 'hepb2', sec: 'vax', name: 'B형간염 2차', timing: '생후 1개월', s: { m: 1 }, e: { m: 2 } },
+    { id: 'dtap1', sec: 'vax', name: 'DTaP 1차', timing: '생후 2개월', s: { m: 2 }, e: { m: 3 }, desc: '디프테리아·파상풍·백일해' },
+    { id: 'ipv1',  sec: 'vax', name: '폴리오(IPV) 1차', timing: '생후 2개월', s: { m: 2 }, e: { m: 3 } },
+    { id: 'hib1',  sec: 'vax', name: 'Hib 1차', timing: '생후 2개월', s: { m: 2 }, e: { m: 3 }, desc: 'b형헤모필루스인플루엔자' },
+    { id: 'pcv1',  sec: 'vax', name: '폐렴구균(PCV) 1차', timing: '생후 2개월', s: { m: 2 }, e: { m: 3 } },
+    { id: 'rota1', sec: 'vax', name: '로타바이러스 1차', timing: '생후 2개월', s: { m: 2 }, e: { m: 3 }, desc: '로타릭스 2회 / 로타텍 3회 · 생후 8개월 전 완료' },
+    { id: 'dtap2', sec: 'vax', name: 'DTaP 2차', timing: '생후 4개월', s: { m: 4 }, e: { m: 5 } },
+    { id: 'ipv2',  sec: 'vax', name: '폴리오(IPV) 2차', timing: '생후 4개월', s: { m: 4 }, e: { m: 5 } },
+    { id: 'hib2',  sec: 'vax', name: 'Hib 2차', timing: '생후 4개월', s: { m: 4 }, e: { m: 5 } },
+    { id: 'pcv2',  sec: 'vax', name: '폐렴구균(PCV) 2차', timing: '생후 4개월', s: { m: 4 }, e: { m: 5 } },
+    { id: 'rota2', sec: 'vax', name: '로타바이러스 2차', timing: '생후 4개월', s: { m: 4 }, e: { m: 5 } },
+    { id: 'dtap3', sec: 'vax', name: 'DTaP 3차', timing: '생후 6개월', s: { m: 6 }, e: { m: 7 } },
+    { id: 'ipv3',  sec: 'vax', name: '폴리오(IPV) 3차', timing: '생후 6개월', s: { m: 6 }, e: { m: 7 } },
+    { id: 'hib3',  sec: 'vax', name: 'Hib 3차', timing: '생후 6개월', s: { m: 6 }, e: { m: 7 } },
+    { id: 'pcv3',  sec: 'vax', name: '폐렴구균(PCV) 3차', timing: '생후 6개월', s: { m: 6 }, e: { m: 7 } },
+    { id: 'rota3', sec: 'vax', name: '로타바이러스 3차(RV5)', timing: '생후 6개월', s: { m: 6 }, e: { m: 7 }, desc: '먹이는 로타텍만 3차 · 로타릭스는 2차까지' },
+    { id: 'hepb3', sec: 'vax', name: 'B형간염 3차', timing: '생후 6개월', s: { m: 6 }, e: { m: 7 } },
+    { id: 'flu',   sec: 'vax', name: '인플루엔자(독감)', timing: '매년 · 생후 6개월~13세', s: { m: 6 }, e: null, recurring: true, desc: '생후 6개월부터 매년 1회 · 첫 해 1개월 간격 2회 접종 가능' },
+    { id: 'hib4',  sec: 'vax', name: 'Hib 4차', timing: '생후 12~15개월', s: { m: 12 }, e: { m: 15 } },
+    { id: 'pcv4',  sec: 'vax', name: '폐렴구균(PCV) 4차', timing: '생후 12~15개월', s: { m: 12 }, e: { m: 15 } },
+    { id: 'mmr1',  sec: 'vax', name: 'MMR 1차 (홍역·유행성이하선염·풍진)', timing: '생후 12~15개월', s: { m: 12 }, e: { m: 15 } },
+    { id: 'var1',  sec: 'vax', name: '수두 1차', timing: '생후 12~15개월', s: { m: 12 }, e: { m: 15 } },
+    { id: 'hepa1', sec: 'vax', name: 'A형간염 1차', timing: '생후 12~23개월', s: { m: 12 }, e: { m: 23 } },
+    { id: 'jev12', sec: 'vax', name: '일본뇌염(사백신) 1·2차', timing: '생후 12~23개월', s: { m: 12 }, e: { m: 23 }, desc: '1개월 간격 2회 · 생백신은 12~23개월에 1회' },
+    { id: 'dtap4', sec: 'vax', name: 'DTaP 4차', timing: '생후 15~18개월', s: { m: 15 }, e: { m: 18 } },
+    { id: 'hepa2', sec: 'vax', name: 'A형간염 2차', timing: '생후 18~36개월', s: { m: 18 }, e: { m: 36 }, desc: '1차 접종 후 6~18개월 간격' },
+    { id: 'jev3',  sec: 'vax', name: '일본뇌염 3차', timing: '생후 24~35개월', s: { m: 24 }, e: { m: 35 } },
+    { id: 'dtap5', sec: 'vax', name: 'DTaP 5차', timing: '만 4~6세', s: { m: 48 }, e: { m: 71 } },
+    { id: 'ipv4',  sec: 'vax', name: '폴리오(IPV) 4차', timing: '만 4~6세', s: { m: 48 }, e: { m: 71 } },
+    { id: 'mmr2',  sec: 'vax', name: 'MMR 2차', timing: '만 4~6세', s: { m: 48 }, e: { m: 71 } },
+    { id: 'var2',  sec: 'vax', name: '수두 2차 (권장)', timing: '만 4~6세', s: { m: 48 }, e: { m: 71 }, desc: '국가예방접종(NIP) 외 권장 접종 · 비용·접종 여부는 소아과 상담' },
+    { id: 'jev4',  sec: 'vax', name: '일본뇌염 4차', timing: '만 6세', s: { m: 72 }, e: { m: 83 } },
+    { id: 'tdap',  sec: 'vax', name: 'Tdap 6차 (파상풍·디프테리아·백일해)', timing: '만 11~12세', s: { m: 132 }, e: { m: 155 } },
+    { id: 'hpv',   sec: 'vax', name: 'HPV 1·2차 (사람유두종바이러스)', timing: '만 12~14세 여성', s: { m: 144 }, e: { m: 179 }, desc: '0·6개월 간격 2회 · 15~26세는 3회' },
+    { id: 'jev5',  sec: 'vax', name: '일본뇌염 5차', timing: '만 12세', s: { m: 144 }, e: { m: 155 } },
+    /* ---- 영유아 건강검진 · 구강검진 ---- */
+    { id: 'chk1',  sec: 'chk', name: '영유아 건강검진 1차', timing: '생후 14~35일', s: { d: 14 }, e: { d: 35 }, desc: '문진·진찰, 신체계측, 영양·수면 상담' },
+    { id: 'chk2',  sec: 'chk', name: '영유아 건강검진 2차', timing: '생후 4~6개월', s: { m: 4 }, e: { m: 6 }, desc: '문진·진찰, 신체계측, 발달·안전 상담' },
+    { id: 'chk3',  sec: 'chk', name: '영유아 건강검진 3차', timing: '생후 9~12개월', s: { m: 9 }, e: { m: 12 }, desc: '발달평가, 구강 문진, 영양 상담' },
+    { id: 'chk4',  sec: 'chk', name: '영유아 건강검진 4차', timing: '생후 18~24개월', s: { m: 18 }, e: { m: 24 }, desc: '시각·청각 문진, 발달평가, 대소변 가리기 상담' },
+    { id: 'chk4o', sec: 'chk', name: '구강검진 1차 (18~29개월)', timing: '생후 18~29개월', s: { m: 18 }, e: { m: 29 }, desc: '치과에서 별도 검진 · 본인부담 없음' },
+    { id: 'chk5',  sec: 'chk', name: '영유아 건강검진 5차', timing: '생후 30~36개월', s: { m: 30 }, e: { m: 36 }, desc: '시력검사 포함 · 발달·비만 상담' },
+    { id: 'chk5o', sec: 'chk', name: '구강검진 2차 (30~41개월)', timing: '생후 30~41개월', s: { m: 30 }, e: { m: 41 } },
+    { id: 'chk6',  sec: 'chk', name: '영유아 건강검진 6차', timing: '생후 42~48개월', s: { m: 42 }, e: { m: 48 } },
+    { id: 'chk6o', sec: 'chk', name: '구강검진 3차 (42~53개월)', timing: '생후 42~53개월', s: { m: 42 }, e: { m: 53 } },
+    { id: 'chk7',  sec: 'chk', name: '영유아 건강검진 7차', timing: '생후 54~60개월', s: { m: 54 }, e: { m: 60 } },
+    { id: 'chk7o', sec: 'chk', name: '구강검진 4차 (54~65개월)', timing: '생후 54~65개월', s: { m: 54 }, e: { m: 65 } },
+    { id: 'chk8',  sec: 'chk', name: '영유아 건강검진 8차', timing: '생후 66~71개월', s: { m: 66 }, e: { m: 71 }, desc: '예방접종 확인, 시력·청각 검사' }
+  ];
+
+  /* ---------- helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function escapeHTML(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtWon(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
+  function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function parseDate(str) {
+    if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+    var p = str.split('-');
+    var y = +p[0], m = +p[1], d = +p[2];
+    var dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    return dt;
+  }
+  function fmtYmd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function fmtHm(ts) { var d = new Date(ts); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function fmtMdHm(ts) { var d = new Date(ts); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function fmtYmdHm(ts) { var d = new Date(ts); return fmtYmd(d) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function addMonths(date, m) {
+    var y = date.getFullYear(), mo = date.getMonth() + m;
+    var ny = y + Math.floor(mo / 12), nm = ((mo % 12) + 12) % 12;
+    var day = date.getDate();
+    var last = new Date(ny, nm + 1, 0).getDate();
+    return new Date(ny, nm, Math.min(day, last));
+  }
+  function addDays(date, n) { return new Date(date.getFullYear(), date.getMonth(), date.getDate() + n); }
+  function offsetDate(birth, off) {
+    var d = new Date(birth.getFullYear(), birth.getMonth(), birth.getDate());
+    if (off && off.m) d = addMonths(d, off.m);
+    if (off && off.d) d = addDays(d, off.d);
+    return d;
+  }
+  function daysBetween(a, b) { return Math.round((a - b) / DAY); }
+  function monthIndexOf(birth, d) { return (d.getFullYear() - birth.getFullYear()) * 12 + (d.getMonth() - birth.getMonth()); }
+  function monthsPrecise(b, now) {
+    var m = (now.getFullYear() - b.getFullYear()) * 12 + (now.getMonth() - b.getMonth());
+    if (now.getDate() < b.getDate()) m--;
+    return m;
+  }
+  function fmtCountdown(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    if (h > 0) return h + '시간 ' + m + '분 ' + sec + '초';
+    if (m > 0) return m + '분 ' + sec + '초';
+    return sec + '초';
+  }
+  function fmtNext(ts, now) {
+    var d = new Date(ts), n = new Date(now);
+    var dd = Math.round((startOfDay(d) - startOfDay(n)) / DAY);
+    var hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    if (dd <= 0) return hm;
+    if (dd === 1) return '내일 ' + hm;
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+  }
+  function fmtDayLabel(ts) {
+    var d = startOfDay(new Date(ts)), n = startOfDay(new Date());
+    var dd = Math.round((n - d) / DAY);
+    if (dd === 0) return '오늘';
+    if (dd === 1) return '어제';
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+  function ageShort(birthStr, now) {
+    var b = parseDate(birthStr);
+    if (!b) return '';
+    var today = startOfDay(now);
+    if (b > today) return '출산 예정 D-' + daysBetween(b, today);
+    var m = monthsPrecise(b, today);
+    return '생후 ' + Math.max(0, m) + '개월';
+  }
+
+  /* ---------- localStorage / sessionStorage ---------- */
+  function saveLS(key, val) {
+    try {
+      if (val === '' || val == null) localStorage.removeItem(PFX + key);
+      else localStorage.setItem(PFX + key, String(val));
+    } catch (e) {}
+  }
+  function loadLS(key, def) {
+    try {
+      var v = localStorage.getItem(PFX + key);
+      return v === null ? def : v;
+    } catch (e) { return def; }
+  }
+  function saveSS(key, val) {
+    try { sessionStorage.setItem(PFX + key, String(val)); } catch (e) {}
+  }
+  function loadSS(key, def) {
+    try {
+      var v = sessionStorage.getItem(PFX + key);
+      return v === null ? def : v;
+    } catch (e) { return def; }
+  }
+  function getFlag(ns, id) {
+    try { return localStorage.getItem(PFX + ns + '_' + id) === '1'; } catch (e) { return false; }
+  }
+  function setFlag(ns, id, on) {
+    try {
+      if (on) localStorage.setItem(PFX + ns + '_' + id, '1');
+      else localStorage.removeItem(PFX + ns + '_' + id);
+    } catch (e) {}
+  }
+
+  /* ---------- fields ---------- */
+  function fieldEls(name) { return Array.prototype.slice.call(document.querySelectorAll('[data-field="' + name + '"]')); }
+  function fieldValue(name) {
+    var els = fieldEls(name);
+    if (!els.length) return '';
+    if (els[0].type === 'radio') {
+      for (var i = 0; i < els.length; i++) if (els[i].checked) return els[i].value;
+      return '';
+    }
+    return els[0].value;
+  }
+  function setFieldDOM(name, val) {
+    var els = fieldEls(name);
+    if (!els.length) return;
+    if (els[0].type === 'radio') {
+      els.forEach(function (r) { r.checked = (r.value === val); });
+    } else {
+      els.forEach(function (el) { el.value = val == null ? '' : val; });
+    }
+  }
+  function setField(name, val) {
+    var v = val == null ? '' : String(val);
+    setFieldDOM(name, v);
+    saveLS('f_' + name, v);
+  }
+  function syncBirthInputs(srcEl) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-field="birthDate"]'), function (x) {
+      if (x !== srcEl && x.value !== srcEl.value) x.value = srcEl.value;
+    });
+  }
+  function handleBirthChange() {
+    var b = parseDate(fieldValue('birthDate'));
+    if (!b) return;
+    var today = startOfDay(new Date());
+    if (b > today) {
+      if (fieldValue('born') !== 'expected') setField('born', 'expected');
+    } else if (fieldValue('born') === 'expected') {
+      setField('born', 'born');
+    }
+  }
+  function getWeight() {
+    var raw = fieldValue('weight').replace(',', '.');
+    var n = parseFloat(raw);
+    return (isFinite(n) && n > 0 && n <= 80) ? n : null;
+  }
+
+  /* ---------- state ---------- */
+  var PANELS = { med: 'panel-med', vax: 'panel-vax', sub: 'panel-sub' };
+  var BOTTOM_LABEL = {
+    med: { doc: '복용·체온 기록하기', form: '타이머 현황 보기' },
+    vax: { form: '접종·검진 일정 보기', doc: '아이 정보 입력' },
+    sub: { form: '지원금 결과 보기', doc: '조건 바꾸기' }
+  };
+  var state = { tab: 'med', views: { med: 'doc', vax: 'form', sub: 'form' }, vfilter: 'todo' };
+  var RECS = [];
+
+  function switchTab(tab) {
+    if (!PANELS[tab]) tab = 'med';
+    state.tab = tab;
+    saveSS('s_tab', tab);
+    Object.keys(PANELS).forEach(function (k) {
+      var p = $(PANELS[k]);
+      if (p) p.hidden = (k !== tab);
+      var b = document.querySelector('.doc-tab[data-tab="' + k + '"]');
+      if (b) b.setAttribute('aria-selected', k === tab ? 'true' : 'false');
+    });
+    applyViewState();
+  }
+  function setView(v) {
+    if (v !== 'form' && v !== 'doc') return;
+    state.views[state.tab] = v;
+    saveSS('s_view_' + state.tab, v);
+    applyViewState();
+  }
+  function applyViewState() {
+    var v = state.views[state.tab];
+    document.body.classList.toggle('view-form', v === 'form');
+    document.body.classList.toggle('view-doc', v === 'doc');
+    var panel = $(PANELS[state.tab]);
+    if (panel) {
+      Array.prototype.forEach.call(panel.querySelectorAll('.view-btn'), function (b) {
+        b.setAttribute('aria-pressed', b.dataset.view === v ? 'true' : 'false');
+      });
+    }
+    var bb = $('bottom-' + state.tab);
+    if (bb) bb.textContent = BOTTOM_LABEL[state.tab][v];
+  }
+
+  /* ---------- toast / arm hint ---------- */
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+  function showArmHint(text) {
+    var el = $('arm-hint');
+    if (!el) return;
+    if (!text) { el.hidden = true; el.textContent = ''; return; }
+    el.textContent = text;
+    el.hidden = false;
+  }
+  function markArmed(sel, on) {
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (b) {
+      if (on) b.classList.add('armed'); else b.classList.remove('armed');
+    });
+  }
+  var arm = { key: null, until: 0, timer: null };
+
+  /* ---------- records ---------- */
+  function loadRecords() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PFX + 'rec_') === 0) {
+          try {
+            var o = JSON.parse(localStorage.getItem(k));
+            if (o && typeof o.t === 'number' && o.k) {
+              o._id = k.slice((PFX + 'rec_').length);
+              out.push(o);
+            }
+          } catch (e2) {}
+        }
+      }
+    } catch (e) {}
+    out.sort(function (a, b) { return a.t - b.t; });
+    return out;
+  }
+  function refreshRecords() { RECS = loadRecords(); }
+  function saveRecord(rec) {
+    var id = rec.t + '_' + Math.random().toString(36).slice(2, 6);
+    var val = { t: rec.t, k: rec.k };
+    if (rec.v != null) val.v = rec.v;
+    if (rec.w != null) val.w = rec.w;
+    try { localStorage.setItem(PFX + 'rec_' + id, JSON.stringify(val)); } catch (e) {}
+    return id;
+  }
+  function deleteRecordById(id) {
+    try { localStorage.removeItem(PFX + 'rec_' + id); } catch (e) {}
+    refreshRecords();
+    renderTimerStatic();
+    renderTimeline();
+    showToast('기록을 삭제했어요');
+  }
+  function lastRecOf(kinds) {
+    var best = null;
+    RECS.forEach(function (r) {
+      if (kinds.indexOf(r.k) >= 0 && (!best || r.t > best.t)) best = r;
+    });
+    return best;
+  }
+
+  /* ---------- dose calc ---------- */
+  function doseFor(drug, w) {
+    var lo = w * drug.mgLo / drug.conc;
+    var hi = w * drug.mgHi / drug.conc;
+    var mid = w * drug.midMg / drug.conc;
+    var capped = false;
+    if (drug.key === 'ibu' && w * drug.mgHi > 250) { hi = 250 / drug.conc; capped = true; }
+    if (drug.key === 'ibu' && mid > 12.5) { mid = 12.5; }
+    var r1 = function (x) { return Math.round(x * 10) / 10; };
+    return { lo: r1(lo), hi: r1(hi), mid: r1(mid), capped: capped };
+  }
+  function renderDoseCards() {
+    var w = getWeight();
+    var box = $('dose-cards');
+    if (box) {
+      box.innerHTML = ORDER.map(function (k) {
+        var d = DRUGS[k];
+        var dd = w ? doseFor(d, w) : null;
+        var ml = dd ? (dd.lo.toFixed(1) + '~' + dd.hi.toFixed(1) + ' <small>mL</small>') : '체중 입력';
+        return '<div class="dose-card ' + d.cls + '" data-dose="' + k + '">' +
+          '<span class="dose-tag">' + d.tag + '</span>' +
+          '<span class="dose-name">' + d.brand + '</span>' +
+          '<span class="dose-ml">' + ml + '</span>' +
+          '<span class="dose-sub">' + d.concLabel + ' · ' + d.mgLo + '~' + d.mgHi + 'mg/kg · ' + d.rangeTxt + ' · 하루 최대 ' + d.maxN + '회</span>' +
+          '</div>';
+      }).join('');
+    }
+    ORDER.forEach(function (k) {
+      var el = $('ml-' + k);
+      if (!el) return;
+      var dd = w ? doseFor(DRUGS[k], w) : null;
+      el.textContent = dd ? dd.mid.toFixed(1) + ' mL' : '체중 입력';
+      el.classList.toggle('is-empty', !dd);
+    });
+    var note = $('weight-note');
+    if (note) {
+      if (w) {
+        var dA = doseFor(DRUGS.acet, w);
+        note.textContent = '체중 ' + w + 'kg 기준 · 1회 용량은 제품 농도와 설명서 표에 따라 다를 수 있어요. 계산 기준: 표준 농도(아세트아미노펜 160mg/5mL · 이부프로펜 100mg/5mL · 덱시부프로펜 60mg/5mL).';
+      } else {
+        note.textContent = '표준 농도(아세트아미노펜 160mg/5mL · 이부프로펜 100mg/5mL · 덱시부프로펜 60mg/5mL) 기준입니다.';
+      }
+    }
+  }
+
+  /* ---------- age warning ---------- */
+  function renderAgeWarning() {
+    var hint = $('age-hint'), warn = $('age-warning');
+    var b = parseDate(fieldValue('birthDate'));
+    var msgs = [];
+    if (b) {
+      var today = startOfDay(new Date());
+      if (b > today) {
+        hint.textContent = '출산 예정 D-' + daysBetween(b, today);
+      } else {
+        var m = monthsPrecise(b, new Date());
+        hint.textContent = '생후 ' + m + '개월';
+        if (m < 3) msgs.push('생후 3개월 미만 아기의 발열은 해열제보다 진료가 먼저예요. 38℃ 이상 열이 나면 소아과·응급실에 바로 연락하세요.');
+        if (m < 4) msgs.push('생후 4개월 미만은 아세트아미노펜도 의사·약사 안내 후 사용하세요.');
+        if (m < 6) msgs.push('생후 6개월 미만은 이부프로펜·덱시부프로펜을 사용하지 않아요(허가사항).');
+      }
+    } else {
+      hint.textContent = '';
+    }
+    if (!warn) return;
+    if (msgs.length) {
+      warn.innerHTML = msgs.map(function (s) { return '<p>' + s + '</p>'; }).join('');
+      warn.hidden = false;
+    } else {
+      warn.hidden = true;
+      warn.innerHTML = '';
+    }
+  }
+
+  /* ---------- timer calc ---------- */
+  function computeTimer(recs, now) {
+    var aTimes = [], bTimes = [], lastA = null, lastB = null;
+    recs.forEach(function (r) {
+      if (r.k === 'acet') { aTimes.push(r.t); if (lastA === null || r.t > lastA) lastA = r.t; }
+      else if (r.k === 'ibu' || r.k === 'dex') { bTimes.push(r.t); if (lastB === null || r.t > lastB) lastB = r.t; }
+    });
+    function count24(times) {
+      var c = 0;
+      for (var i = 0; i < times.length; i++) if (times[i] <= now && times[i] > now - 24 * H) c++;
+      return c;
+    }
+    function next(lastOwn, minOwn, lastOther, times, maxN, cnt) {
+      var c = [];
+      if (lastOwn != null) c.push(lastOwn + minOwn);
+      if (lastOther != null) c.push(lastOther + 2 * H);
+      if (cnt >= maxN) {
+        var recent = times.filter(function (t) { return t <= now && t > now - 24 * H; }).sort(function (x, y) { return y - x; });
+        if (recent.length >= maxN) c.push(recent[maxN - 1] + 24 * H);
+      }
+      if (!c.length) return null;
+      return Math.max.apply(null, c);
+    }
+    var countA = count24(aTimes), countB = count24(bTimes);
+    return {
+      aTimes: aTimes, bTimes: bTimes, lastA: lastA, lastB: lastB,
+      countA: countA, countB: countB,
+      nextAcet: next(lastA, 4 * H, lastB, aTimes, 5, countA),
+      nextB: next(lastB, 6 * H, lastA, bTimes, 4, countB)
+    };
+  }
+  function doseStr(rec) { return rec && rec.v != null ? rec.v + 'mL' : '용량 미기록'; }
+
+  function renderTimerStatic() {
+    var box = $('timer-body');
+    if (!box) return;
+    var recA = lastRecOf(['acet']);
+    var recB = lastRecOf(['ibu', 'dex']);
+    var subA = '최소 4시간(권장 4~6시간) · 하루 최대 5회 · 최근 복용 ' + (recA ? fmtHm(recA.t) + ' (' + doseStr(recA) + ')' : '없음');
+    var subB = '최소 6시간(권장 6~8시간) · 하루 최대 4회 · 최근 복용 ' + (recB ? fmtHm(recB.t) + ' (' + DRUGS[recB.k].name + ' ' + doseStr(recB) + ')' : '없음');
+    box.innerHTML =
+      '<div class="timer-row" data-timer="acet">' +
+        '<div class="timer-head"><span class="med-dot med-a"></span><span class="timer-name">아세트아미노펜</span><span class="status-pill ok" id="pill-acet">지금 복용 가능</span></div>' +
+        '<div class="timer-times"><span><span class="timer-label">다음 가능 시각</span><span class="timer-next" id="next-acet">지금</span></span><span class="timer-count" id="count-acet">지금 복용 가능</span></div>' +
+        '<p class="timer-sub" id="sub-acet">' + escapeHTML(subA) + '</p>' +
+      '</div>' +
+      '<div class="timer-row" data-timer="bgroup">' +
+        '<div class="timer-head"><span class="med-dot med-b"></span><span class="timer-name">이부프로펜 · 덱시부프로펜</span><span class="status-pill ok" id="pill-b">지금 복용 가능</span></div>' +
+        '<div class="timer-times"><span><span class="timer-label">다음 가능 시각</span><span class="timer-next" id="next-b">지금</span></span><span class="timer-count" id="count-b">지금 복용 가능</span></div>' +
+        '<p class="timer-sub" id="sub-b">' + escapeHTML(subB) + '</p>' +
+      '</div>' +
+      '<div class="sum-grid">' +
+        '<div class="sum-tile"><span class="sum-label">최근 24시간 아세트아미노펜</span><span class="sum-value" id="cnt-a">0 / 5회</span></div>' +
+        '<div class="sum-tile"><span class="sum-label">최근 24시간 이부프로펜·덱시부프로펜</span><span class="sum-value" id="cnt-b">0 / 4회</span></div>' +
+        '<div class="sum-tile wide"><span class="sum-label">교차복용(다른 계열) 가능 시각</span><span class="sum-value" id="cross-value">지금 가능</span><span class="sum-sub" id="cross-sub">직전 복용 후 최소 2시간(권장 2~3시간) · 이부프로펜↔덱시부프로펜 교차 금지</span></div>' +
+      '</div>';
+    updateCountdowns();
+  }
+
+  function updateCountdowns() {
+    var now = Date.now();
+    var clock = $('clock');
+    if (clock) {
+      var nd = new Date(now);
+      clock.textContent = pad2(nd.getHours()) + ':' + pad2(nd.getMinutes()) + ':' + pad2(nd.getSeconds());
+    }
+    var body = $('timer-body');
+    if (!body) return;
+    var tm = computeTimer(RECS, now);
+
+    function paint(prefix, next, count, maxN) {
+      var pill = $('pill-' + prefix), nEl = $('next-' + prefix), cEl = $('count-' + prefix);
+      if (!pill || !nEl || !cEl) return;
+      var full = count >= maxN;
+      var possible = !full && (next == null || now >= next);
+      if (possible) {
+        pill.className = 'status-pill ok'; pill.textContent = '지금 복용 가능';
+        nEl.textContent = '지금';
+        cEl.className = 'timer-count ok'; cEl.textContent = '지금 복용 가능';
+      } else if (full) {
+        pill.className = 'status-pill bad'; pill.textContent = '하루 최대 횟수';
+        nEl.textContent = fmtNext(next, now);
+        cEl.className = 'timer-count bad'; cEl.textContent = '한도 도달 · ' + fmtCountdown(next - now) + ' 후';
+      } else {
+        pill.className = 'status-pill warn'; pill.textContent = '대기 중';
+        nEl.textContent = fmtNext(next, now);
+        cEl.className = 'timer-count'; cEl.textContent = fmtCountdown(next - now) + ' 후';
+      }
+    }
+    paint('acet', tm.nextAcet, tm.countA, 5);
+    paint('b', tm.nextB, tm.countB, 4);
+
+    var ca = $('cnt-a'), cb = $('cnt-b');
+    if (ca) { ca.textContent = tm.countA + ' / 5회'; ca.className = 'sum-value' + (tm.countA >= 5 ? ' full' : ''); }
+    if (cb) { cb.textContent = tm.countB + ' / 4회'; cb.className = 'sum-value' + (tm.countB >= 4 ? ' full' : ''); }
+
+    var cv = $('cross-value'), cs = $('cross-sub');
+    if (cv && cs) {
+      var latest = null;
+      RECS.forEach(function (r) {
+        if ((r.k === 'acet' || r.k === 'ibu' || r.k === 'dex') && (!latest || r.t > latest.t)) latest = r;
+      });
+      if (!latest) {
+        cv.textContent = '지금 가능';
+        cs.textContent = '직전 복용을 기록하면 다른 계열로 교차 가능한 시각을 알려드려요. 이부프로펜↔덱시부프로펜 교차 금지.';
+      } else {
+        var isA = latest.k === 'acet';
+        var crossNext = isA ? tm.nextB : tm.nextAcet;
+        var otherName = isA ? '이부프로펜·덱시부프로펜' : '아세트아미노펜';
+        if (crossNext == null || now >= crossNext) {
+          cv.textContent = '지금 ' + otherName + ' 가능';
+        } else {
+          cv.textContent = otherName + ' ' + fmtNext(crossNext, now) + ' (' + fmtCountdown(crossNext - now) + ' 후)';
+        }
+        cs.textContent = '직전 ' + DRUGS[latest.k].name + ' ' + fmtHm(latest.t) + ' · 다른 계열은 최소 2시간(권장 2~3시간) 후 · 이부프로펜↔덱시부프로펜 교차 금지';
+      }
+    }
+  }
+
+  /* ---------- record actions ---------- */
+  function tryRecordDose(kind) {
+    var d = DRUGS[kind];
+    if (!d) return;
+    var now = Date.now();
+    var tm = computeTimer(RECS, now);
+    var msgs = [];
+    var b = parseDate(fieldValue('birthDate'));
+    if (b) {
+      var today = startOfDay(new Date());
+      if (b <= today) {
+        var m = monthsPrecise(b, new Date());
+        if (kind === 'acet' && m < 4) msgs.push('생후 4개월 미만은 의사·약사 안내 후 사용하세요');
+        if (kind !== 'acet' && m < 6) msgs.push('생후 6개월 미만은 이 약을 쓰지 않아요');
+      }
+    }
+    var next, count, maxN;
+    if (kind === 'acet') { next = tm.nextAcet; count = tm.countA; maxN = 5; }
+    else { next = tm.nextB; count = tm.countB; maxN = 4; }
+    if (count >= maxN) msgs.push('최근 24시간 최대 횟수(' + maxN + '회)에 도달했어요');
+    else if (next != null && now < next) msgs.push('아직 다음 복용 시각 전이에요(' + fmtNext(next, now) + '부터)');
+
+    var key = 'rec-' + kind;
+    if (msgs.length) {
+      if (!(arm.key === key && arm.until > now)) {
+        arm.key = key; arm.until = now + 3500;
+        showArmHint(msgs.join(' · ') + ' — 한 번 더 누르면 기록합니다.');
+        markArmed('[data-record="' + kind + '"]', true);
+        clearTimeout(arm.timer);
+        arm.timer = setTimeout(function () {
+          if (arm.key === key) {
+            arm.key = null;
+            showArmHint(null);
+            markArmed('[data-record="' + kind + '"]', false);
+          }
+        }, 3500);
+        return;
+      }
+      arm.key = null;
+      showArmHint(null);
+      markArmed('[data-record="' + kind + '"]', false);
+    }
+
+    var w = getWeight();
+    var rec = { t: Date.now(), k: kind };
+    if (w) {
+      var dd = doseFor(d, w);
+      rec.v = dd.mid;
+      rec.w = w;
+    }
+    saveRecord(rec);
+    refreshRecords();
+    renderTimerStatic();
+    renderTimeline();
+    showToast(d.name + ' 복용 기록' + (rec.v != null ? ' · ' + rec.v + 'mL' : ' · 용량 미입력'));
+  }
+
+  function recordTemp(val) {
+    var n = parseFloat(String(val).replace(',', '.'));
+    if (!isFinite(n) || n < 34 || n > 43) {
+      showToast('체온을 34~43℃ 사이로 입력해 주세요');
+      return;
+    }
+    n = Math.round(n * 10) / 10;
+    saveRecord({ t: Date.now(), k: 'temp', v: n });
+    refreshRecords();
+    renderTimerStatic();
+    renderTimeline();
+    showToast('체온 ' + n + '℃ 기록');
+  }
+
+  function renderTimeline() {
+    var box = $('timeline');
+    if (!box) return;
+    var recs = RECS.slice().sort(function (a, b) { return b.t - a.t; });
+    if (!recs.length) {
+      box.innerHTML = '<p class="empty-note">아직 기록이 없어요. ‘복용·체온 기록’ 화면에서 원터치로 추가해 보세요.</p>';
+      return;
+    }
+    box.innerHTML = recs.slice(0, 50).map(function (r) {
+      var head = '<div class="tl-time"><strong>' + fmtHm(r.t) + '</strong><span>' + fmtDayLabel(r.t) + '</span></div>';
+      var del = '<button type="button" class="tl-del" data-del="' + r._id + '" aria-label="기록 삭제">✕</button>';
+      if (r.k === 'temp') {
+        return '<div class="tl-item">' + head + '<div class="tl-main"><span class="tl-pill temp">체온</span><span class="tl-val">' + r.v + '℃</span></div>' + del + '</div>';
+      }
+      var d = DRUGS[r.k];
+      if (!d) return '';
+      var val = (r.v != null ? r.v + 'mL' : '용량 미기록') + (r.w ? ' · 체중 ' + r.w + 'kg' : '');
+      return '<div class="tl-item">' + head + '<div class="tl-main"><span class="tl-pill ' + d.cls + '">' + d.name + '</span><span class="tl-val">' + val + '</span></div>' + del + '</div>';
+    }).join('');
+  }
+
+  /* ---------- copy ---------- */
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyAttempt(text, cb) {
+    /* 이 화면(Android 웹뷰·iPhone)에서는 클립보드 API를 쓸 수 없어,
+       선택 가능한 텍스트 상자를 함께 띄우고, 복사 실행은 문서 명령으로만 시도한다. */
+    var ok = false;
+    try { ok = fallbackCopy(text); } catch (e) {}
+    cb(!!ok);
+  }
+  function openCopySheet(title, text) {
+    var back = $('copy-sheet');
+    if (!back) return;
+    if (!text) { showToast('보여 줄 내용이 없어요'); return; }
+    var area = $('copy-area');
+    var hint = $('copy-hint');
+    $('copy-title').textContent = title;
+    area.value = text;
+    hint.textContent = '아래 내용을 길게 눌러 전체 선택한 뒤 복사하거나, ‘복사’ 버튼을 눌러 보세요.';
+    back.hidden = false;
+    try { area.focus(); area.setSelectionRange(0, text.length); area.scrollTop = 0; } catch (e) {}
+    copyAttempt(text, function (ok) {
+      if (ok) {
+        hint.textContent = '복사했어요. 필요하면 아래 내용을 길게 눌러 다시 복사할 수 있어요.';
+        showToast('요약을 복사했어요');
+      } else {
+        showToast('아래 내용을 길게 눌러 복사해 주세요');
+      }
+    });
+  }
+  function closeCopySheet() {
+    var back = $('copy-sheet');
+    if (back) back.hidden = true;
+  }
+
+  function buildSummary() {
+    var now = Date.now();
+    var recs = RECS.slice().sort(function (a, b) { return b.t - a.t; });
+    var w = getWeight();
+    var name = (fieldValue('childName') || '').trim() || '아이';
+    var bd = fieldValue('birthDate');
+    var tmr = computeTimer(RECS, now);
+    var lines = [];
+    lines.push('[육아 수첩 · 해열제·체온 기록]');
+    lines.push('기준: ' + fmtYmdHm(now));
+    lines.push('아이: ' + name + (bd ? ' (' + bd + '생 · ' + ageShort(bd, new Date()) + ')' : ''));
+    if (w) lines.push('체중: ' + w + 'kg');
+    lines.push('');
+    var recent = recs.filter(function (r) { return r.t <= now && r.t > now - 48 * H; });
+    lines.push('■ 최근 48시간 기록 (' + recent.length + '건)');
+    if (!recent.length) lines.push('- 기록 없음');
+    recent.forEach(function (r) {
+      var s = '- ' + fmtMdHm(r.t) + '  ';
+      if (r.k === 'temp') s += '체온 ' + r.v + '℃';
+      else {
+        s += DRUGS[r.k].name + ' ' + (r.v != null ? r.v + 'mL' : '(용량 미기록)');
+        if (r.w) s += ' (체중 ' + r.w + 'kg 기준)';
+      }
+      lines.push(s);
+    });
+    lines.push('');
+    lines.push('■ 최근 24시간 복용: 아세트아미노펜 ' + tmr.countA + '회(최대 5회) · 이부프로펜·덱시부프로펜 ' + tmr.countB + '회(최대 4회)');
+    var na = (tmr.nextAcet == null || now >= tmr.nextAcet) ? '지금 복용 가능' : fmtNext(tmr.nextAcet, now) + '부터';
+    var nb = (tmr.nextB == null || now >= tmr.nextB) ? '지금 복용 가능' : fmtNext(tmr.nextB, now) + '부터';
+    lines.push('■ 다음 가능 시각: 아세트아미노펜 ' + na + ' · 이부프로펜·덱시부프로펜 ' + nb);
+    lines.push('※ 의사·약사 상담용 참고 기록입니다. 투약은 제품 설명서와 의료진 안내를 따르세요.');
+    return lines.join('\n');
+  }
+
+  /* ---------- vax D-day ---------- */
+  function offsetDateDesc(off) {
+    if (off && off.m != null && off.d == null) return off.m + '개월';
+    if (off && off.d != null && off.m == null) return off.d + '일';
+    return '';
+  }
+  function vaxBadge(item, done, start, end, today) {
+    if (done) return { cls: 'ok', text: '완료', code: 'done' };
+    if (item.recurring) {
+      if (today < start) { var df = daysBetween(start, today); return { cls: 'info', text: 'D-' + df, code: 'future', days: df }; }
+      return { cls: 'warn', text: '매년', code: 'now' };
+    }
+    if (today < start) { var d0 = daysBetween(start, today); return { cls: 'info', text: 'D-' + d0, code: 'future', days: d0 }; }
+    if (today <= end) { var d1 = daysBetween(end, today); return { cls: 'warn', text: '지금', code: 'now', daysEnd: d1 }; }
+    return { cls: 'bad', text: 'D+' + daysBetween(today, end), code: 'over' };
+  }
+
+  function renderVax() {
+    var hero = $('vax-hero'), list = $('vax-list'), countEl = $('vax-count');
+    if (!hero || !list) return;
+    var birth = parseDate(fieldValue('birthDate'));
+    if (!birth) {
+      hero.innerHTML = '<p class="empty-note">생년월일을 입력하면 다음 접종·검진 일정과 D-day를 계산해 드려요.</p>';
+      list.innerHTML = '<p class="empty-note">아이 정보 화면에서 생년월일을 입력해 주세요.</p>';
+      if (countEl) countEl.textContent = '';
+      return;
+    }
+    var today = startOfDay(new Date());
+    var name = (fieldValue('childName') || '').trim();
+    var items = VAX.map(function (it) {
+      var start = offsetDate(birth, it.s);
+      var end = it.e ? offsetDate(birth, it.e) : null;
+      var done = getFlag('vdone', it.id);
+      var st = vaxBadge(it, done, start, end, today);
+      return { it: it, start: start, end: end, done: done, st: st };
+    });
+    items.sort(function (a, b) {
+      if (a.start - b.start !== 0) return a.start - b.start;
+      return a.it.sec === b.it.sec ? 0 : (a.it.sec === 'vax' ? -1 : 1);
+    });
+
+    var doneN = items.filter(function (x) { return x.done; }).length;
+    if (countEl) countEl.textContent = '완료 ' + doneN + ' / ' + items.length;
+
+    /* hero */
+    var pending = items.filter(function (x) { return !x.done && !x.it.recurring; });
+    var current = pending.filter(function (x) { return x.start <= today && today <= x.end; }).sort(function (a, b) { return a.end - b.end; });
+    var upcoming = pending.filter(function (x) { return x.start > today; }).sort(function (a, b) { return a.start - b.start; });
+    var overdue = pending.filter(function (x) { return x.end < today; });
+    var next = current[0] || upcoming[0] || null;
+
+    var ageTxt = ageShort(fieldValue('birthDate'), new Date());
+    var h = '<div class="dl-box"><div class="dl-top"><div>';
+    h += '<span class="hero-label">' + (name ? escapeHTML(name) + ' · ' : '') + escapeHTML(ageTxt) + '</span>';
+    if (next) {
+      h += '<span class="hero-value" style="font-size:22px; line-height:1.3;">' + escapeHTML(next.it.name) + '</span></div>';
+      var badge = next.st.code === 'now' ? '지금 시기' : 'D-' + next.st.days;
+      h += '<span class="risk-badge" data-level="' + (next.st.code === 'now' ? 'caution' : 'none') + '">' + badge + '</span></div>';
+      h += '<p class="dl-sub">' + escapeHTML(next.it.timing) + (next.it.desc ? ' · ' + escapeHTML(next.it.desc) : '') + '</p>';
+      h += '<p class="dl-sub">' + fmtYmd(next.start) + ' ~ ' + fmtYmd(next.end) +
+        (next.st.code === 'now'
+          ? ' · 마감까지 D-' + next.st.daysEnd + '일'
+          : ' · 생후 ' + Math.max(0, monthIndexOf(birth, next.start)) + '개월 시기') + '</p>';
+    } else {
+      h += '<span class="hero-value" style="font-size:22px; line-height:1.3;">남은 일정 없음</span></div></div>';
+      h += '<p class="dl-sub">완료한 항목을 해제하면 다시 표시돼요.</p>';
+    }
+    h += '</div>';
+    if (overdue.length) {
+      h += '<p class="warn-box">기한이 지난 미확인 항목이 ' + overdue.length + '개 있어요. “전체 보기”에서 확인하고, 이미 받은 접종·검진은 체크해 주세요.</p>';
+    }
+    hero.innerHTML = h;
+
+    /* list */
+    var showAll = (state.vfilter === 'all');
+    var html = '';
+    ['vax', 'chk'].forEach(function (sec) {
+      var all = items.filter(function (x) { return x.it.sec === sec; });
+      var shown = showAll ? all : all.filter(function (x) { return !x.done && (x.it.recurring || x.end >= today); });
+      var dn = all.filter(function (x) { return x.done; }).length;
+      html += '<div class="vax-sec-title"><span>' + (sec === 'vax' ? '국가예방접종 (NIP)' : '영유아 건강검진 · 구강검진') + '</span><span class="opt">' + dn + ' / ' + all.length + '</span></div>';
+      if (!shown.length) {
+        html += '<p class="empty-note">' + (showAll ? '항목이 없어요.' : '다가오는 일정이 없어요. “전체 보기”에서 지난 항목과 완료한 항목을 볼 수 있어요.') + '</p>';
+        return;
+      }
+      shown.forEach(function (x) {
+        var it = x.it;
+        var rangeTxt;
+        if (it.recurring) {
+          rangeTxt = '';
+        } else {
+          rangeTxt = fmtYmd(x.start) + ' ~ ' + fmtYmd(x.end);
+        }
+        var meta2 = '', metaCls = 'vax-meta';
+        if (x.st.code === 'future') {
+          meta2 = '시작까지 D-' + daysBetween(x.start, today) + '일';
+        } else if (x.st.code === 'now') {
+          if (it.recurring) meta2 = '매년 접종 · 올해 완료했으면 체크';
+          else meta2 = (x.st.daysEnd === 0 ? '오늘 마감' : '마감까지 D-' + x.st.daysEnd + '일'); metaCls = 'vax-meta now';
+        } else if (x.st.code === 'over') {
+          meta2 = '기한 ' + daysBetween(today, x.end) + '일 지남'; metaCls = 'vax-meta over';
+        }
+        html += '<label class="check-item vax-item">' +
+          '<input type="checkbox" data-vdone="' + it.id + '"' + (x.done ? ' checked' : '') + '>' +
+          '<span class="check-box" aria-hidden="true"></span>' +
+          '<span class="check-text">' +
+            '<span class="vax-line"><span class="vax-name">' + escapeHTML(it.name) + '</span><span class="status-pill ' + x.st.cls + '">' + x.st.text + '</span></span>' +
+            '<span class="vax-meta">' + escapeHTML(it.timing) + (rangeTxt ? ' · ' + rangeTxt : '') + '</span>' +
+            (meta2 ? '<span class="' + metaCls + '">' + meta2 + '</span>' : '') +
+            (it.desc ? '<span class="check-desc">' + escapeHTML(it.desc) + '</span>' : '') +
+          '</span>' +
+        '</label>';
+      });
+    });
+    list.innerHTML = html;
+  }
+
+  function updateVFilterUI() {
+    Array.prototype.forEach.call(document.querySelectorAll('#vax-filter [data-vfilter]'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.vfilter === state.vfilter ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- 2026 benefits ---------- */
+  function benefitSettings() {
+    return {
+      rank: fieldValue('rank') || 'first',
+      region: fieldValue('region') || 'metro',
+      care: fieldValue('care') || 'home',
+      kgtype: fieldValue('kgtype') || 'private',
+      dual: fieldValue('dual') || 'dual',
+      born: fieldValue('born') || 'born'
+    };
+  }
+  function childAllowance(region) {
+    if (region === 'lowpop') return 110000;
+    if (region === 'nonmetro') return 105000;
+    return 100000;
+  }
+  function benefitForMonth(ageM, s) {
+    var r = { cash: 0, voucher: 0, cashItems: [], voucherItems: [] };
+    function addCash(label, amt) { if (amt > 0) { r.cashItems.push({ label: label, amt: amt }); r.cash += amt; } }
+    function addVoucher(label, amt) { if (amt > 0) { r.voucherItems.push({ label: label, amt: amt }); r.voucher += amt; } }
+
+    if (s.care === 'home') {
+      if (ageM < 12) addCash('부모급여 (0세)', 1000000);
+      else if (ageM < 24) addCash('부모급여 (1세)', 500000);
+      else if (ageM < 86) addCash('가정양육수당', 100000);
+    } else if (s.care === 'daycare') {
+      if (ageM < 12) {
+        addVoucher('영유아보육료 (0세반)', 584000);
+        addCash('부모급여 차액 (100만원 − 보육료 58.4만원)', 416000);
+      } else if (ageM < 24) {
+        addVoucher('영유아보육료 (1세반)', 515000);
+      } else if (ageM < 36) {
+        addVoucher('영유아보육료 (2세반)', 426000);
+      } else if (ageM < 72) {
+        addVoucher('영유아보육료 (3~5세 누리과정)', 280000);
+      }
+    } else if (s.care === 'kindergarten') {
+      if (ageM >= 36 && ageM < 72) {
+        addVoucher(s.kgtype === 'public' ? '유아학비 (국공립)' : '유아학비 (사립)', s.kgtype === 'public' ? 100000 : 280000);
+      }
+    }
+    if (ageM < 108) addCash('아동수당', childAllowance(s.region));
+    return r;
+  }
+  function withCare(s, care) {
+    return { rank: s.rank, region: s.region, care: care, kgtype: s.kgtype, dual: s.dual, born: s.born };
+  }
+  function firstMeetVoucher(birth, s) {
+    if (birth < new Date(2022, 0, 1)) return 0;
+    return s.rank === 'first' ? 2000000 : 3000000;
+  }
+  var CARE_LABEL = { home: '가정양육', daycare: '어린이집', kindergarten: '유치원' };
+
+  function renderBenefit() {
+    var body = $('benefit-body'), cmp = $('benefit-compare');
+    if (!body) return;
+    var birth = parseDate(fieldValue('birthDate'));
+    if (!birth) {
+      body.innerHTML = '<p class="empty-note">생년월일을 입력하면 2026년 기준으로 받을 수 있는 지원금을 계산해 드려요.</p>';
+      if (cmp) cmp.innerHTML = '';
+      return;
+    }
+    var s = benefitSettings();
+    var today = startOfDay(new Date());
+    var idx = monthIndexOf(birth, today);
+    var expected = idx < 0 || (s.born === 'expected' && birth > today);
+    var startIdx = Math.max(0, idx);
+    var cur = benefitForMonth(startIdx, s);
+    var t12 = 0, k, r;
+    for (k = 0; k < 12; k++) { r = benefitForMonth(startIdx + k, s); t12 += r.cash + r.voucher; }
+    var life = 0;
+    for (k = startIdx; k < 108; k++) { r = benefitForMonth(k, s); life += r.cash + r.voucher; }
+    var firstMeet = firstMeetVoucher(birth, s);
+    var ageBadge = expected ? ('D-' + daysBetween(birth, today)) : (idx < 12 ? '0세' : idx < 24 ? '1세' : idx < 36 ? '2세' : idx < 108 ? '3세 이상' : '대상 연령 지남');
+    var featLabel = expected ? '출산 후 첫 달(0개월)' : '이번 달(' + idx + '개월)';
+
+    var h = '';
+    h += '<div class="hero"><div class="hero-top"><div>' +
+      '<span class="hero-label">' + featLabel + ' 현금 합계 (통장 입금)</span>' +
+      '<span class="hero-value">' + fmtWon(cur.cash) + '</span></div>' +
+      '<span class="risk-badge" data-level="' + (expected || idx < 108 ? 'safe' : 'none') + '">' + ageBadge + '</span></div>';
+    var descItems = cur.cashItems.map(function (i) { return i.label + ' ' + fmtWon(i.amt); });
+    h += '<p class="hero-desc">' + (descItems.length ? descItems.join(' + ') : '이번 달 받는 현금 지원금이 없어요.') + '</p></div>';
+
+    h += '<div class="sum-grid">' +
+      '<div class="sum-tile"><span class="sum-label">이번 달 보육료·바우처</span><span class="sum-value">' + fmtWon(cur.voucher) + '</span><span class="sum-sub">' + (cur.voucherItems.length ? escapeHTML(cur.voucherItems.map(function (i) { return i.label; }).join(', ')) : '해당 없음') + '</span></div>' +
+      '<div class="sum-tile"><span class="sum-label">앞으로 12개월 총액</span><span class="sum-value">' + fmtWon(t12) + '</span><span class="sum-sub">현금+바우처 · 지금 조건 유지</span></div>' +
+      '<div class="sum-tile"><span class="sum-label">첫만남이용권 (출생 시 1회)</span><span class="sum-value">' + fmtWon(firstMeet) + '</span><span class="sum-sub">' + (firstMeet ? (s.rank === 'first' ? '첫째' : '둘째 이상') + ' · 국민행복카드' : '2022.1.1 이후 출생아 대상') + '</span></div>' +
+      '<div class="sum-tile"><span class="sum-label">만 9세까지 누적 (참고)</span><span class="sum-value">' + fmtWon(life) + '</span><span class="sum-sub">현재 양육 형태 유지 시 · 첫만남이용권 제외</span></div>' +
+      '</div>';
+
+    var lis = '';
+    cur.cashItems.forEach(function (i) { lis += '<li><span class="k">' + escapeHTML(i.label) + '</span><span class="v">' + fmtWon(i.amt) + '</span></li>'; });
+    cur.voucherItems.forEach(function (i) { lis += '<li><span class="k">' + escapeHTML(i.label) + '</span><span class="v ok">' + fmtWon(i.amt) + '</span></li>'; });
+    lis += '<li class="big"><span class="k">' + featLabel + ' 합계 (현금+바우처)</span><span class="v">' + fmtWon(cur.cash + cur.voucher) + '</span></li>';
+    h += '<ul class="calc-list">' + lis + '</ul>';
+
+    var extra = [];
+    if (s.care === 'daycare' && idx >= 12 && idx < 24) extra.push('보육료 반 편성은 출생연도 기준이라, 만 1세라도 0세반 단가(58.4만원)가 적용될 수 있어요. 실제 차액은 어린이집·행정복지센터에서 확인하세요.');
+    if (s.care === 'kindergarten' && idx < 36) extra.push('유치원 유아학비는 만 3세(36개월)부터 지원돼요. 지금은 아동수당만 해당돼요.');
+    if (s.care === 'daycare' && idx >= 72) extra.push('어린이집 보육료 지원은 만 5세(72개월)까지예요.');
+    if (idx >= 108) extra.push('아동수당(만 9세 미만) 등 지원 대상 연령이 지났어요.');
+    if (firstMeet === 0) extra.push('첫만남이용권은 2022년 1월 1일 이후 출생아부터 지급돼요.');
+    if (s.born === 'expected' && idx >= 0) extra.push('생년월일이 오늘보다 과거예요. “출산 예정”을 고르려면 출산 예정일을 입력해 주세요.');
+    extra.push('출생일 포함 60일 이내에 신청하면 출생월부터 소급 지원돼요(부모급여·아동수당).');
+    h += '<p class="note">※ ' + extra.join(' ') + ' 2026년 기준 참고용이며, 실제 지급은 복지로·행정복지센터에서 확인하세요.</p>';
+    body.innerHTML = h;
+
+    /* comparison + segments */
+    if (cmp) {
+      var ch = '<h3 class="sub-h" style="margin-top:0;">양육 형태별 ' + (expected ? '첫 달' : '이번 달') + ' 비교</h3><div class="cmp-list">';
+      ['home', 'daycare', 'kindergarten'].forEach(function (care) {
+        var rr = benefitForMonth(startIdx, withCare(s, care));
+        var tot = rr.cash + rr.voucher;
+        var sub = '현금 ' + fmtWon(rr.cash) + ' · 바우처 ' + fmtWon(rr.voucher);
+        if (care === 'kindergarten' && startIdx < 36) sub = '만 3세(36개월)부터 유아학비 · ' + sub;
+        if (care === 'daycare' && startIdx >= 72) sub = '만 5세까지 ' + sub;
+        ch += '<div class="cmp-row"' + (s.care === care ? ' aria-current="true"' : '') + ' data-care="' + care + '">' +
+          '<span><span class="cmp-name">' + CARE_LABEL[care] + '</span><span class="cmp-sub">' + escapeHTML(sub) + '</span></span>' +
+          '<span class="cmp-val">' + fmtWon(tot) + '</span></div>';
+      });
+      ch += '</div>';
+      ch += '<p class="note">보육료·유아학비는 통장에 들어오지 않고 국민행복카드로 어린이집·유치원에 결제돼요(부모 부담 0원).</p>';
+
+      /* segments from startIdx to 107 */
+      var segs = [], curv = null;
+      for (k = startIdx; k < 108; k++) {
+        var rr2 = benefitForMonth(k, s);
+        var tot2 = rr2.cash + rr2.voucher;
+        if (tot2 <= 0) { curv = null; continue; }
+        var lbls = rr2.cashItems.concat(rr2.voucherItems).map(function (i) { return i.label + ' ' + i.amt; }).join('|');
+        if (curv && curv.to === k - 1 && curv.key === lbls) {
+          curv.to = k; curv.n++;
+        } else {
+          curv = { from: k, to: k, n: 1, key: lbls, cash: rr2.cash, voucher: rr2.voucher, items: rr2.cashItems.concat(rr2.voucherItems) };
+          segs.push(curv);
+        }
+      }
+      ch += '<h3 class="sub-h">앞으로의 월별 지원 구간</h3>';
+      if (!segs.length) {
+        ch += '<p class="empty-note">앞으로 받을 수 있는 지원금이 없어요.</p>';
+      } else {
+        ch += '<ul class="roadmap">';
+        segs.slice(0, 8).forEach(function (sg) {
+          var rangeTxt = sg.from === 0 ? ('출생~' + sg.to + '개월') : (sg.from === sg.to ? ('생후 ' + sg.from + '개월') : ('생후 ' + sg.from + '~' + sg.to + '개월'));
+          var monthly = sg.cash + sg.voucher;
+          var itemTxt = sg.items.map(function (i) { return i.label + ' ' + fmtWon(i.amt); }).join(' + ');
+          ch += '<li class="road-item"><span class="road-tag">' + rangeTxt + '</span>' +
+            '<p class="road-title">월 ' + fmtWon(monthly) + ' × ' + sg.n + '개월 = ' + fmtWon(monthly * sg.n) + '</p>' +
+            '<p class="road-desc">' + escapeHTML(itemTxt) + '</p></li>';
+        });
+        ch += '</ul>';
+      }
+      ch += '<p class="note">2026년 기준 단가예요. 아동수당은 만 9세 미만까지(2026년 기준) 지급되고, 부모급여는 0~23개월, 가정양육수당은 24~86개월 미만이에요.</p>';
+      cmp.innerHTML = ch;
+    }
+  }
+
+  function buildBenefitSummary() {
+    var birth = parseDate(fieldValue('birthDate'));
+    if (!birth) return '';
+    var s = benefitSettings();
+    var today = startOfDay(new Date());
+    var idx = monthIndexOf(birth, today);
+    var expected = idx < 0;
+    var startIdx = Math.max(0, idx);
+    var cur = benefitForMonth(startIdx, s);
+    var t12 = 0, k, r;
+    for (k = 0; k < 12; k++) { r = benefitForMonth(startIdx + k, s); t12 += r.cash + r.voucher; }
+    var life = 0;
+    for (k = startIdx; k < 108; k++) { r = benefitForMonth(k, s); life += r.cash + r.voucher; }
+    var rankTxt = s.rank === 'first' ? '첫째' : s.rank === 'second' ? '둘째' : '셋째 이상';
+    var regionTxt = s.region === 'metro' ? '수도권' : s.region === 'nonmetro' ? '비수도권' : '인구감소지역';
+    var lines = [];
+    lines.push('[육아 정부지원금 요약 · 2026년 기준]');
+    lines.push('아이: ' + (expected ? '출산 예정(' + fmtYmd(birth) + ')' : fmtYmd(birth) + '생 · 생후 ' + idx + '개월') + ' · ' + rankTxt + ' · ' + CARE_LABEL[s.care] + ' · ' + regionTxt);
+    lines.push((expected ? '출산 후 첫 달(0개월)' : '이번 달(' + idx + '개월)') + ' 현금: ' + fmtWon(cur.cash) + (cur.cashItems.length ? ' (' + cur.cashItems.map(function (i) { return i.label + ' ' + fmtWon(i.amt); }).join(' + ') + ')' : ''));
+    if (cur.voucherItems.length) lines.push('이번 달 보육료·바우처: ' + fmtWon(cur.voucher) + ' (' + cur.voucherItems.map(function (i) { return i.label; }).join(', ') + ')');
+    lines.push('앞으로 12개월 총액: ' + fmtWon(t12));
+    lines.push('첫만남이용권(출생 시 1회): ' + fmtWon(firstMeetVoucher(birth, s)));
+    lines.push('만 9세까지 누적(현재 조건 유지): ' + fmtWon(life));
+    lines.push('※ 참고용 · 복지로·행정복지센터에서 최종 확인하세요.');
+    return lines.join('\n');
+  }
+
+  /* ---------- application checklist ---------- */
+  function applyItems(s) {
+    var items = [
+      { id: 'birth', t: '출생신고 하기', d: '출생일부터 14일 이내 · 읍·면·동 주민센터(출생신고와 함께 원스톱 신청 가능)' },
+      { id: 'pb', t: '부모급여 신청', d: '출생일 포함 60일 이내 신청하면 출생월부터 소급 · 복지로·정부24·행정복지센터' },
+      { id: 'ca', t: '아동수당 신청', d: '출생일 포함 60일 이내 · 만 9세 미만까지 매월 25일 지급' },
+      { id: 'fm', t: '첫만남이용권 신청 (국민행복카드)', d: '첫째 200만원 / 둘째 이상 300만원 · 출생 후 신청, 2024.1.1 이후 출생아는 2년 내 사용' }
+    ];
+    if (s.care === 'daycare') items.push({ id: 'dc', t: '영유아보육료·종일제 아이돌봄 별도 신청', d: '어린이집 이용 시 부모급여와 별도로 신청해야 보육료가 지원돼요' });
+    if (s.care === 'home') items.push({ id: 'ha', t: '가정양육수당 전환 확인 (24개월부터)', d: '부모급여가 끝나는 24개월 전 행정복지센터·복지로에서 신청·전환 여부 확인' });
+    if (s.care === 'kindergarten') items.push({ id: 'kg', t: '유아학비(누리과정) 변경 신청', d: '만 3~5세 유치원 이용 시 보육료·양육수당에서 유아학비로 변경 신청해야 지원돼요' });
+    if (s.dual === 'dual') items.push({ id: 'leave2', t: '배우자 출산휴가 20일 사용 확인', d: '유급 · 출산일부터 120일 이내 · 부부 각각 육아휴직 최대 1년' });
+    else items.push({ id: 'leave1', t: '육아휴직·부모육아휴직제 확인', d: '부모육아휴직제는 생후 18개월 이내 부모가 함께 휴직할 때 적용' });
+    items.push({ id: 'local', t: '거주 지자체 출산·양육지원금 확인', d: '보조금24 또는 시·군·구 홈페이지에서 추가 지원금 확인' });
+    return items;
+  }
+  function renderChecklist() {
+    var box = $('apply-list');
+    if (!box) return;
+    var s = benefitSettings();
+    var items = applyItems(s);
+    box.innerHTML = items.map(function (it) {
+      return '<label class="check-item">' +
+        '<input type="checkbox" data-cdone="' + it.id + '"' + (getFlag('cdone', it.id) ? ' checked' : '') + '>' +
+        '<span class="check-box" aria-hidden="true"></span>' +
+        '<span class="check-text">' + escapeHTML(it.t) + '<span class="check-desc">' + escapeHTML(it.d) + '</span></span>' +
+      '</label>';
+    }).join('');
+  }
+
+  /* ---------- full render ---------- */
+  function renderAll() {
+    var kgw = $('kg-type-wrap');
+    if (kgw) kgw.hidden = (fieldValue('care') !== 'kindergarten');
+    renderDoseCards();
+    renderAgeWarning();
+    renderTimerStatic();
+    renderTimeline();
+    updateVFilterUI();
+    renderVax();
+    renderBenefit();
+    renderChecklist();
+  }
+
+  /* ---------- example / reset ---------- */
+  function fillExample() {
+    setField('childName', '아이');
+    setField('birthDate', '2024-07-01');
+    setField('weight', '12.5');
+    setField('rank', 'first');
+    setField('region', 'metro');
+    setField('care', 'home');
+    setField('kgtype', 'private');
+    setField('dual', 'dual');
+    setField('born', 'born');
+    renderAll();
+    showToast('예시 값을 채웠어요. 자유롭게 고쳐 보세요');
+  }
+  var resetArmed = false, resetTimer = null;
+  function onReset() {
+    var btn = $('btn-reset');
+    if (!resetArmed) {
+      resetArmed = true;
+      if (btn) { btn.classList.add('armed'); btn.textContent = '정말 초기화?'; }
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () {
+        resetArmed = false;
+        if (btn) { btn.classList.remove('armed'); btn.textContent = '초기화'; }
+      }, 3500);
+      return;
+    }
+    resetArmed = false;
+    clearTimeout(resetTimer);
+    if (btn) { btn.classList.remove('armed'); btn.textContent = '초기화'; }
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PFX) === 0) keys.push(k);
+      }
+      keys.forEach(function (k2) { localStorage.removeItem(k2); });
+    } catch (e) {}
+    location.reload();
+  }
+
+  /* ---------- bottom / view ---------- */
+  function goDocView() {
+    var t = state.tab;
+    if ((t === 'vax' || t === 'sub') && !fieldValue('birthDate')) {
+      showToast('생년월일을 먼저 입력해 주세요');
+      var input = $(t === 'vax' ? 'f-birth-vax' : 'f-birth-sub');
+      if (input) { try { input.focus(); } catch (e) {} }
+      return;
+    }
+    setView('doc');
+  }
+  function onBottomClick() {
+    var t = state.tab;
+    if (state.views[t] === 'form') goDocView();
+    else { setView('form'); try { window.scrollTo(0, 0); } catch (e) {} }
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (e) {
+    var back = $('copy-sheet');
+    if (back && !back.hidden && e.target === back) { closeCopySheet(); return; }
+    var t = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!t) return;
+    if (t.classList.contains('doc-tab')) { switchTab(t.dataset.tab); return; }
+    if (t.classList.contains('view-btn')) {
+      if (t.dataset.view === 'doc' && (state.tab === 'vax' || state.tab === 'sub') && !fieldValue('birthDate')) {
+        showToast('생년월일을 먼저 입력해 주세요');
+        var input = $(state.tab === 'vax' ? 'f-birth-vax' : 'f-birth-sub');
+        if (input) { try { input.focus(); } catch (e2) {} }
+        return;
+      }
+      setView(t.dataset.view);
+      return;
+    }
+    if (t.id === 'bottom-med' || t.id === 'bottom-vax' || t.id === 'bottom-sub') { onBottomClick(); return; }
+    if (t.dataset.record) { tryRecordDose(t.dataset.record); return; }
+    if (t.dataset.temp) { recordTemp(t.dataset.temp); return; }
+    if (t.id === 'btn-rec-temp') { recordTemp($('f-temp').value); return; }
+    if (t.classList.contains('tl-del')) { deleteRecordById(t.dataset.del); return; }
+    if (t.id === 'btn-copy-summary') { openCopySheet('해열제·체온 기록 요약', buildSummary()); return; }
+    if (t.id === 'btn-copy-benefit') { openCopySheet('육아 정부지원금 요약', buildBenefitSummary()); return; }
+    if (t.id === 'copy-close' || t.id === 'copy-close2') { closeCopySheet(); return; }
+    if (t.id === 'copy-try') {
+      var area = $('copy-area');
+      if (!area) return;
+      try { area.focus(); area.setSelectionRange(0, area.value.length); } catch (e) {}
+      copyAttempt(area.value, function (ok) {
+        var hint = $('copy-hint');
+        if (ok) {
+          if (hint) hint.textContent = '복사했어요. 필요하면 아래 내용을 길게 눌러 다시 복사할 수 있어요.';
+          showToast('복사했어요');
+        } else {
+          showToast('길게 눌러 직접 복사해 주세요');
+        }
+      });
+      return;
+    }
+    if (t.dataset.vfilter) {
+      state.vfilter = t.dataset.vfilter;
+      saveSS('s_vfilter', state.vfilter);
+      updateVFilterUI();
+      renderVax();
+      return;
+    }
+    if (t.id === 'btn-example') { fillExample(); return; }
+    if (t.id === 'btn-reset') { onReset(); return; }
+  });
+
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el || !el.dataset || !el.dataset.field || el.type === 'radio') return;
+    var name = el.dataset.field;
+    saveLS('f_' + name, el.value);
+    if (name === 'birthDate') {
+      syncBirthInputs(el);
+      handleBirthChange();
+    }
+    renderAll();
+  });
+
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (!el) return;
+    if (el.dataset && el.dataset.field && el.type === 'radio') {
+      saveLS('f_' + el.dataset.field, el.value);
+      if (el.dataset.field === 'born') {
+        if (el.value === 'expected' && !fieldValue('birthDate')) {
+          showToast('생년월일 칸에 출산 예정일을 입력해 주세요');
+        }
+      }
+      renderAll();
+      return;
+    }
+    if (el.matches && el.matches('[data-vdone]')) {
+      setFlag('vdone', el.dataset.vdone, el.checked);
+      renderVax();
+      return;
+    }
+    if (el.matches && el.matches('[data-cdone]')) {
+      setFlag('cdone', el.dataset.cdone, el.checked);
+      return;
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeCopySheet();
+  });
+
+  /* ---------- init ---------- */
+  function loadFields() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-field]'), function (el) {
+      var name = el.dataset.field;
+      var saved = loadLS('f_' + name, null);
+      if (saved === null) return;
+      if (el.type === 'radio') el.checked = (el.value === saved);
+      else el.value = saved;
+    });
+  }
+
+  function init() {
+    loadFields();
+    refreshRecords();
+
+    state.tab = loadSS('s_tab', 'med');
+    if (!PANELS[state.tab]) state.tab = 'med';
+    var hasBirth = !!fieldValue('birthDate');
+    ['med', 'vax', 'sub'].forEach(function (k) {
+      var dv = (k === 'med') ? 'doc' : (hasBirth ? 'doc' : 'form');
+      var sv = loadSS('s_view_' + k, null);
+      state.views[k] = (sv === 'form' || sv === 'doc') ? sv : dv;
+      if (k !== 'med' && !hasBirth && state.views[k] === 'doc') state.views[k] = 'form';
+    });
+    var vf = loadSS('s_vfilter', 'todo');
+    state.vfilter = (vf === 'all') ? 'all' : 'todo';
+
+    renderAll();
+    switchTab(state.tab);
+
+    setInterval(updateCountdowns, 1000);
+    var lastDayKey = fmtYmd(new Date());
+    setInterval(function () {
+      var dk = fmtYmd(new Date());
+      if (dk !== lastDayKey) { lastDayKey = dk; renderAll(); }
+    }, 30000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) updateCountdowns();
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

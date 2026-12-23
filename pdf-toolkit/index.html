@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>PDF·이미지 문서 도구</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --fill-2: #E9EBEF;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --track: #D5D9E0;
+    --accent: #2563EB;
+    --red: #B93327;
+    --green: #16794A;
+    --r-card: 20px;
+    --r-part: 12px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --fill-2: rgb(255 255 255 / .12);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --track: #363A43;
+      --accent: #6EA0FF;
+      --red: #F08A7E;
+      --green: #5FD39A;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  h1, h2, p { margin: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button {
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: transform .12s ease-out, background .15s ease-out, color .15s ease-out, opacity .15s ease-out;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { cursor: default; }
+  button:focus-visible, a:focus-visible, .seg-opt input:focus-visible + span, .dropzone:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  a { color: inherit; }
+
+  .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 16px 16px 20px; }
+
+  /* ---------- header / tabs ---------- */
+  .brand h1 { font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
+  .brand .sub { margin: 4px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--quiet); max-width: 660px; }
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+    padding: 4px; border-radius: 999px; background: var(--card);
+    max-width: 600px; margin: 14px 0 14px;
+  }
+  .tab {
+    height: 46px; min-width: 0; border-radius: 999px; padding: 0 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; color: var(--quiet); white-space: nowrap;
+  }
+  .tab[aria-selected="true"] { background: var(--key); color: var(--on-key); }
+
+  /* ---------- layout grids ---------- */
+  .panel { min-width: 0; }
+  .work-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+  .work-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  .sign-grid {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start;
+    grid-template-areas: "load" "pad" "stamp" "stage";
+  }
+  .a-load { grid-area: load; } .a-pad { grid-area: pad; } .a-stamp { grid-area: stamp; } .a-stage { grid-area: stage; }
+
+  @media (min-width: 960px) {
+    .wrap { padding: 22px 24px 24px; }
+    .brand h1 { font-size: 24px; }
+    .tab { font-size: 15px; cursor: pointer; }
+    .work-grid { grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; }
+    .sign-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 20px;
+      grid-template-areas: "load stage" "pad stage" "stamp stage";
+    }
+  }
+
+  /* ---------- cards ---------- */
+  .card { background: var(--card); border-radius: var(--r-card); padding: 16px; min-width: 0; }
+  .card-title { font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; text-wrap: balance; }
+  .card-sub { margin: 4px 0 12px; font-size: 12.5px; line-height: 1.55; color: var(--quiet); }
+  .card-sub b { font-weight: 700; color: var(--text); }
+  .hint { font-size: 11.5px; line-height: 1.5; color: var(--quiet); }
+  .note { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+
+  /* ---------- fields ---------- */
+  .settings-grid { display: flex; flex-direction: column; gap: 14px; margin: 12px 0 16px; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field label, .field .field-label { font-size: 13.5px; font-weight: 700; line-height: 1.4; }
+  .field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .val { font-size: 13.5px; font-weight: 800; color: var(--text); }
+  .control {
+    display: block; width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px;
+    border: 0; border-radius: var(--r-part); background: var(--fill); color: var(--text);
+    font-size: 15px; font-weight: 500; line-height: 1.45; outline: none;
+    -webkit-appearance: none; appearance: none;
+  }
+  .control::placeholder { color: var(--faint); font-weight: 400; }
+  .control:focus { outline: 2px solid var(--key); outline-offset: 1px; }
+  .control[type="number"] { font-variant-numeric: tabular-nums; }
+  .select-wrap { position: relative; }
+  .select-wrap::after { content: '▾'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--quiet); font-size: 14px; }
+  .select-wrap select { padding-right: 34px; }
+
+  .range {
+    -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0;
+    background: transparent; cursor: pointer;
+  }
+  .range:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; border-radius: 999px; }
+  .range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--track); }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%;
+    background: var(--key); border: 3px solid var(--card); box-shadow: 0 0 0 1px var(--key);
+  }
+  .range::-moz-range-track { height: 6px; border-radius: 999px; background: var(--track); }
+  .range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--key); border: 3px solid var(--card); }
+
+  /* ---------- segmented ---------- */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-part); background: var(--fill); }
+  .seg.seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .seg-opt { position: relative; display: block; cursor: pointer; min-width: 0; }
+  .seg-opt input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .seg-opt span {
+    display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 4px;
+    border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--quiet);
+    text-align: center; line-height: 1.3; transition: background .15s ease-out, color .15s ease-out;
+  }
+  .seg.seg-3 .seg-opt span { font-size: 12.5px; }
+  .seg-opt input:checked + span { background: var(--key); color: var(--on-key); }
+
+  /* ---------- buttons ---------- */
+  .btn-primary {
+    width: 100%; min-height: 50px; padding: 10px 14px; border-radius: 14px;
+    background: var(--key); color: var(--on-key); font-size: 15px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; text-decoration: none;
+  }
+  .btn-primary:disabled { opacity: .32; }
+  .btn-primary.sm { min-height: 46px; border-radius: var(--r-part); font-size: 13.5px; flex: 1 1 auto; }
+  .btn-secondary {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 12px;
+    border-radius: var(--r-part); background: var(--fill); color: var(--text);
+    font-size: 13.5px; font-weight: 700; text-align: center;
+  }
+  .btn-secondary:disabled { opacity: .35; }
+  .row-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .row-btns > .btn-secondary, .row-btns > label.btn-secondary { flex: 1 1 auto; }
+  .row-btns > .btn-primary.sm { width: auto; }
+  .link-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; font-size: 12.5px; font-weight: 700; color: var(--quiet); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+
+  /* ---------- dropzone / file list ---------- */
+  .dropzone {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 108px; padding: 16px; border-radius: var(--r-part); background: var(--fill);
+    text-align: center; cursor: pointer;
+  }
+  .dropzone.over { box-shadow: inset 0 0 0 2px var(--key); }
+  .dropzone strong { font-size: 15px; font-weight: 800; }
+  .dropzone span { font-size: 12.5px; color: var(--quiet); }
+  .file-list { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+  .file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 0; min-width: 0; }
+  .thumb {
+    position: relative; overflow: hidden; display: grid; place-items: center;
+    width: 52px; height: 52px; border-radius: var(--r-part); background: var(--fill); flex: 0 0 auto;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .file-meta { flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .file-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-sub { font-size: 12px; color: var(--quiet); line-height: 1.45; }
+  .file-actions { display: flex; gap: 6px; margin-left: auto; }
+  .tool-btn {
+    min-height: 44px; min-width: 44px; padding: 0 11px; border-radius: var(--r-part);
+    background: var(--fill); color: var(--text); font-size: 13px; font-weight: 700; white-space: nowrap;
+  }
+  .tool-btn:disabled { opacity: .3; }
+  .tool-btn.danger { color: var(--red); }
+  .list-empty { margin: 12px 0 4px; font-size: 12.5px; color: var(--quiet); text-align: center; }
+  .list-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; font-size: 12.5px; color: var(--quiet); }
+
+  /* ---------- progress / status / result ---------- */
+  .progress { height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; margin-top: 12px; }
+  .progress > i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--key); transition: width .15s ease-out; }
+  .status { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+  .status:empty { display: none; }
+  .result-card { display: flex; flex-direction: column; gap: 4px; }
+  .result-big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .result-big .unit { font-size: 17px; font-weight: 700; color: var(--quiet); margin-left: 4px; }
+  .result-meta { font-size: 12.5px; line-height: 1.55; color: var(--quiet); }
+  .compare { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--quiet); }
+  .compare b { color: var(--text); font-weight: 800; }
+  .tag { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; background: var(--fill); font-size: 12px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .tag.good { color: var(--green); }
+  .result-card .field { margin-top: 10px; }
+  .result-card .btn-primary { margin-top: 12px; }
+
+  /* ---------- signature pad / stamp ---------- */
+  .pad-wrap { position: relative; margin: 4px 0 10px; }
+  #sign-pad { display: block; width: 100%; height: 170px; border-radius: var(--r-part); background: #FFFFFF; touch-action: none; cursor: crosshair; }
+  .pad-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 600; color: #6B7078; pointer-events: none; }
+  .pad-hint.hide { display: none; }
+  .stamp-row { display: flex; align-items: flex-start; gap: 14px; margin: 4px 0 12px; }
+  .stamp-preview { flex: 0 0 auto; width: 96px; height: 96px; border-radius: var(--r-part); background: var(--fill); display: grid; place-items: center; }
+  #stamp-preview { display: block; width: 84px; height: 84px; }
+  .stamp-fields { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+
+  /* ---------- document stage ---------- */
+  .empty { padding: 30px 14px; border-radius: var(--r-part); background: var(--fill); text-align: center; font-size: 13px; line-height: 1.65; color: var(--quiet); }
+  .empty b { color: var(--text); font-weight: 700; }
+  .doc-wrap { display: flex; justify-content: center; margin-top: 10px; border-radius: var(--r-part); background: var(--fill); overflow: hidden; padding: 0; }
+  #doc-view { display: block; max-width: 100%; touch-action: none; cursor: default; background: #FFFFFF; }
+  .item-tools { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .doc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .doc-actions .btn-secondary { min-height: 50px; border-radius: 14px; font-size: 14px; font-weight: 800; }
+
+  /* ---------- footer / toast ---------- */
+  .foot { margin: 18px 2px 0; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 60;
+    max-width: calc(100% - 32px); padding: 11px 18px; border-radius: 999px;
+    background: var(--key); color: var(--on-key); font-size: 14px; font-weight: 600; text-align: center;
+    opacity: 0; transform: translate(-50%, 10px); pointer-events: none;
+    transition: opacity .18s ease-out, transform .18s ease-out;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (min-width: 600px) {
+    #sign-pad { height: 200px; }
+    .tab { font-size: 14px; }
+  }
+  @media (min-width: 960px) {
+    .tab { font-size: 15px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .001ms !important; }
+  }
+</style>
+<style>
+/* hub back link */
+.hub-back{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;padding:5px 11px;border-radius:999px;background:var(--fill,rgba(127,127,127,.1));color:var(--quiet,#5F656D);font-size:12.5px;font-weight:600;text-decoration:none;line-height:1.2}
+.hub-back:hover{opacity:.72}
+.hub-back:focus-visible{outline:2px solid var(--text,#111);outline-offset:2px}
+</style>
+</head>
+<body data-tab="pdf">
+<div class="wrap">
+<a href="../" class="hub-back" aria-label="전체 앱 목록으로 돌아가기">← 전체 앱 목록으로 돌아가기</a>
+
+  <header class="brand">
+    <h1>PDF·이미지 문서 도구</h1>
+    <p class="sub">사진을 한 PDF로 묶고 · 서명·도장을 얹고 · 용량과 크기를 줄입니다. 모든 처리는 이 화면 안에서만 이뤄지며 파일은 서버로 전송되지 않습니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="도구 선택">
+    <button type="button" class="tab" role="tab" data-tab="pdf" aria-selected="true" aria-controls="panel-pdf">사진 → PDF</button>
+    <button type="button" class="tab" role="tab" data-tab="sign" aria-selected="false" aria-controls="panel-sign">서명·도장</button>
+    <button type="button" class="tab" role="tab" data-tab="batch" aria-selected="false" aria-controls="panel-batch">일괄 변환</button>
+  </nav>
+
+  <!-- ============================================================ 사진 → PDF -->
+  <section class="panel" id="panel-pdf" role="tabpanel" aria-label="사진을 PDF로">
+    <div class="work-grid">
+      <div class="card">
+        <h2 class="card-title">사진·스캔본 추가</h2>
+        <p class="card-sub">신분증·영수증·계약서 사진을 여러 장 골라 한 PDF로 묶습니다. 순서 변경과 회전은 목록에서 하세요.</p>
+        <div class="dropzone" id="pdf-drop" role="button" tabindex="0" aria-label="사진 추가">
+          <strong>사진을 여기에 놓거나 눌러서 선택</strong>
+          <span>JPG · PNG · WebP · 여러 장 한 번에</span>
+        </div>
+        <input type="file" id="pdf-input" accept="image/*" multiple hidden>
+        <p class="list-empty" id="pdf-empty">아직 추가한 사진이 없습니다.</p>
+        <div class="file-list" id="pdf-list"></div>
+        <div class="list-foot" id="pdf-list-foot" hidden>
+          <span id="pdf-count">0장</span>
+          <button type="button" class="link-btn" id="pdf-clear-all">모두 비우기</button>
+        </div>
+      </div>
+
+      <div class="work-side">
+        <div class="card">
+          <h2 class="card-title">PDF 설정</h2>
+          <div class="settings-grid">
+            <div class="field">
+              <span class="field-label" id="pdf-size-label">페이지 크기</span>
+              <div class="seg seg-3" role="radiogroup" aria-labelledby="pdf-size-label">
+                <label class="seg-opt"><input type="radio" name="pdf-size" value="a4p" checked><span>A4 세로</span></label>
+                <label class="seg-opt"><input type="radio" name="pdf-size" value="a4l"><span>A4 가로</span></label>
+                <label class="seg-opt"><input type="radio" name="pdf-size" value="fit"><span>이미지 맞춤</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label" id="pdf-margin-label">여백</span>
+              <div class="seg seg-3" role="radiogroup" aria-labelledby="pdf-margin-label">
+                <label class="seg-opt"><input type="radio" name="pdf-margin" value="0" checked><span>없음</span></label>
+                <label class="seg-opt"><input type="radio" name="pdf-margin" value="8"><span>좁게 8mm</span></label>
+                <label class="seg-opt"><input type="radio" name="pdf-margin" value="15"><span>보통 15mm</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-head">
+                <label for="pdf-res">해상도 (긴 변 최대)</label>
+                <output class="val" id="pdf-res-out" for="pdf-res">1600px</output>
+              </div>
+              <input class="range" id="pdf-res" type="range" min="800" max="2400" step="100" value="1600">
+            </div>
+            <div class="field">
+              <div class="field-head">
+                <label for="pdf-q">화질 (JPG 품질)</label>
+                <output class="val" id="pdf-q-out" for="pdf-q">80%</output>
+              </div>
+              <input class="range" id="pdf-q" type="range" min="40" max="95" step="5" value="80">
+            </div>
+          </div>
+          <button type="button" class="btn-primary" id="pdf-go" disabled>PDF 만들기</button>
+          <div class="progress" id="pdf-progress-wrap" hidden><i id="pdf-progress"></i></div>
+          <p class="status" id="pdf-status" aria-live="polite"></p>
+        </div>
+
+        <div class="card result-card" id="pdf-result" hidden>
+          <h2 class="card-title">PDF가 만들어졌습니다</h2>
+          <div class="result-big" id="pdf-out-size"></div>
+          <p class="result-meta" id="pdf-out-meta"></p>
+          <div class="compare" id="pdf-compare"></div>
+          <div class="field">
+            <label for="pdf-filename">파일 이름</label>
+            <input class="control" id="pdf-filename" type="text" inputmode="text" autocomplete="off" spellcheck="false">
+          </div>
+          <a class="btn-primary" id="pdf-download" href="#" download role="button">PDF 내려받기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 서명·도장 -->
+  <section class="panel" id="panel-sign" role="tabpanel" aria-label="서명·도장 얹기" hidden>
+    <div class="sign-grid">
+
+      <div class="card a-load">
+        <h2 class="card-title">1. 문서 불러오기</h2>
+        <p class="card-sub">계약서·신청서 등 이미지나 스캔본에 서명·도장을 얹습니다.</p>
+        <div class="row-btns">
+          <button type="button" class="btn-secondary" id="sign-pick">문서 사진 고르기</button>
+          <button type="button" class="btn-secondary" id="sign-sample">샘플 계약서 열기</button>
+        </div>
+        <input type="file" id="sign-input" accept="image/*" hidden>
+      </div>
+
+      <div class="card a-pad">
+        <h2 class="card-title">2. 서명 그리기</h2>
+        <p class="card-sub">손가락이나 마우스로 서명한 뒤 <b>서명 넣기</b>를 누르세요.</p>
+        <div class="pad-wrap">
+          <canvas id="sign-pad" aria-label="서명 패드"></canvas>
+          <span class="pad-hint" id="pad-hint">여기에 서명</span>
+        </div>
+        <div class="row-btns">
+          <button type="button" class="btn-secondary" id="sign-undo" disabled>되돌리기</button>
+          <button type="button" class="btn-secondary" id="sign-clear" disabled>지우기</button>
+          <button type="button" class="btn-primary sm" id="sign-add" disabled>서명 넣기</button>
+        </div>
+      </div>
+
+      <div class="card a-stamp">
+        <h2 class="card-title">3. 도장 만들기</h2>
+        <p class="card-sub">이름을 입력하면 빨간 도장 이미지가 만들어집니다.</p>
+        <div class="stamp-row">
+          <div class="stamp-preview"><canvas id="stamp-preview" aria-label="도장 미리보기"></canvas></div>
+          <div class="stamp-fields">
+            <div class="field">
+              <label for="stamp-text">도장 문구</label>
+              <input class="control" id="stamp-text" type="text" maxlength="12" placeholder="예: 홍길동" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="seg" role="radiogroup" aria-label="도장 모양">
+              <label class="seg-opt"><input type="radio" name="stamp-shape" value="circle" checked><span>원형</span></label>
+              <label class="seg-opt"><input type="radio" name="stamp-shape" value="square"><span>사각</span></label>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-primary sm" id="stamp-add" disabled>도장 문서에 넣기</button>
+      </div>
+
+      <div class="card a-stage" id="sign-stage-card">
+        <h2 class="card-title">문서에 배치</h2>
+        <p class="card-sub">넣은 서명·도장은 문서 위에서 끌어 옮기고, 골라서 크기를 바꿀 수 있습니다.</p>
+        <div class="empty" id="sign-empty">아직 불러온 문서가 없습니다.<br>위에서 <b>문서 사진 고르기</b> 또는 <b>샘플 계약서 열기</b>를 눌러 주세요.</div>
+        <div class="doc-wrap" id="doc-wrap" hidden><canvas id="doc-view" aria-label="문서 편집 화면"></canvas></div>
+        <div class="item-tools" id="item-tools" hidden>
+          <div class="field" id="item-size-field" hidden>
+            <div class="field-head">
+              <label for="item-size"><span id="item-kind">서명</span> 크기</label>
+              <output class="val" id="item-size-out" for="item-size">30%</output>
+            </div>
+            <input class="range" id="item-size" type="range" min="8" max="90" step="1" value="30">
+          </div>
+          <div class="row-btns">
+            <button type="button" class="btn-secondary" id="item-del" disabled>선택 삭제</button>
+            <button type="button" class="btn-secondary" id="item-clear">전부 지우기</button>
+          </div>
+        </div>
+        <div class="doc-actions" id="sign-exports" hidden>
+          <button type="button" class="btn-primary" id="sign-pdf">PDF로 저장</button>
+          <button type="button" class="btn-secondary" id="sign-png">PNG로 저장</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ 일괄 변환 -->
+  <section class="panel" id="panel-batch" role="tabpanel" aria-label="이미지 일괄 변환" hidden>
+    <div class="work-grid">
+      <div class="card">
+        <h2 class="card-title">이미지 추가</h2>
+        <p class="card-sub">여권·증명사진·제출용 사진 여러 장의 크기·용량을 한 번에 줄입니다.</p>
+        <div class="dropzone" id="batch-drop" role="button" tabindex="0" aria-label="이미지 추가">
+          <strong>이미지를 여기에 놓거나 눌러서 선택</strong>
+          <span>JPG · PNG · WebP · 여러 장 한 번에</span>
+        </div>
+        <input type="file" id="batch-input" accept="image/*" multiple hidden>
+        <p class="list-empty" id="batch-empty">아직 추가한 이미지가 없습니다.</p>
+        <div class="file-list" id="batch-list"></div>
+        <div class="list-foot" id="batch-list-foot" hidden>
+          <span id="batch-count">0장</span>
+          <button type="button" class="link-btn" id="batch-clear-all">모두 비우기</button>
+        </div>
+      </div>
+
+      <div class="work-side">
+        <div class="card">
+          <h2 class="card-title">변환 설정</h2>
+          <div class="settings-grid">
+            <div class="field">
+              <span class="field-label" id="batch-format-label">출력 형식</span>
+              <div class="seg" role="radiogroup" aria-labelledby="batch-format-label">
+                <label class="seg-opt"><input type="radio" name="batch-format" value="jpeg" checked><span>JPG</span></label>
+                <label class="seg-opt"><input type="radio" name="batch-format" value="png"><span>PNG</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="batch-ratio">자르기 비율</label>
+              <div class="select-wrap">
+                <select class="control" id="batch-ratio">
+                  <option value="0">원본 비율 유지</option>
+                  <option value="1">1 : 1 정사각</option>
+                  <option value="1.333333">4 : 3 가로</option>
+                  <option value="0.75">3 : 4 세로</option>
+                  <option value="1.777778">16 : 9 와이드</option>
+                  <option value="1.5">3 : 2 카메라</option>
+                  <option value="0.777778">35 : 45 여권·증명사진</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-head">
+                <label for="batch-edge">최대 크기 (긴 변)</label>
+                <output class="val" id="batch-edge-out" for="batch-edge">1200px</output>
+              </div>
+              <input class="range" id="batch-edge" type="range" min="400" max="3000" step="100" value="1200">
+            </div>
+            <div class="field">
+              <label for="batch-kb">목표 용량 (KB)</label>
+              <input class="control" id="batch-kb" type="number" inputmode="numeric" min="30" max="20000" step="10" placeholder="비우면 제한 없음">
+              <p class="hint" id="batch-kb-hint">JPG는 목표 용량에 맞춰 품질을 자동 조절합니다. PNG는 용량 제한 없이 크기만 줄입니다.</p>
+            </div>
+          </div>
+          <button type="button" class="btn-primary" id="batch-go" disabled>모두 변환</button>
+          <div class="progress" id="batch-progress-wrap" hidden><i id="batch-progress"></i></div>
+          <p class="status" id="batch-status" aria-live="polite"></p>
+        </div>
+
+        <div class="card result-card" id="batch-result" hidden>
+          <h2 class="card-title">변환 완료</h2>
+          <p class="result-meta" id="batch-result-meta"></p>
+          <div class="compare" id="batch-compare"></div>
+          <button type="button" class="btn-primary sm" id="batch-zip-btn" style="margin-top:12px">전체 ZIP으로 받기</button>
+          <div class="file-list" id="batch-results"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">모든 변환은 이 기기의 브라우저 안에서만 처리됩니다 · 사진은 서버로 전송되지 않습니다.</p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var qs = function (sel, root) { return (root || document).querySelector(sel); };
+
+  // ======================================================================
+  //  공용 유틸
+  // ======================================================================
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  function clamp(n, a, b) { return n < a ? a : (n > b ? b : n); }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function dateStamp(d) { d = d || new Date(); return d.getFullYear() + two(d.getMonth() + 1) + two(d.getDate()); }
+  function timeStamp(d) { d = d || new Date(); return dateStamp(d) + '_' + two(d.getHours()) + two(d.getMinutes()); }
+
+  function fmtSize(bytes) {
+    if (!isFinite(bytes) || bytes < 0) bytes = 0;
+    if (bytes < 1024) return { v: String(Math.round(bytes)), u: 'B', str: Math.round(bytes) + 'B' };
+    if (bytes < 1024 * 1024) {
+      var kb = bytes / 1024;
+      var vs = kb < 100 ? kb.toFixed(1) : String(Math.round(kb));
+      return { v: vs, u: 'KB', str: vs + 'KB' };
+    }
+    var mb = bytes / (1024 * 1024);
+    var v2 = mb < 10 ? mb.toFixed(2) : (mb < 100 ? mb.toFixed(1) : String(Math.round(mb)));
+    return { v: v2, u: 'MB', str: v2 + 'MB' };
+  }
+  function setSizeBig(el, bytes) {
+    var p = fmtSize(bytes);
+    el.innerHTML = '';
+    var a = document.createElement('span'); a.textContent = p.v;
+    var b = document.createElement('span'); b.className = 'unit'; b.textContent = p.u;
+    el.appendChild(a); el.appendChild(b);
+  }
+
+  function isImageFile(file) {
+    if (!file) return false;
+    if (file.type && file.type.indexOf('image/') === 0) return true;
+    return /\.(jpe?g|png|webp|bmp|gif)$/i.test(file.name || '');
+  }
+
+  function safeBase(name) {
+    var base = String(name || '문서').replace(/\.[^.]+$/, '');
+    base = base.replace(/[\\/:*?"<>|]/g, '_').trim();
+    return base || '문서';
+  }
+  function sanitizeFilename(name, ext) {
+    var n = String(name || '').trim().replace(/[\\/:*?"<>|]/g, '_');
+    if (!n) n = '문서';
+    if (ext && !new RegExp('\\.' + ext + '$', 'i').test(n)) n += '.' + ext;
+    return n;
+  }
+
+  function saveBlob(blob, filename) {
+    try {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    } catch (e) { /* noop */ }
+  }
+
+  function yieldUI() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+  function canvasToBlob(canvas, type, quality) {
+    return new Promise(function (resolve, reject) {
+      try {
+        canvas.toBlob(function (blob) {
+          if (!blob) { reject(new Error('이미지 변환에 실패했습니다')); return; }
+          resolve(blob);
+        }, type, quality);
+      } catch (e) { reject(e); }
+    });
+  }
+  function canvasToJpegBytes(canvas, quality) {
+    return canvasToBlob(canvas, 'image/jpeg', quality).then(function (blob) {
+      return blob.arrayBuffer().then(function (buf) { return new Uint8Array(buf); });
+    });
+  }
+
+  function loadImageElement(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        resolve({ el: img, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, release: function () { URL.revokeObjectURL(url); } });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('이미지를 읽을 수 없습니다')); };
+      img.src = url;
+    });
+  }
+  function loadImageFile(file) {
+    if (typeof createImageBitmap === 'function') {
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bmp) {
+        return { el: bmp, w: bmp.width, h: bmp.height, release: function () { try { bmp.close(); } catch (e) {} } };
+      }).catch(function () { return loadImageElement(file); });
+    }
+    return loadImageElement(file);
+  }
+
+  // 문서/사진을 회전 + 최대 변 기준으로 캔버스에 렌더
+  function renderRotated(imgEl, w, h, rot, maxEdge, bg) {
+    var swap = rot % 180 !== 0;
+    var rw = swap ? h : w, rh = swap ? w : h;
+    var s = Math.min(1, maxEdge / Math.max(rw, rh));
+    var cw = Math.max(1, Math.round(rw * s)), ch = Math.max(1, Math.round(rh * s));
+    var c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    var ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    if (bg) { ctx.fillStyle = bg; ctx.fillRect(0, 0, cw, ch); }
+    ctx.translate(cw / 2, ch / 2);
+    if (rot) ctx.rotate(rot * Math.PI / 180);
+    ctx.scale(s, s);
+    ctx.drawImage(imgEl, -w / 2, -h / 2, w, h);
+    return c;
+  }
+
+  // 정사각(또는 지정) 썸네일 데이터URL
+  function makeThumb(imgEl, w, h, size) {
+    size = size || 120;
+    var c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size, size);
+    var s = Math.min(size / w, size / h) * 0.86;
+    var dw = w * s, dh = h * s;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(imgEl, (size - dw) / 2, (size - dh) / 2, dw, dh);
+    return c.toDataURL('image/jpeg', 0.74);
+  }
+  function makeThumbFromCanvas(src, size) {
+    size = size || 120;
+    var c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size, size);
+    var sw = src.width, sh = src.height;
+    var s = Math.min(size / sw, size / sh) * 0.9;
+    var dw = sw * s, dh = sh * s;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, (size - dw) / 2, (size - dh) / 2, dw, dh);
+    return c.toDataURL('image/jpeg', 0.74);
+  }
+
+  // 파일 드래그&드롭 공통
+  function wireDrop(zone, onFiles) {
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        zone.classList.add('over');
+      });
+    });
+    zone.addEventListener('dragleave', function (e) {
+      if (!zone.contains(e.relatedTarget)) zone.classList.remove('over');
+    });
+    zone.addEventListener('drop', function (e) {
+      e.preventDefault();
+      zone.classList.remove('over');
+      var files = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : null;
+      if (files && files.length) onFiles(files);
+    });
+  }
+
+  // ======================================================================
+  //  순수 JS PDF 바이너리 빌더 (외부 라이브러리 없음)
+  // ======================================================================
+  var TE = new TextEncoder();
+
+  function pdfNum(n) {
+    var s = (Math.round(n * 100) / 100).toString();
+    return s;
+  }
+  function pdfHexText(str) {
+    var hex = 'FEFF';
+    for (var i = 0; i < str.length; i++) {
+      var cp = str.codePointAt(i);
+      if (cp > 0xFFFF) {
+        i++;
+        var off = cp - 0x10000;
+        var hi = 0xD800 + (off >> 10), lo = 0xDC00 + (off & 0x3FF);
+        hex += hi.toString(16).toUpperCase().padStart(4, '0') + lo.toString(16).toUpperCase().padStart(4, '0');
+      } else {
+        if (cp >= 0xD800 && cp <= 0xDFFF) cp = 0x3F; // lone surrogate 안전 처리
+        hex += cp.toString(16).toUpperCase().padStart(4, '0');
+      }
+    }
+    return '<' + hex + '>';
+  }
+
+  // pages: [{ pw, ph, iw, ih, jpeg: Uint8Array, x, y, w, h }]
+  function buildPdf(pages, title) {
+    var chunks = [];
+    var len = 0;
+    var offsets = [0];
+    function push(data) {
+      var u8 = (typeof data === 'string') ? TE.encode(data) : data;
+      chunks.push(u8);
+      len += u8.length;
+    }
+    function beginObj(n) { offsets[n] = len; push(n + ' 0 obj\n'); }
+
+    // 헤더 (바이너리 주석 포함)
+    push(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34, 0x0A, 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+    var n = pages.length;
+    var infoId = 3 + 3 * n;
+    var kids = [];
+    for (var i = 0; i < n; i++) kids.push((3 + 3 * i) + ' 0 R');
+
+    beginObj(1);
+    push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+    beginObj(2);
+    push('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>\nendobj\n');
+
+    for (var p = 0; p < n; p++) {
+      var pg = pages[p];
+      var pageId = 3 + 3 * p, contentId = 4 + 3 * p, imgId = 5 + 3 * p;
+
+      beginObj(pageId);
+      push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pdfNum(pg.pw) + ' ' + pdfNum(pg.ph) + ']' +
+        ' /Resources << /XObject << /Im0 ' + imgId + ' 0 R >> /ProcSet [/PDF /ImageC] >>' +
+        ' /Contents ' + contentId + ' 0 R >>\nendobj\n');
+
+      var content = 'q\n' + pdfNum(pg.w) + ' 0 0 ' + pdfNum(pg.h) + ' ' + pdfNum(pg.x) + ' ' + pdfNum(pg.y) + ' cm\n/Im0 Do\nQ\n';
+      var contentBytes = TE.encode(content);
+      beginObj(contentId);
+      push('<< /Length ' + contentBytes.length + ' >>\nstream\n');
+      push(contentBytes);
+      push('endstream\nendobj\n');
+
+      beginObj(imgId);
+      push('<< /Type /XObject /Subtype /Image /Width ' + pg.iw + ' /Height ' + pg.ih +
+        ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + pg.jpeg.length + ' >>\nstream\n');
+      push(pg.jpeg);
+      push('\nendstream\nendobj\n');
+    }
+
+    beginObj(infoId);
+    var safeTitle = String(title || '문서').slice(0, 120);
+    push('<< /Title ' + pdfHexText(safeTitle) + ' /Producer (PDF Image Toolkit) /Creator (PDF Image Toolkit) >>\nendobj\n');
+
+    var xrefPos = len;
+    var size = infoId + 1;
+    var xref = 'xref\n0 ' + size + '\n0000000000 65535 f \n';
+    for (var k = 1; k < size; k++) {
+      xref += String(offsets[k]).padStart(10, '0') + ' 00000 n \n';
+    }
+    push(xref);
+    push('trailer\n<< /Size ' + size + ' /Root 1 0 R /Info ' + infoId + ' 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n');
+
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  // ======================================================================
+  //  탭 전환
+  // ======================================================================
+  var tabs = document.querySelectorAll('.tab');
+  Array.prototype.forEach.call(tabs, function (btn) {
+    btn.addEventListener('click', function () { setTab(btn.dataset.tab); });
+  });
+
+  function setTab(name) {
+    document.body.dataset.tab = name;
+    Array.prototype.forEach.call(tabs, function (b) {
+      b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false');
+    });
+    ['pdf', 'sign', 'batch'].forEach(function (t) {
+      $('panel-' + t).hidden = (t !== name);
+    });
+    if (name === 'sign') {
+      requestAnimationFrame(function () {
+        ensurePadSize();
+        renderEditor();
+      });
+    }
+  }
+
+  // ======================================================================
+  //  1) 사진 → PDF
+  // ======================================================================
+  var pdfItems = [];
+  var pdfSeq = 0;
+  var pdfBusy = false;
+  var pdfOutUrl = null;
+  var pdfResultBlob = null;
+
+  function addPdfFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList || []).filter(isImageFile);
+    if (!files.length) { toast('JPG·PNG·WebP 이미지 파일을 선택해 주세요'); return; }
+    files.forEach(function (file) {
+      var item = { id: ++pdfSeq, file: file, w: 0, h: 0, rot: 0, thumb: '', loading: true };
+      pdfItems.push(item);
+      loadImageFile(file).then(function (loaded) {
+        item.w = loaded.w; item.h = loaded.h;
+        item.thumb = makeThumb(loaded.el, loaded.w, loaded.h);
+        loaded.release();
+        item.loading = false;
+        renderPdfList();
+      }).catch(function () {
+        pdfItems = pdfItems.filter(function (x) { return x.id !== item.id; });
+        renderPdfList();
+        toast('읽을 수 없는 파일: ' + file.name);
+      });
+    });
+    renderPdfList();
+    resetPdfResult();
+  }
+
+  function makeToolBtn(act, label, disabled, cls) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tool-btn' + (cls ? ' ' + cls : '');
+    b.dataset.act = act;
+    b.textContent = label;
+    b.disabled = !!disabled;
+    return b;
+  }
+
+  function renderPdfList() {
+    var list = $('pdf-list');
+    list.textContent = '';
+    pdfItems.forEach(function (it, idx) {
+      var row = document.createElement('div');
+      row.className = 'file-row';
+      row.dataset.id = String(it.id);
+
+      var thumb = document.createElement('div');
+      thumb.className = 'thumb';
+      if (it.thumb) {
+        var img = document.createElement('img');
+        img.src = it.thumb;
+        img.alt = '';
+        img.style.transform = 'rotate(' + it.rot + 'deg)';
+        thumb.appendChild(img);
+      }
+      row.appendChild(thumb);
+
+      var meta = document.createElement('div');
+      meta.className = 'file-meta';
+      var nm = document.createElement('strong');
+      nm.className = 'file-name';
+      nm.textContent = it.file.name;
+      var sub = document.createElement('span');
+      sub.className = 'file-sub';
+      sub.textContent = it.loading
+        ? '불러오는 중…'
+        : ((idx + 1) + '번 · ' + it.w + '×' + it.h + ' · ' + fmtSize(it.file.size).str + (it.rot ? ' · ' + it.rot + '° 회전' : ''));
+      meta.appendChild(nm); meta.appendChild(sub);
+      row.appendChild(meta);
+
+      var acts = document.createElement('div');
+      acts.className = 'file-actions';
+      acts.appendChild(makeToolBtn('up', '위', idx === 0));
+      acts.appendChild(makeToolBtn('down', '아래', idx === pdfItems.length - 1));
+      acts.appendChild(makeToolBtn('rot', '회전', false));
+      acts.appendChild(makeToolBtn('del', '삭제', false, 'danger'));
+      row.appendChild(acts);
+
+      list.appendChild(row);
+    });
+
+    var has = pdfItems.length > 0;
+    $('pdf-empty').hidden = has;
+    $('pdf-list-foot').hidden = !has;
+    $('pdf-count').textContent = pdfItems.length + '장';
+    updatePdfGo();
+  }
+
+  function updatePdfGo() {
+    var anyLoading = pdfItems.some(function (x) { return x.loading; });
+    $('pdf-go').disabled = pdfBusy || !pdfItems.length || anyLoading;
+  }
+
+  function resetPdfResult() {
+    if (pdfBusy) return;
+    $('pdf-result').hidden = true;
+    $('pdf-progress-wrap').hidden = true;
+    $('pdf-progress').style.width = '0%';
+    $('pdf-status').textContent = '';
+  }
+
+  $('pdf-list').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var row = btn.closest('.file-row');
+    if (!row) return;
+    var id = Number(row.dataset.id);
+    var idx = -1;
+    for (var i = 0; i < pdfItems.length; i++) if (pdfItems[i].id === id) { idx = i; break; }
+    if (idx < 0) return;
+    var act = btn.dataset.act;
+    if (act === 'up' && idx > 0) {
+      var t = pdfItems[idx - 1]; pdfItems[idx - 1] = pdfItems[idx]; pdfItems[idx] = t;
+    } else if (act === 'down' && idx < pdfItems.length - 1) {
+      var t2 = pdfItems[idx + 1]; pdfItems[idx + 1] = pdfItems[idx]; pdfItems[idx] = t2;
+    } else if (act === 'rot') {
+      pdfItems[idx].rot = (pdfItems[idx].rot + 90) % 360;
+    } else if (act === 'del') {
+      pdfItems.splice(idx, 1);
+    }
+    renderPdfList();
+    resetPdfResult();
+  });
+
+  $('pdf-clear-all').addEventListener('click', function () {
+    pdfItems = [];
+    renderPdfList();
+    resetPdfResult();
+  });
+
+  // 드롭존 / 파일 선택
+  $('pdf-drop').addEventListener('click', function () { $('pdf-input').click(); });
+  $('pdf-drop').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('pdf-input').click(); }
+  });
+  $('pdf-input').addEventListener('change', function (e) {
+    addPdfFiles(e.target.files);
+    e.target.value = '';
+  });
+  wireDrop($('pdf-drop'), addPdfFiles);
+
+  // 설정 UI
+  function syncPdfLabels() {
+    $('pdf-res-out').textContent = $('pdf-res').value + 'px';
+    $('pdf-q-out').textContent = $('pdf-q').value + '%';
+  }
+  $('pdf-res').addEventListener('input', function () { syncPdfLabels(); resetPdfResult(); });
+  $('pdf-q').addEventListener('input', function () { syncPdfLabels(); resetPdfResult(); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="pdf-size"], input[name="pdf-margin"]'), function (r) {
+    r.addEventListener('change', resetPdfResult);
+  });
+
+  function pdfSettingsSummary(sizeMode, marginMm, maxEdge, q) {
+    var sizeLabel = sizeMode === 'a4p' ? 'A4 세로' : (sizeMode === 'a4l' ? 'A4 가로' : '이미지 맞춤');
+    var marginLabel = marginMm === 0 ? '여백 없음' : ('여백 ' + marginMm + 'mm');
+    return sizeLabel + ' · ' + marginLabel + ' · 최대 ' + maxEdge + 'px · 품질 ' + Math.round(q * 100) + '%';
+  }
+
+  function pdfPageFor(iw, ih, jpeg, sizeMode, marginMm) {
+    var m = marginMm * 72 / 25.4;
+    var pw, ph, x, y, w, h;
+    if (sizeMode === 'fit') {
+      var s = 0.75; // 96dpi px → 72dpi pt
+      pw = iw * s + 2 * m; ph = ih * s + 2 * m;
+      x = m; y = m; w = iw * s; h = ih * s;
+    } else {
+      pw = sizeMode === 'a4l' ? 841.89 : 595.28;
+      ph = sizeMode === 'a4l' ? 595.28 : 841.89;
+      var bw = pw - 2 * m, bh = ph - 2 * m;
+      var sc = Math.min(bw / iw, bh / ih);
+      w = iw * sc; h = ih * sc;
+      x = (pw - w) / 2; y = (ph - h) / 2;
+    }
+    return { pw: pw, ph: ph, iw: iw, ih: ih, jpeg: jpeg, x: x, y: y, w: w, h: h };
+  }
+
+  function setPdfProgress(frac, text) {
+    $('pdf-progress-wrap').hidden = false;
+    $('pdf-progress').style.width = Math.round(clamp(frac, 0, 1) * 100) + '%';
+    if (text !== undefined) $('pdf-status').textContent = text;
+  }
+
+  async function generatePdf() {
+    if (pdfBusy) return;
+    var anyLoading = pdfItems.some(function (x) { return x.loading; });
+    if (!pdfItems.length || anyLoading) { toast('사진을 모두 불러온 뒤 눌러 주세요'); return; }
+    pdfBusy = true;
+    updatePdfGo();
+
+    var sizeMode = (qs('input[name="pdf-size"]:checked') || {}).value || 'a4p';
+    var marginMm = Number((qs('input[name="pdf-margin"]:checked') || {}).value || 0);
+    var maxEdge = Number($('pdf-res').value);
+    var quality = Number($('pdf-q').value) / 100;
+
+    try {
+      var pages = [];
+      var origTotal = 0;
+      var n = pdfItems.length;
+      for (var i = 0; i < n; i++) {
+        setPdfProgress(i / n, '사진 처리 중 ' + (i + 1) + ' / ' + n + '…');
+        await yieldUI();
+        var it = pdfItems[i];
+        origTotal += it.file.size;
+        var loaded = await loadImageFile(it.file);
+        var canvas = renderRotated(loaded.el, loaded.w, loaded.h, it.rot, maxEdge, '#ffffff');
+        loaded.release();
+        var jpeg = await canvasToJpegBytes(canvas, quality);
+        pages.push(pdfPageFor(canvas.width, canvas.height, jpeg, sizeMode, marginMm));
+      }
+
+      setPdfProgress(0.96, 'PDF 파일로 묶는 중…');
+      await yieldUI();
+      var fname = '문서_' + timeStamp() + '.pdf';
+      var blob = buildPdf(pages, fname.replace(/\.pdf$/i, ''));
+      pdfResultBlob = blob;
+
+      if (pdfOutUrl) { try { URL.revokeObjectURL(pdfOutUrl); } catch (e) {} }
+      pdfOutUrl = URL.createObjectURL(blob);
+      $('pdf-download').href = pdfOutUrl;
+      $('pdf-download').download = fname;
+      $('pdf-filename').value = fname;
+
+      setSizeBig($('pdf-out-size'), blob.size);
+      $('pdf-out-meta').textContent = n + '쪽 · ' + pdfSettingsSummary(sizeMode, marginMm, maxEdge, quality);
+
+      var cmp = $('pdf-compare');
+      cmp.textContent = '';
+      var s1 = document.createElement('span'); s1.textContent = '원본 사진 합계 ';
+      var b1 = document.createElement('b'); b1.textContent = fmtSize(origTotal).str;
+      var s2 = document.createElement('span'); s2.textContent = ' → ';
+      var b2 = document.createElement('b'); b2.textContent = fmtSize(blob.size).str;
+      cmp.appendChild(s1); cmp.appendChild(b1); cmp.appendChild(s2); cmp.appendChild(b2);
+      if (origTotal > 0) {
+        var pct = Math.round((1 - blob.size / origTotal) * 100);
+        var tag = document.createElement('span');
+        tag.className = 'tag' + (pct > 0 ? ' good' : '');
+        tag.textContent = pct > 0 ? (pct + '% 절감') : (pct === 0 ? '원본과 비슷' : '원본보다 큼');
+        cmp.appendChild(tag);
+      }
+
+      $('pdf-result').hidden = false;
+      setPdfProgress(1, '완성: ' + n + '쪽 · ' + fmtSize(blob.size).str);
+
+      saveBlob(blob, fname);
+      toast('PDF 완성 · ' + fmtSize(blob.size).str + ' (아래 버튼으로 저장)');
+    } catch (err) {
+      console.error(err);
+      $('pdf-status').textContent = '';
+      $('pdf-progress-wrap').hidden = true;
+      toast('PDF를 만드는 중 문제가 생겼습니다');
+    } finally {
+      pdfBusy = false;
+      updatePdfGo();
+    }
+  }
+  $('pdf-go').addEventListener('click', generatePdf);
+
+  function applyPdfFilename() {
+    var name = sanitizeFilename($('pdf-filename').value, 'pdf');
+    if ($('pdf-download')) $('pdf-download').download = name;
+  }
+  $('pdf-filename').addEventListener('input', applyPdfFilename);
+  $('pdf-download').addEventListener('click', function () {
+    var name = sanitizeFilename($('pdf-filename').value, 'pdf');
+    $('pdf-filename').value = name;
+    this.download = name;
+  });
+
+  // ======================================================================
+  //  2) 서명·도장
+  // ======================================================================
+  var docState = { base: null, w: 0, h: 0, items: [], selId: null, seq: 0, name: '문서' };
+  var signBusy = false;
+  var drawPtr = null;
+  var dragInfo = null;
+  var strokes = [];
+
+  // ---------- 문서 불러오기 ----------
+  $('sign-pick').addEventListener('click', function () { $('sign-input').click(); });
+  $('sign-input').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (f) loadDocFromFile(f);
+  });
+
+  async function loadDocFromFile(file) {
+    if (!isImageFile(file)) { toast('문서 이미지(JPG·PNG·WebP)를 선택해 주세요'); return; }
+    try {
+      var loaded = await loadImageFile(file);
+      setDocFromSource(loaded.el, loaded.w, loaded.h, file.name);
+      loaded.release();
+    } catch (e) {
+      toast('문서를 불러오지 못했습니다');
+    }
+  }
+
+  function setDocFromSource(el, w, h, name) {
+    var maxEdge = 1800;
+    var s = Math.min(1, maxEdge / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+    var c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, cw, ch);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(el, 0, 0, cw, ch);
+
+    docState.base = c;
+    docState.w = cw; docState.h = ch;
+    docState.items = []; docState.selId = null;
+    docState.name = name || '문서.jpg';
+    updateStageUI();
+    renderEditor();
+    toast('문서를 불러왔습니다. 서명이나 도장을 만들어 얹어 보세요');
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function wrapText(ctx, text, maxW) {
+    var words = text.split(' ');
+    var lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; }
+      else cur = t;
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function makeSampleDoc() {
+    var W = 900, H = 1273;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#111214';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '800 46px Pretendard, sans-serif';
+    ctx.fillText('근 로 계 약 서', W / 2, 138);
+    ctx.fillStyle = '#C9CED6';
+    ctx.fillRect(90, 170, W - 180, 2);
+    ctx.fillStyle = '#111214';
+    ctx.textAlign = 'left';
+    ctx.font = '600 24px Pretendard, sans-serif';
+    ctx.fillText('사용자(갑): 주식회사 예시', 90, 238);
+    ctx.fillText('근로자(을): 홍길동', 90, 278);
+
+    var paras = [
+      '제1조 (목적) 이 계약은 근로자가 사용자에게 근로를 제공하고 사용자는 이에 대하여 임금을 지급함을 목적으로 한다.',
+      '제2조 (근로시간) 근로자의 근로시간은 1일 8시간, 1주 40시간을 기준으로 한다.',
+      '제3조 (임금) 사용자는 근로자에게 월급을 매월 10일에 지급한다.',
+      '제4조 (계약기간) 이 계약의 기간은 2027년 1월 1일부터 같은 해 12월 31일까지로 한다.',
+      '제5조 (비밀유지) 근로자는 업무 중 알게 된 고객의 비밀을 누설하여서는 아니 된다.'
+    ];
+    ctx.font = '400 21px Pretendard, sans-serif';
+    var y = 360;
+    paras.forEach(function (p) {
+      wrapText(ctx, p, W - 180).forEach(function (ln) {
+        ctx.fillText(ln, 90, y);
+        y += 36;
+      });
+      y += 18;
+    });
+
+    ctx.font = '600 22px Pretendard, sans-serif';
+    ctx.fillText('2026년 12월 22일', 90, 1060);
+    ctx.fillText('사용자: 주식회사 예시', 90, 1130);
+    ctx.fillText('근로자: 홍길동', 90, 1180);
+    ctx.fillStyle = '#E4E7EC';
+    roundRectPath(ctx, 560, 1090, 250, 110, 10);
+    ctx.fill();
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#6B7078';
+    ctx.font = '400 18px Pretendard, sans-serif';
+    ctx.fillText('(서명 또는 날인)', 790, 1200);
+    return c;
+  }
+
+  $('sign-sample').addEventListener('click', function () {
+    setDocFromSource(makeSampleDoc(), 900, 1273, '샘플_근로계약서.jpg');
+  });
+
+  // ---------- 서명 패드 ----------
+  var pad = $('sign-pad');
+
+  function ensurePadSize() {
+    if ($('panel-sign').hidden) return;
+    var cw = pad.clientWidth, ch = pad.clientHeight;
+    if (!cw || !ch) return;
+    pad._cssW = cw; pad._cssH = ch;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
+    if (pad.width !== pw || pad.height !== ph) {
+      pad.width = pw; pad.height = ph;
+    }
+    renderPad();
+  }
+
+  function drawStroke(ctx, pts, W, H, lw, color) {
+    if (!pts.length) return;
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(pts[0].x * W, pts[0].y * H, lw / 2, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x * W, pts[0].y * H);
+    for (var i = 1; i < pts.length - 1; i++) {
+      var mx = (pts[i].x + pts[i + 1].x) / 2 * W;
+      var my = (pts[i].y + pts[i + 1].y) / 2 * H;
+      ctx.quadraticCurveTo(pts[i].x * W, pts[i].y * H, mx, my);
+    }
+    var last = pts[pts.length - 1];
+    ctx.lineTo(last.x * W, last.y * H);
+    ctx.stroke();
+  }
+
+  function renderPad() {
+    if (!pad._cssW || !pad._cssH) return;
+    var ctx = pad.getContext('2d');
+    var dpr = pad.width / pad._cssW;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, pad._cssW, pad._cssH);
+    for (var i = 0; i < strokes.length; i++) {
+      drawStroke(ctx, strokes[i], pad._cssW, pad._cssH, 3.2, '#111214');
+    }
+  }
+
+  function updatePadButtons() {
+    var empty = strokes.length === 0;
+    $('sign-undo').disabled = empty;
+    $('sign-clear').disabled = empty;
+    $('sign-add').disabled = empty;
+    $('pad-hint').classList.toggle('hide', !empty);
+  }
+
+  function padPoint(e) {
+    var r = pad.getBoundingClientRect();
+    return {
+      x: clamp((e.clientX - r.left) / (r.width || 1), 0, 1),
+      y: clamp((e.clientY - r.top) / (r.height || 1), 0, 1)
+    };
+  }
+
+  pad.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    ensurePadSize();
+    try { pad.setPointerCapture(e.pointerId); } catch (err) {}
+    drawPtr = e.pointerId;
+    strokes.push([padPoint(e)]);
+    renderPad();
+    updatePadButtons();
+  });
+  pad.addEventListener('pointermove', function (e) {
+    if (drawPtr !== e.pointerId) return;
+    e.preventDefault();
+    var cur = strokes[strokes.length - 1];
+    var p = padPoint(e);
+    var prev = cur[cur.length - 1];
+    var dx = (p.x - prev.x) * (pad._cssW || 1), dy = (p.y - prev.y) * (pad._cssH || 1);
+    if (dx * dx + dy * dy < 1.6) return;
+    cur.push(p);
+    renderPad();
+  });
+  function endDraw(e) {
+    if (drawPtr !== e.pointerId) return;
+    drawPtr = null;
+  }
+  pad.addEventListener('pointerup', endDraw);
+  pad.addEventListener('pointercancel', endDraw);
+  pad.addEventListener('lostpointercapture', function (e) { if (drawPtr === e.pointerId) drawPtr = null; });
+
+  $('sign-undo').addEventListener('click', function () {
+    strokes.pop();
+    renderPad();
+    updatePadButtons();
+  });
+  $('sign-clear').addEventListener('click', function () {
+    strokes = [];
+    renderPad();
+    updatePadButtons();
+  });
+
+  function buildSignatureCanvas() {
+    if (!strokes.length || !pad._cssW) return null;
+    var W = 900;
+    var H = Math.max(1, Math.round(900 * pad._cssH / pad._cssW));
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var ctx = c.getContext('2d');
+    var lw = Math.max(3, 3.2 * (W / pad._cssW));
+    for (var i = 0; i < strokes.length; i++) {
+      drawStroke(ctx, strokes[i], W, H, lw, '#111214');
+    }
+    var data = ctx.getImageData(0, 0, W, H).data;
+    var x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (var y = 0; y < H; y++) {
+      for (var x = 0; x < W; x++) {
+        if (data[(y * W + x) * 4 + 3] > 8) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 < 0) return null;
+    var padPx = Math.round(W * 0.03);
+    x0 = Math.max(0, x0 - padPx); y0 = Math.max(0, y0 - padPx);
+    x1 = Math.min(W - 1, x1 + padPx); y1 = Math.min(H - 1, y1 + padPx);
+    var tc = document.createElement('canvas');
+    tc.width = x1 - x0 + 1; tc.height = y1 - y0 + 1;
+    tc.getContext('2d').drawImage(c, x0, y0, tc.width, tc.height, 0, 0, tc.width, tc.height);
+    return tc;
+  }
+
+  $('sign-add').addEventListener('click', function () {
+    if (!docState.base) { toast('먼저 문서를 불러와 주세요'); return; }
+    var c = buildSignatureCanvas();
+    if (!c) { toast('먼저 서명을 그려 주세요'); return; }
+    addDocItem(c, 'sig');
+  });
+
+  // ---------- 도장 ----------
+  var STAMP_RED = '#C62828';
+
+  function currentStampShape() {
+    return (qs('input[name="stamp-shape"]:checked') || {}).value || 'circle';
+  }
+
+  function createStampCanvas(text, shape) {
+    var S = 420, PAD = 24, C = S + PAD * 2;
+    var c = document.createElement('canvas');
+    c.width = C; c.height = C;
+    var ctx = c.getContext('2d');
+    ctx.translate(PAD, PAD);
+    ctx.strokeStyle = STAMP_RED;
+    ctx.fillStyle = STAMP_RED;
+
+    if (shape === 'square') {
+      var box = S - 28;
+      roundRectPath(ctx, 14, 14, box, box, 26);
+      ctx.lineWidth = 16; ctx.stroke();
+      roundRectPath(ctx, 36, 36, box - 44, box - 44, 12);
+      ctx.lineWidth = 4; ctx.stroke();
+    } else {
+      ctx.lineWidth = 16;
+      ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2 - 14, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2 - 38, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    var maxW = S * 0.60;
+    var fs = 150;
+    var family = "Hahmlet, Batang, 'Nanum Myeongjo', serif";
+    do {
+      ctx.font = '800 ' + fs + 'px ' + family;
+      if (ctx.measureText(text).width <= maxW) break;
+      fs -= (fs > 56 ? 4 : 2);
+    } while (fs > 16);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, S / 2, S / 2 + Math.max(2, fs * 0.04));
+    return c;
+  }
+
+  function updateStampPreview() {
+    var text = $('stamp-text').value.trim();
+    var shape = currentStampShape();
+    var cv = $('stamp-preview');
+    var size = 168;
+    if (cv.width !== size) { cv.width = size; cv.height = size; }
+    var ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, size, size);
+    $('stamp-add').disabled = !text;
+
+    if (!text) {
+      ctx.strokeStyle = '#A9AFB9';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([9, 8]);
+      if (shape === 'square') {
+        roundRectPath(ctx, size * 0.16, size * 0.16, size * 0.68, size * 0.68, 16);
+      } else {
+        ctx.beginPath(); ctx.arc(size / 2, size / 2, size * 0.36, 0, Math.PI * 2);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      return;
+    }
+    var sc = createStampCanvas(text, shape);
+    var k = Math.min(size / sc.width, size / sc.height) * 0.96;
+    ctx.drawImage(sc, (size - sc.width * k) / 2, (size - sc.height * k) / 2, sc.width * k, sc.height * k);
+  }
+
+  $('stamp-text').addEventListener('input', updateStampPreview);
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="stamp-shape"]'), function (r) {
+    r.addEventListener('change', updateStampPreview);
+  });
+  $('stamp-add').addEventListener('click', function () {
+    if (!docState.base) { toast('먼저 문서를 불러와 주세요'); return; }
+    var text = $('stamp-text').value.trim();
+    if (!text) { toast('도장에 넣을 이름을 입력해 주세요'); return; }
+    var c = createStampCanvas(text, currentStampShape());
+    addDocItem(c, 'stamp');
+  });
+
+  // ---------- 문서 편집 ----------
+  function getSel() {
+    for (var i = 0; i < docState.items.length; i++) {
+      if (docState.items[i].id === docState.selId) return docState.items[i];
+    }
+    return null;
+  }
+
+  function addDocItem(canvas, type) {
+    if (!docState.base) return;
+    var count = docState.items.length;
+    var offX = ((count % 3) - 1) * docState.w * 0.04;
+    var offY = ((count % 3) - 1) * docState.h * 0.025;
+    var aspect = canvas.height / canvas.width;
+    var w = docState.w * (type === 'sig' ? 0.34 : 0.22);
+    w = Math.min(w, docState.w * 0.8);
+    var it = {
+      id: ++docState.seq,
+      type: type,
+      img: canvas,
+      aspect: aspect,
+      w: w,
+      x: clamp(docState.w * (type === 'sig' ? 0.60 : 0.5) + offX, 0, docState.w),
+      y: clamp(docState.h * (type === 'sig' ? 0.70 : 0.5) + offY, 0, docState.h)
+    };
+    docState.items.push(it);
+    docState.selId = it.id;
+    updateStageUI();
+    renderEditor();
+    toast(type === 'sig' ? '서명을 문서에 넣었습니다. 끌어서 위치를 옮기세요' : '도장을 문서에 넣었습니다. 끌어서 위치를 옮기세요');
+    if (window.matchMedia && window.matchMedia('(max-width: 959px)').matches) {
+      $('sign-stage-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function updateStageUI() {
+    var hasDoc = !!docState.base;
+    $('sign-empty').hidden = hasDoc;
+    $('doc-wrap').hidden = !hasDoc;
+    $('sign-exports').hidden = !hasDoc;
+    updateItemTools();
+  }
+
+  function updateItemTools() {
+    var hasItems = docState.base && docState.items.length > 0;
+    $('item-tools').hidden = !hasItems;
+    if (!hasItems) return;
+    var sel = getSel();
+    $('item-size-field').hidden = !sel;
+    $('item-del').disabled = !sel;
+    if (sel) {
+      $('item-kind').textContent = sel.type === 'sig' ? '서명' : '도장';
+      var pct = Math.round(sel.w / docState.w * 100);
+      pct = clamp(pct, 8, 90);
+      $('item-size').value = String(pct);
+      $('item-size-out').textContent = pct + '%';
+    }
+  }
+
+  var docView = $('doc-view');
+
+  function renderEditor() {
+    if (!docState.base) return;
+    if ($('doc-wrap').hidden) return;
+    var wrap = $('doc-wrap');
+    var wrapW = wrap.clientWidth - 0;
+    if (!wrapW) return;
+
+    var cssW = wrapW;
+    var maxH = Math.max(320, Math.min(window.innerHeight * 0.66, 620));
+    var ratio = docState.h / docState.w;
+    if (cssW * ratio > maxH) cssW = maxH / ratio;
+    var cssH = cssW * ratio;
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var pw = Math.max(1, Math.round(cssW * dpr));
+    var ph = Math.max(1, Math.round(cssH * dpr));
+    if (docView.width !== pw || docView.height !== ph) {
+      docView.width = pw; docView.height = ph;
+    }
+    docView.style.width = cssW + 'px';
+    docView.style.height = cssH + 'px';
+
+    var ctx = docView.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, pw, ph);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(docState.base, 0, 0, pw, ph);
+    var k = pw / docState.w;
+
+    for (var i = 0; i < docState.items.length; i++) {
+      var it = docState.items[i];
+      var iw = it.w * k, ih = it.w * it.aspect * k;
+      ctx.drawImage(it.img, it.x * k - iw / 2, it.y * k - ih / 2, iw, ih);
+    }
+
+    var sel = getSel();
+    if (sel) {
+      var sw = sel.w * k, sh = sel.w * sel.aspect * k;
+      var acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2563EB';
+      ctx.save();
+      ctx.strokeStyle = acc;
+      ctx.lineWidth = Math.max(1.5, 2 * dpr);
+      ctx.setLineDash([7 * dpr, 5 * dpr]);
+      ctx.strokeRect(sel.x * k - sw / 2, sel.y * k - sh / 2, sw, sh);
+      ctx.restore();
+    }
+  }
+
+  function viewPoint(e) {
+    var r = docView.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) / (r.width || 1) * docState.w,
+      y: (e.clientY - r.top) / (r.height || 1) * docState.h
+    };
+  }
+  function hitItem(p) {
+    for (var i = docState.items.length - 1; i >= 0; i--) {
+      var it = docState.items[i];
+      var ih = it.w * it.aspect;
+      if (Math.abs(p.x - it.x) <= it.w / 2 && Math.abs(p.y - it.y) <= ih / 2) return it;
+    }
+    return null;
+  }
+
+  docView.addEventListener('pointerdown', function (e) {
+    if (!docState.base) return;
+    e.preventDefault();
+    var p = viewPoint(e);
+    var hit = hitItem(p);
+    if (hit) {
+      docState.selId = hit.id;
+      dragInfo = { id: hit.id, ptr: e.pointerId, dx: p.x - hit.x, dy: p.y - hit.y };
+      try { docView.setPointerCapture(e.pointerId); } catch (err) {}
+    } else {
+      docState.selId = null;
+      dragInfo = null;
+    }
+    updateItemTools();
+    renderEditor();
+  });
+  docView.addEventListener('pointermove', function (e) {
+    if (!dragInfo || dragInfo.ptr !== e.pointerId) return;
+    var it = null;
+    for (var i = 0; i < docState.items.length; i++) if (docState.items[i].id === dragInfo.id) { it = docState.items[i]; break; }
+    if (!it) return;
+    e.preventDefault();
+    var p = viewPoint(e);
+    var hw = it.w / 2, hh = it.w * it.aspect / 2;
+    it.x = clamp(p.x - dragInfo.dx, Math.min(hw, docState.w / 2), Math.max(docState.w - hw, docState.w / 2));
+    it.y = clamp(p.y - dragInfo.dy, Math.min(hh, docState.h / 2), Math.max(docState.h - hh, docState.h / 2));
+    renderEditor();
+  });
+  function endDocDrag(e) {
+    if (dragInfo && dragInfo.ptr === e.pointerId) dragInfo = null;
+  }
+  docView.addEventListener('pointerup', endDocDrag);
+  docView.addEventListener('pointercancel', endDocDrag);
+  docView.addEventListener('lostpointercapture', endDocDrag);
+
+  $('item-size').addEventListener('input', function () {
+    var sel = getSel();
+    if (!sel) return;
+    var pct = Number(this.value);
+    $('item-size-out').textContent = pct + '%';
+    sel.w = docState.w * pct / 100;
+    sel.x = clamp(sel.x, 0, docState.w);
+    sel.y = clamp(sel.y, 0, docState.h);
+    renderEditor();
+  });
+  $('item-del').addEventListener('click', function () {
+    var sel = getSel();
+    if (!sel) return;
+    docState.items = docState.items.filter(function (x) { return x.id !== sel.id; });
+    docState.selId = null;
+    updateItemTools();
+    renderEditor();
+  });
+  $('item-clear').addEventListener('click', function () {
+    docState.items = [];
+    docState.selId = null;
+    updateItemTools();
+    renderEditor();
+  });
+
+  function renderComposite() {
+    var c = document.createElement('canvas');
+    c.width = docState.w; c.height = docState.h;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(docState.base, 0, 0);
+    for (var i = 0; i < docState.items.length; i++) {
+      var it = docState.items[i];
+      var ih = it.w * it.aspect;
+      ctx.drawImage(it.img, it.x - it.w / 2, it.y - ih / 2, it.w, ih);
+    }
+    return c;
+  }
+
+  $('sign-png').addEventListener('click', async function () {
+    if (!docState.base || signBusy) return;
+    signBusy = true;
+    try {
+      var c = renderComposite();
+      var blob = await canvasToBlob(c, 'image/png');
+      var name = safeBase(docState.name) + '_서명.png';
+      saveBlob(blob, name);
+      toast('PNG로 저장했습니다 · ' + fmtSize(blob.size).str);
+    } catch (err) { console.error(err); toast('PNG 저장 중 문제가 생겼습니다'); }
+    signBusy = false;
+  });
+
+  $('sign-pdf').addEventListener('click', async function () {
+    if (!docState.base || signBusy) return;
+    signBusy = true;
+    try {
+      var c = renderComposite();
+      var jpeg = await canvasToJpegBytes(c, 0.92);
+      var pw = docState.w * 0.75, ph = docState.h * 0.75;
+      var title = safeBase(docState.name) + '_서명';
+      var blob = buildPdf([{ pw: pw, ph: ph, iw: docState.w, ih: docState.h, jpeg: jpeg, x: 0, y: 0, w: pw, h: ph }], title);
+      saveBlob(blob, title + '.pdf');
+      toast('PDF로 저장했습니다 · ' + fmtSize(blob.size).str);
+    } catch (err) { console.error(err); toast('PDF 저장 중 문제가 생겼습니다'); }
+    signBusy = false;
+  });
+
+  // ======================================================================
+  //  3) 일괄 변환
+  // ======================================================================
+  var batchItems = [];
+  var batchResults = [];
+  var batchSeq = 0;
+  var batchBusy = false;
+
+  function addBatchFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList || []).filter(isImageFile);
+    if (!files.length) { toast('JPG·PNG·WebP 이미지 파일을 선택해 주세요'); return; }
+    files.forEach(function (file) {
+      var item = { id: ++batchSeq, file: file, w: 0, h: 0, thumb: '', loading: true };
+      batchItems.push(item);
+      loadImageFile(file).then(function (loaded) {
+        item.w = loaded.w; item.h = loaded.h;
+        item.thumb = makeThumb(loaded.el, loaded.w, loaded.h);
+        loaded.release();
+        item.loading = false;
+        renderBatchList();
+      }).catch(function () {
+        batchItems = batchItems.filter(function (x) { return x.id !== item.id; });
+        renderBatchList();
+        toast('읽을 수 없는 파일: ' + file.name);
+      });
+    });
+    renderBatchList();
+    resetBatchResult();
+  }
+
+  function renderBatchList() {
+    var list = $('batch-list');
+    list.textContent = '';
+    batchItems.forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'file-row';
+      row.dataset.id = String(it.id);
+
+      var thumb = document.createElement('div');
+      thumb.className = 'thumb';
+      if (it.thumb) {
+        var img = document.createElement('img');
+        img.src = it.thumb; img.alt = '';
+        thumb.appendChild(img);
+      }
+      row.appendChild(thumb);
+
+      var meta = document.createElement('div');
+      meta.className = 'file-meta';
+      var nm = document.createElement('strong');
+      nm.className = 'file-name'; nm.textContent = it.file.name;
+      var sub = document.createElement('span');
+      sub.className = 'file-sub';
+      sub.textContent = it.loading ? '불러오는 중…' : (it.w + '×' + it.h + ' · ' + fmtSize(it.file.size).str);
+      meta.appendChild(nm); meta.appendChild(sub);
+      row.appendChild(meta);
+
+      var acts = document.createElement('div');
+      acts.className = 'file-actions';
+      acts.appendChild(makeToolBtn('del', '삭제', false, 'danger'));
+      row.appendChild(acts);
+
+      list.appendChild(row);
+    });
+
+    var has = batchItems.length > 0;
+    $('batch-empty').hidden = has;
+    $('batch-list-foot').hidden = !has;
+    $('batch-count').textContent = batchItems.length + '장';
+    updateBatchGo();
+  }
+
+  function updateBatchGo() {
+    var anyLoading = batchItems.some(function (x) { return x.loading; });
+    $('batch-go').disabled = batchBusy || !batchItems.length || anyLoading;
+  }
+
+  function resetBatchResult() {
+    if (batchBusy) return;
+    batchResults = [];
+    $('batch-result').hidden = true;
+    $('batch-progress-wrap').hidden = true;
+    $('batch-progress').style.width = '0%';
+    $('batch-status').textContent = '';
+  }
+
+  $('batch-list').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var row = btn.closest('.file-row');
+    if (!row) return;
+    var id = Number(row.dataset.id);
+    batchItems = batchItems.filter(function (x) { return x.id !== id; });
+    renderBatchList();
+    resetBatchResult();
+  });
+
+  $('batch-clear-all').addEventListener('click', function () {
+    batchItems = [];
+    renderBatchList();
+    resetBatchResult();
+  });
+
+  $('batch-drop').addEventListener('click', function () { $('batch-input').click(); });
+  $('batch-drop').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('batch-input').click(); }
+  });
+  $('batch-input').addEventListener('change', function (e) {
+    addBatchFiles(e.target.files);
+    e.target.value = '';
+  });
+  wireDrop($('batch-drop'), addBatchFiles);
+
+  function syncBatchLabels() {
+    $('batch-edge-out').textContent = $('batch-edge').value + 'px';
+  }
+  $('batch-edge').addEventListener('input', function () { syncBatchLabels(); resetBatchResult(); });
+  $('batch-kb').addEventListener('input', resetBatchResult);
+  $('batch-ratio').addEventListener('change', resetBatchResult);
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="batch-format"]'), function (r) {
+    r.addEventListener('change', resetBatchResult);
+  });
+
+  function computeCrop(w, h, ratio) {
+    if (!ratio || ratio <= 0) return { sx: 0, sy: 0, sw: w, sh: h };
+    var sr = w / h;
+    if (sr > ratio) {
+      var sw = h * ratio;
+      return { sx: (w - sw) / 2, sy: 0, sw: sw, sh: h };
+    }
+    var sh = w / ratio;
+    return { sx: 0, sy: (h - sh) / 2, sw: w, sh: sh };
+  }
+
+  function cropScaleCanvas(imgEl, crop, outW, outH, bg) {
+    var c = document.createElement('canvas');
+    c.width = outW; c.height = outH;
+    var ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    if (bg) { ctx.fillStyle = bg; ctx.fillRect(0, 0, outW, outH); }
+    ctx.drawImage(imgEl, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, outW, outH);
+    return c;
+  }
+
+  async function convertBatchItem(item, opts) {
+    var loaded = await loadImageFile(item.file);
+    try {
+      var crop = computeCrop(loaded.w, loaded.h, opts.ratio);
+      var edgeScale = Math.min(1, opts.maxEdge / Math.max(crop.sw, crop.sh));
+      var outW, outH, blob = null, canvas = null;
+
+      if (opts.format === 'png') {
+        outW = Math.max(1, Math.round(crop.sw * edgeScale));
+        outH = Math.max(1, Math.round(crop.sh * edgeScale));
+        canvas = cropScaleCanvas(loaded.el, crop, outW, outH, null);
+        blob = await canvasToBlob(canvas, 'image/png');
+      } else {
+        var targetBytes = opts.targetKB > 0 ? opts.targetKB * 1024 : 0;
+        var scale = edgeScale;
+        for (var attempt = 0; attempt < 6; attempt++) {
+          outW = Math.max(1, Math.round(crop.sw * scale));
+          outH = Math.max(1, Math.round(crop.sh * scale));
+          canvas = cropScaleCanvas(loaded.el, crop, outW, outH, '#ffffff');
+          if (!targetBytes) {
+            blob = await canvasToBlob(canvas, 'image/jpeg', 0.86);
+            break;
+          }
+          var hiBlob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
+          if (hiBlob.size <= targetBytes) { blob = hiBlob; break; }
+          var lo = 0.2, hi = 0.92, best = null;
+          for (var k = 0; k < 7; k++) {
+            var mid = (lo + hi) / 2;
+            var bb = await canvasToBlob(canvas, 'image/jpeg', mid);
+            if (bb.size <= targetBytes) { best = bb; lo = mid; } else { hi = mid; }
+          }
+          if (best) { blob = best; break; }
+          scale *= 0.8;
+        }
+        if (!blob) {
+          outW = Math.max(1, Math.round(crop.sw * scale));
+          outH = Math.max(1, Math.round(crop.sh * scale));
+          canvas = cropScaleCanvas(loaded.el, crop, outW, outH, '#ffffff');
+          blob = await canvasToBlob(canvas, 'image/jpeg', 0.2);
+        }
+      }
+      return { blob: blob, w: outW, h: outH, thumb: makeThumbFromCanvas(canvas) };
+    } finally {
+      loaded.release();
+    }
+  }
+
+  function setBatchProgress(frac, text) {
+    $('batch-progress-wrap').hidden = false;
+    $('batch-progress').style.width = Math.round(clamp(frac, 0, 1) * 100) + '%';
+    if (text !== undefined) $('batch-status').textContent = text;
+  }
+
+  async function convertAllBatch() {
+    if (batchBusy) return;
+    var anyLoading = batchItems.some(function (x) { return x.loading; });
+    if (!batchItems.length || anyLoading) { toast('이미지를 모두 불러온 뒤 눌러 주세요'); return; }
+    batchBusy = true;
+    updateBatchGo();
+
+    var format = (qs('input[name="batch-format"]:checked') || {}).value || 'jpeg';
+    var ratio = Number($('batch-ratio').value) || 0;
+    var maxEdge = Number($('batch-edge').value);
+    var targetKB = Math.max(0, Math.round(Number($('batch-kb').value) || 0));
+    var opts = { format: format, ratio: ratio, maxEdge: maxEdge, targetKB: targetKB };
+    var ext = format === 'png' ? 'png' : 'jpg';
+
+    try {
+      var results = [];
+      var usedNames = {};
+      var n = batchItems.length;
+      var origTotal = 0;
+      for (var i = 0; i < n; i++) {
+        setBatchProgress(i / n, '변환 중 ' + (i + 1) + ' / ' + n + '…');
+        await yieldUI();
+        var it = batchItems[i];
+        origTotal += it.file.size;
+        var r = await convertBatchItem(it, opts);
+        var baseName = safeBase(it.file.name) + '_' + r.w + 'x' + r.h;
+        var name = baseName + '.' + ext;
+        var dup = 2;
+        while (usedNames[name]) { name = baseName + '_' + dup + '.' + ext; dup++; }
+        usedNames[name] = true;
+        results.push({
+          name: name, blob: r.blob, w: r.w, h: r.h,
+          origSize: it.file.size, thumb: r.thumb
+        });
+      }
+      batchResults = results;
+
+      var outTotal = 0;
+      results.forEach(function (r) { outTotal += r.blob.size; });
+      $('batch-result-meta').textContent = n + '장 변환 완료 · ' + (format === 'png' ? 'PNG' : 'JPG') +
+        ' · 최대 ' + maxEdge + 'px' + (ratio ? ' · ' + ratioLabel(ratio) : '') +
+        (format === 'jpeg' && targetKB ? ' · 목표 ' + targetKB + 'KB' : '');
+
+      var cmp = $('batch-compare');
+      cmp.textContent = '';
+      var s1 = document.createElement('span'); s1.textContent = '원본 합계 ';
+      var b1 = document.createElement('b'); b1.textContent = fmtSize(origTotal).str;
+      var s2 = document.createElement('span'); s2.textContent = ' → ';
+      var b2 = document.createElement('b'); b2.textContent = fmtSize(outTotal).str;
+      cmp.appendChild(s1); cmp.appendChild(b1); cmp.appendChild(s2); cmp.appendChild(b2);
+      if (origTotal > 0) {
+        var pct = Math.round((1 - outTotal / origTotal) * 100);
+        var tag = document.createElement('span');
+        tag.className = 'tag' + (pct > 0 ? ' good' : '');
+        tag.textContent = pct > 0 ? (pct + '% 절감') : (pct === 0 ? '원본과 비슷' : '원본보다 큼');
+        cmp.appendChild(tag);
+      }
+
+      renderBatchResults();
+      setBatchProgress(1, '완성: ' + n + '장 · ' + fmtSize(outTotal).str);
+      toast(n + '장을 변환했습니다');
+    } catch (err) {
+      console.error(err);
+      $('batch-status').textContent = '';
+      $('batch-progress-wrap').hidden = true;
+      toast('변환 중 문제가 생겼습니다');
+    } finally {
+      batchBusy = false;
+      updateBatchGo();
+    }
+  }
+
+  function ratioLabel(r) {
+    if (Math.abs(r - 1) < 0.01) return '1:1';
+    if (Math.abs(r - 1.333333) < 0.01) return '4:3';
+    if (Math.abs(r - 0.75) < 0.01) return '3:4';
+    if (Math.abs(r - 1.777778) < 0.01) return '16:9';
+    if (Math.abs(r - 1.5) < 0.01) return '3:2';
+    if (Math.abs(r - 0.777778) < 0.01) return '35:45';
+    return r + '';
+  }
+
+  function renderBatchResults() {
+    var list = $('batch-results');
+    list.textContent = '';
+    batchResults.forEach(function (r, idx) {
+      var row = document.createElement('div');
+      row.className = 'file-row';
+      row.dataset.idx = String(idx);
+
+      var thumb = document.createElement('div');
+      thumb.className = 'thumb';
+      var img = document.createElement('img');
+      img.src = r.thumb; img.alt = '';
+      thumb.appendChild(img);
+      row.appendChild(thumb);
+
+      var meta = document.createElement('div');
+      meta.className = 'file-meta';
+      var nm = document.createElement('strong');
+      nm.className = 'file-name'; nm.textContent = r.name;
+      var sub = document.createElement('span');
+      sub.className = 'file-sub';
+      sub.textContent = fmtSize(r.origSize).str + ' → ' + fmtSize(r.blob.size).str + ' · ' + r.w + '×' + r.h;
+      meta.appendChild(nm); meta.appendChild(sub);
+      row.appendChild(meta);
+
+      var acts = document.createElement('div');
+      acts.className = 'file-actions';
+      acts.appendChild(makeToolBtn('save', '저장', false));
+      row.appendChild(acts);
+
+      list.appendChild(row);
+    });
+    $('batch-result').hidden = !batchResults.length;
+  }
+
+  $('batch-results').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act="save"]') : null;
+    if (!btn) return;
+    var row = btn.closest('.file-row');
+    if (!row) return;
+    var r = batchResults[Number(row.dataset.idx)];
+    if (!r) return;
+    saveBlob(r.blob, r.name);
+    toast(r.name + ' 저장');
+  });
+
+  $('batch-go').addEventListener('click', convertAllBatch);
+
+  // ---------- ZIP (무압축 저장 방식, 순수 JS) ----------
+  var CRC_TABLE = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(u8) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function makeZip(entries) {
+    var enc = new TextEncoder();
+    var parts = [], central = [], offset = 0;
+    var now = new Date();
+    var time = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+    var date = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+    entries.forEach(function (e) {
+      var name = enc.encode(e.name);
+      var data = e.data;
+      var crc = crc32(data);
+      var size = data.length;
+
+      var lh = new Uint8Array(30 + name.length);
+      var dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true);
+      dv.setUint16(6, 0x0800, true);
+      dv.setUint16(8, 0, true);
+      dv.setUint16(10, time, true);
+      dv.setUint16(12, date, true);
+      dv.setUint32(14, crc, true);
+      dv.setUint32(18, size, true);
+      dv.setUint32(22, size, true);
+      dv.setUint16(26, name.length, true);
+      dv.setUint16(28, 0, true);
+      lh.set(name, 30);
+      parts.push(lh, data);
+
+      var ch = new Uint8Array(46 + name.length);
+      var cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, time, true);
+      cv.setUint16(14, date, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, name.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(name, 46);
+      central.push(ch);
+
+      offset += lh.length + data.length;
+    });
+
+    var centralSize = 0;
+    central.forEach(function (c) { centralSize += c.length; });
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+
+    return new Blob(parts.concat(central, [eocd]), { type: 'application/zip' });
+  }
+
+  $('batch-zip-btn').addEventListener('click', async function () {
+    if (!batchResults.length || batchBusy) return;
+    var btn = this;
+    btn.disabled = true;
+    try {
+      var entries = [];
+      for (var i = 0; i < batchResults.length; i++) {
+        var r = batchResults[i];
+        var buf = await r.blob.arrayBuffer();
+        entries.push({ name: r.name, data: new Uint8Array(buf) });
+      }
+      var zip = makeZip(entries);
+      saveBlob(zip, '이미지변환_' + dateStamp() + '.zip');
+      toast('ZIP 파일을 만들었습니다 · ' + fmtSize(zip.size).str);
+    } catch (err) {
+      console.error(err);
+      toast('ZIP을 만드는 중 문제가 생겼습니다');
+    }
+    btn.disabled = false;
+  });
+
+  // ======================================================================
+  //  리사이즈 / 초기화
+  // ======================================================================
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (document.body.dataset.tab === 'sign') {
+        ensurePadSize();
+        renderEditor();
+      }
+    }, 120);
+  });
+
+  function init() {
+    syncPdfLabels();
+    syncBatchLabels();
+    updateStageUI();
+    updateStampPreview();
+    updatePadButtons();
+    renderPdfList();
+    renderBatchList();
+    setTab('pdf');
+  }
+  init();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>개인회생·파산 변제금 계산기</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --track: #C9CFD7;
+    --amber: #8A5A00;
+    --warn-bg: #FFF4DC;
+    --red: #B93327;
+    --rule: #E4E7EC;
+    --r-card: 20px;
+    --r-part: 12px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --track: #363A43;
+      --amber: #E7B45C;
+      --warn-bg: #3A2E16;
+      --red: #F08A7E;
+      --rule: rgb(255 255 255 / .13);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  body.tab-guide { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button {
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: transform .12s ease-out, background .15s ease-out, color .15s ease-out, opacity .15s ease-out;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { cursor: default; }
+  button:focus-visible, a:focus-visible, .seg-opt input:focus-visible + span { outline: 2px solid var(--key); outline-offset: 2px; }
+  a { color: inherit; }
+
+  .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 16px 16px 20px; }
+
+  /* ---------- header ---------- */
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin-bottom: 12px; }
+  .brand { flex: 1 1 190px; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
+  .brand .sub { margin: 3px 0 0; font-size: 12.5px; color: var(--quiet); }
+  .top-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+  .btn-quiet { height: 44px; padding: 0 14px; border-radius: var(--r-part); background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .btn-quiet.armed { background: var(--key); color: var(--on-key); }
+  .btn-key-sm { height: 44px; padding: 0 14px; border-radius: var(--r-part); background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+  /* ---------- top tabs ---------- */
+  .doc-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 10px; max-width: 620px; }
+  .doc-tab { height: 46px; min-width: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; letter-spacing: -.01em; }
+  .doc-tab[aria-selected="true"] { background: var(--key); color: var(--on-key); }
+  .doc-tab-ico { font-size: 15px; line-height: 1; }
+  @media (min-width: 440px) {
+    .doc-tab { font-size: 14px; gap: 6px; }
+  }
+  @media (min-width: 1000px) {
+    .doc-tab { font-size: 15px; }
+  }
+
+  /* ---------- mobile view toggle ---------- */
+  .view-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 12px; max-width: 620px; }
+  .view-btn { height: 44px; border-radius: 999px; font-size: 13.5px; font-weight: 800; color: var(--quiet); }
+  .view-btn[aria-pressed="true"] { background: var(--fill); color: var(--text); }
+  body.tab-guide .view-toggle { display: none; }
+
+  /* ---------- layout ---------- */
+  .layout { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .col-form, .col-result { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .guide-col { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 880px; min-width: 0; }
+
+  @media (max-width: 999px) {
+    body.view-form .col-result { display: none; }
+    body.view-result .col-form { display: none; }
+  }
+  @media (min-width: 1000px) {
+    body { padding-bottom: 24px; }
+    .wrap { padding: 22px 24px 24px; }
+    .brand h1 { font-size: 24px; }
+    .doc-tabs { max-width: 560px; }
+    .doc-tab { cursor: pointer; }
+    .view-toggle { display: none; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 440px); gap: 20px; align-items: start; }
+    .col-result { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 2px; }
+  }
+
+  /* ---------- cards ---------- */
+  .card { background: var(--card); border-radius: var(--r-card); padding: 16px; min-width: 0; }
+  .card-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; text-wrap: balance; }
+  .card-sub { margin: 4px 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+  .card-sub.small { margin: 2px 0 8px; }
+  .card-title .opt { font-size: 12px; font-weight: 500; color: var(--quiet); }
+  .opt { font-weight: 600; font-size: 12px; color: var(--quiet); }
+  .note { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+
+  /* ---------- checklist ---------- */
+  .checklist { display: flex; flex-direction: column; gap: 2px; }
+  .check-grid { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 520px) {
+    .check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
+  }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 9px 2px; cursor: pointer; user-select: none; -webkit-user-select: none; transition: transform .12s ease-out; }
+  .check-item:active { transform: scale(.985); }
+  .check-item input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .check-box { flex: 0 0 auto; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px; border: 1.5px solid var(--quiet); display: grid; place-items: center; transition: background .15s ease-out, border-color .15s ease-out; }
+  .check-box::after { content: ''; width: 11px; height: 6px; margin-top: -3px; border-left: 2px solid var(--on-key); border-bottom: 2px solid var(--on-key); transform: rotate(-45deg) scale(0); transition: transform .15s ease-out; }
+  .check-item input:checked + .check-box { background: var(--key); border-color: var(--key); }
+  .check-item input:checked + .check-box::after { transform: rotate(-45deg) scale(1); }
+  .check-item input:focus-visible + .check-box { outline: 2px solid var(--key); outline-offset: 2px; }
+  .check-text { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.5; }
+  .check-desc { display: block; margin-top: 2px; font-size: 12px; line-height: 1.45; font-weight: 500; color: var(--quiet); }
+  .check-item input:checked + .check-box + .check-text { color: var(--quiet); }
+
+  /* ---------- fields ---------- */
+  .fields { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .fields.tight { gap: 10px; }
+  @media (min-width: 620px) {
+    .fields.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field.span-2 { grid-column: 1 / -1; }
+  .field label, .field .field-label { font-size: 13.5px; font-weight: 700; line-height: 1.4; }
+  .field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .link-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; font-size: 12.5px; font-weight: 700; color: var(--quiet); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  .control { display: block; width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; border: 0; border-radius: var(--r-part); background: var(--fill); color: var(--text); font-size: 15px; font-weight: 500; line-height: 1.45; outline: none; -webkit-appearance: none; appearance: none; }
+  .control::placeholder { color: var(--faint); font-weight: 400; }
+  .control:focus { box-shadow: 0 0 0 2px var(--key); }
+  .control:disabled { opacity: .45; }
+  select.control {
+    padding-right: 36px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--quiet) 50%), linear-gradient(135deg, var(--quiet) 50%, transparent 50%);
+    background-position: calc(100% - 19px) 50%, calc(100% - 14px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    background-origin: border-box;
+  }
+  .range { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--key); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--fill); font-size: 13px; font-weight: 700; color: var(--text); }
+  .chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+
+  .subblock { margin-top: 14px; }
+  .subblock-head { margin: 0 0 8px; font-size: 13px; font-weight: 800; }
+
+  .info-box { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-part); background: var(--fill); font-size: 13px; line-height: 1.55; }
+  .info-box b { font-weight: 800; }
+  .info-box .ib-sub { display: block; margin-top: 3px; font-size: 12px; line-height: 1.5; color: var(--quiet); }
+  .field .info-box { margin-top: 0; }
+
+  .warn-box { margin: 10px 0 0; padding: 11px 12px; border-radius: var(--r-part); background: var(--warn-bg); color: var(--amber); font-size: 13px; font-weight: 600; line-height: 1.55; }
+  .warn-box p { margin: 0; }
+  .warn-box p + p { margin-top: 4px; }
+
+  /* ---------- summary tiles & calc list ---------- */
+  .verdict-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 0; }
+  .verdict-tag { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 14.5px; font-weight: 800; line-height: 1.3; }
+  .verdict-tag.muted { background: var(--fill); color: var(--quiet); }
+  .verdict-tag.caution { background: var(--warn-bg); color: var(--amber); }
+
+  .sum-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .sum-tile { padding: 12px 14px; border-radius: var(--r-part); background: var(--fill); min-width: 0; }
+  .sum-tile.wide { grid-column: 1 / -1; }
+  .sum-tile.accent { background: var(--key); color: var(--on-key); }
+  .sum-label { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+  .sum-label em { font-style: normal; opacity: .85; }
+  .sum-tile.accent .sum-label { color: var(--on-key); opacity: .82; }
+  .sum-value { display: block; margin-top: 2px; font-size: 18px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; }
+  .sum-value.range { font-size: 16.5px; }
+  .sum-value.sm { font-size: 15px; line-height: 1.42; }
+  .sum-sub { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.5; color: var(--quiet); }
+  .sum-tile.accent .sum-sub { color: var(--on-key); opacity: .82; }
+  .calc-list { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .calc-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; line-height: 1.5; }
+  .calc-list li + li { padding-top: 6px; border-top: 1px solid var(--rule); }
+  .calc-list .k { color: var(--quiet); min-width: 0; }
+  .calc-list .k small { display: block; font-size: 11.5px; line-height: 1.45; }
+  .calc-list .v { font-weight: 700; text-align: right; white-space: nowrap; }
+  .calc-list li.big .v { font-size: 15px; }
+  .calc-list li.minus .v { color: var(--red); }
+  .calc-list li.total { border-top: 2px solid var(--text); padding-top: 8px; margin-top: 2px; }
+  .calc-list li.total .k { color: var(--text); font-weight: 800; }
+  .calc-list li.na .v { color: var(--quiet); font-weight: 600; white-space: normal; text-align: right; }
+
+  .basis-block { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .basis-block:first-of-type { margin-top: 4px; padding-top: 0; border-top: 0; }
+  .basis-h { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; }
+
+  /* ---------- segmented ---------- */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-part); background: var(--fill); }
+  .seg.seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .seg.seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .seg-opt { position: relative; display: block; cursor: pointer; min-width: 0; }
+  .seg-opt input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .seg-opt span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 6px; border-radius: 9px; font-size: 13.5px; font-weight: 700; color: var(--quiet); text-align: center; line-height: 1.3; transition: background .15s ease-out, color .15s ease-out; }
+  .seg.seg-3 .seg-opt span { font-size: 12.5px; padding: 4px; }
+  .seg.seg-4 .seg-opt span { font-size: 12.5px; padding: 4px 2px; }
+  .seg-opt input:checked + span { background: var(--key); color: var(--on-key); }
+
+  /* ---------- steps ---------- */
+  .steps { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 12px; }
+  .steps li { position: relative; padding-left: 34px; font-size: 13px; line-height: 1.62; }
+  .steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--key); color: var(--on-key); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; line-height: 1; }
+  .steps b { display: block; font-size: 14px; font-weight: 800; line-height: 1.45; }
+
+  /* ---------- guide list ---------- */
+  .guide-list { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .guide-list li { position: relative; padding-left: 11px; font-size: 12.5px; line-height: 1.55; }
+  .guide-list li::before { content: ''; position: absolute; left: 1px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--quiet); }
+  .guide-list li b { font-weight: 800; }
+  .guide-progress { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .guide-progress.done { color: var(--text); }
+
+  details.faq { border-top: 1px solid var(--rule); }
+  details.faq:first-of-type { border-top: 0; }
+  details.faq summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 44px; padding: 12px 2px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 800; letter-spacing: -.01em; line-height: 1.45; }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after { content: '＋'; flex: 0 0 auto; font-size: 17px; font-weight: 600; color: var(--quiet); line-height: 1.2; }
+  details.faq[open] summary::after { content: '－'; }
+  .faq-body { padding: 0 2px 14px; font-size: 13px; line-height: 1.68; }
+  .faq-body p { margin: 0 0 8px; }
+  .faq-body ul { margin: 0 0 8px; padding-left: 18px; }
+  .faq-body li { margin-bottom: 4px; }
+  .faq-body strong { font-weight: 800; }
+  .faq-body .law { font-size: 12px; color: var(--quiet); }
+  .faq-body .mini-table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 12.5px; }
+  .faq-body .mini-table th, .faq-body .mini-table td { border: 1px solid var(--rule); padding: 5px 7px; text-align: left; }
+  .faq-body .mini-table th { background: var(--fill); font-weight: 700; }
+
+  /* ---------- actions ---------- */
+  .btn-primary { width: 100%; max-width: 560px; height: 50px; border-radius: 14px; background: var(--key); color: var(--on-key); font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-doc { height: 46px; border-radius: var(--r-part); font-size: 13.5px; font-weight: 800; }
+  .btn-primary.btn-doc { max-width: none; }
+  .btn-secondary { display: flex; align-items: center; justify-content: center; height: 46px; padding: 0 12px; border-radius: var(--r-part); background: var(--fill); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; text-align: center; transition: transform .12s ease-out, background .15s ease-out; }
+  .btn-secondary:active { transform: scale(.97); }
+  .doc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+  /* ---------- footer ---------- */
+  .foot { margin: 16px 4px 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+  .foot p { margin: 0; }
+  .foot p.required { font-weight: 700; color: var(--text); }
+
+  /* ---------- bottom bar & toast ---------- */
+  .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: center; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--ground); }
+  .bottom-bar .btn-primary { flex: 1 1 auto; }
+  .btn-bottom-back { flex: 0 0 auto; height: 50px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 800; }
+  .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 50; max-width: calc(100% - 32px); padding: 11px 18px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 14px; font-weight: 600; text-align: center; opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .18s ease-out, transform .18s ease-out; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (min-width: 1000px) {
+    .bottom-bar { display: none; }
+    .toast { bottom: 24px; }
+  }
+  body.tab-guide .bottom-bar { display: none; }
+  body.tab-guide .toast { bottom: 24px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .001ms !important; }
+  }
+
+  /* ---------- print sheet ---------- */
+  .print-sheet { display: none; }
+  @page { size: A4; margin: 14mm 15mm 13mm 15mm; }
+  @media print {
+    html { color-scheme: light !important; }
+    html, body { background: #FFFFFF !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; }
+    body { padding-bottom: 0 !important; word-break: keep-all; overflow-wrap: break-word; }
+    body > *:not(#printSheet) { display: none !important; }
+    #printSheet {
+      display: block !important;
+      font-family: "Batang", "바탕", "Nanum Myeongjo", "Noto Serif KR", serif;
+      font-size: 10.5pt; font-weight: 400; line-height: 1.5; color: #000000; text-align: left;
+    }
+    #printSheet .pr-title { margin: 0 0 1.2mm; text-align: center; font-size: 18pt; font-weight: 700; letter-spacing: .2em; padding-left: .2em; line-height: 1.3; }
+    #printSheet .pr-date { margin: 0 0 3.5mm; text-align: center; font-size: 9pt; }
+    #printSheet .pr-h { margin: 3.5mm 0 1.2mm; font-size: 11.5pt; font-weight: 700; border-bottom: 1.2pt solid #000; padding-bottom: .8mm; break-after: avoid; page-break-after: avoid; }
+    #printSheet table { width: 100%; border-collapse: collapse; margin: 0 0 1.5mm; }
+    #printSheet th, #printSheet td { border: .6pt solid #000; padding: 1.2mm 2mm; font-size: 9.5pt; text-align: left; vertical-align: top; }
+    #printSheet th { width: 32%; font-weight: 700; }
+    #printSheet tr { break-inside: avoid; page-break-inside: avoid; }
+    #printSheet .pr-total td { font-weight: 700; }
+    #printSheet .pr-list { margin: 0 0 1.5mm; padding-left: 5mm; font-size: 9.5pt; }
+    #printSheet .pr-list li { margin-bottom: .8mm; }
+    #printSheet .pr-note { margin: 3mm 0 0; font-size: 8.5pt; line-height: 1.5; }
+  }
+</style>
+<style>
+/* hub back link */
+.hub-back{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;padding:5px 11px;border-radius:999px;background:var(--fill,rgba(127,127,127,.1));color:var(--quiet,#5F656D);font-size:12.5px;font-weight:600;text-decoration:none;line-height:1.2}
+.hub-back:hover{opacity:.72}
+.hub-back:focus-visible{outline:2px solid var(--text,#111);outline-offset:2px}
+</style>
+</head>
+<body class="view-form tab-calc">
+<div class="wrap">
+<a href="../" class="hub-back" aria-label="전체 앱 목록으로 돌아가기">← 전체 앱 목록으로 돌아가기</a>
+  <header class="top">
+    <div class="brand">
+      <h1>개인회생·파산 변제금 계산기</h1>
+      <p class="sub">개인회생·개인파산 자가진단, 예상 월 변제금·탕감률과 신청 절차·금지명령 가이드</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-key-sm" id="btn-example">예시 채우기</button>
+      <button type="button" class="btn-quiet" id="btn-reset">초기화</button>
+    </div>
+  </header>
+
+  <div class="doc-tabs" role="tablist" aria-label="화면 선택">
+    <button type="button" class="doc-tab" role="tab" id="tab-calc" data-tab="calc" aria-selected="true" aria-controls="panel-calc"><span class="doc-tab-ico" aria-hidden="true">🏦</span>회생·파산 진단</button>
+    <button type="button" class="doc-tab" role="tab" id="tab-guide" data-tab="guide" aria-selected="false" aria-controls="panel-guide"><span class="doc-tab-ico" aria-hidden="true">📋</span>절차·금지명령</button>
+  </div>
+
+  <div class="view-toggle" role="group" aria-label="화면 전환">
+    <button type="button" class="view-btn" data-view="form" aria-pressed="true">입력</button>
+    <button type="button" class="view-btn" data-view="result" aria-pressed="false">진단 결과</button>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PANEL 1 : 개인회생·파산 자가진단 & 변제금 계산                  -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
+    <div class="layout">
+      <div class="col-form">
+
+        <section class="card">
+          <h2 class="card-title">총 채무액 <span class="opt">(담보채무 · 무담보채무)</span></h2>
+          <p class="card-sub">개인회생은 신청 당시 담보부 채무 15억원, 무담보 채무 10억원 이하만 신청할 수 있습니다(채무자회생법 제579조 제1호).</p>
+          <div class="fields two">
+            <div class="field">
+              <label for="f-secured">담보채무 <span class="opt">(담보권이 설정된 채무)</span></label>
+              <input class="control" id="f-secured" data-field="debt.secured" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="없으면 비워두세요" value="0">
+              <p class="note" style="margin-top:0;">주택담보대출·근저당·전세권·질권 등 담보로 잡힌 채무 · 한도 15억원</p>
+            </div>
+            <div class="field">
+              <label for="f-unsecured">무담보채무 <span class="opt">(신용대출·카드·사채 등)</span></label>
+              <input class="control" id="f-unsecured" data-field="debt.unsecured" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 85,000,000" value="85,000,000">
+              <p class="note" style="margin-top:0;">신용대출·카드대금·현금서비스·대부업·개인 채무·보증채무 · 한도 10억원</p>
+            </div>
+          </div>
+          <div class="info-box" id="debt-info" aria-live="polite"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">보유 재산 <span class="opt">(청산가치)</span></h2>
+          <p class="card-sub">지금 파산하면 채권자가 배당받을 금액(청산가치)입니다. 개인회생은 총 변제금이 청산가치 이상이어야 인가됩니다.</p>
+          <div class="fields two">
+            <div class="field">
+              <label for="f-collateral">담보 제공 재산 시세 <span class="opt">(부동산·차량 등)</span></label>
+              <input class="control" id="f-collateral" data-field="asset.collateral" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="담보재산 없으면 비워두세요" value="0">
+              <p class="note" style="margin-top:0;">담보채무를 뺀 순자산(시세 − 담보채무)만 청산가치에 반영합니다.</p>
+            </div>
+            <div class="field">
+              <label for="f-deposit">임차보증금 <span class="opt">(돌려받을 금액)</span></label>
+              <input class="control" id="f-deposit" data-field="asset.deposit" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="없으면 비워두세요" value="0">
+              <p class="note" style="margin-top:0;">전·월세 보증금 중 실제로 반환받을 수 있는 금액</p>
+            </div>
+            <div class="field">
+              <label for="f-savings">예금·보험·주식 <span class="opt">(해약환급금·잔고)</span></label>
+              <input class="control" id="f-savings" data-field="asset.savings" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="없으면 비워두세요" value="3,000,000">
+              <p class="note" style="margin-top:0;">통장 잔액, 보험 해약환급금, 주식·코인 잔고, 퇴직금 등</p>
+            </div>
+            <div class="field">
+              <label for="f-car">차량 시세 <span class="opt">(담보로 잡히지 않은 차량)</span></label>
+              <input class="control" id="f-car" data-field="asset.car" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="없으면 비워두세요" value="8,000,000">
+              <p class="note" style="margin-top:0;">중고차 시세 기준 · 담보로 잡힌 차량은 ‘담보 제공 재산 시세’에 적으세요.</p>
+            </div>
+            <div class="field span-2">
+              <label for="f-other">기타 재산 <span class="opt">(담보 없는 부동산·사업재산 등)</span></label>
+              <input class="control" id="f-other" data-field="asset.other" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="없으면 비워두세요" value="0">
+              <p class="note" style="margin-top:0;">담보가 없는 부동산은 시세로 적습니다. 압류할 수 없는 재산·면제재산은 제외되거나 달라질 수 있습니다.</p>
+            </div>
+          </div>
+          <div class="info-box" id="asset-info" aria-live="polite"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">소득과 생계비 <span class="opt">(2026년 기준 중위소득 60%)</span></h2>
+          <p class="card-sub">예상 월 변제금은 월 평균 소득에서 법원이 인정하는 생계비를 뺀 가용소득입니다.</p>
+          <div class="fields two">
+            <div class="field">
+              <label for="f-incWork">월 평균 근로소득 <span class="opt">(세후)</span></label>
+              <input class="control" id="f-incWork" data-field="income.work" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 4,200,000" value="4,200,000">
+              <p class="note" style="margin-top:0;">급여·연금·아르바이트 등 정기적 수입(실수령액 기준)</p>
+            </div>
+            <div class="field">
+              <label for="f-incBiz">월 평균 사업소득 <span class="opt">(세후)</span></label>
+              <input class="control" id="f-incBiz" data-field="income.biz" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="없으면 비워두세요" value="0">
+              <p class="note" style="margin-top:0;">사업·임대·농업 등 소득(소득신고 유무와 무관)</p>
+            </div>
+            <div class="field">
+              <label for="f-family">부양가족 수 <span class="opt">(본인 포함)</span></label>
+              <select class="control" id="f-family" data-field="family.count" autocomplete="off">
+                <option value="1">1인 (본인)</option>
+                <option value="2" selected>2인 (본인 + 1)</option>
+                <option value="3">3인 (본인 + 2)</option>
+                <option value="4">4인 (본인 + 3)</option>
+                <option value="5">5인 (본인 + 4)</option>
+                <option value="6">6인 (본인 + 5)</option>
+                <option value="7">7인 이상</option>
+              </select>
+              <p class="note" style="margin-top:0;">소득 없는 배우자·미성년 자녀 등 실제로 부양하는 가족. 벌이가 있는 배우자는 제외합니다.</p>
+            </div>
+            <div class="field">
+              <label for="f-extraLiving">추가 생계비 <span class="opt">(월세·의료비·교육비 등)</span></label>
+              <input class="control" id="f-extraLiving" data-field="living.extra" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="없으면 비워두세요" value="150,000">
+              <p class="note" style="margin-top:0;">기본 생계비에 더해 법원이 인정하는 금액. 임대차계약서·영수증·진단서 등 소명이 필요합니다.</p>
+            </div>
+          </div>
+          <div class="info-box" id="income-info" aria-live="polite"></div>
+          <p class="note">기본 생계비는 개인회생절차개시신청 당시 기준 중위소득의 60%입니다(개인회생사건 처리지침 제7조 제2항, 보건복지부 고시 제2025-135호). 기본 생계비에 주거비·의료비 일부가 이미 포함된 것으로 보는 실무가 있어, 추가 생계비는 실제 인정 범위를 확인해 입력하세요.</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">최근 1년 내 신규 대출 · 투기성 채무 <span class="opt">(참고)</span></h2>
+          <p class="card-sub">최근 대출의 사용처와 도박·주식·코인 등 채무 비율은 청산가치 반영·보정·면책 심사에 영향을 줍니다. 금액을 넣으면 총 채무 대비 비율을 자동으로 계산합니다.</p>
+          <div class="fields two">
+            <div class="field">
+              <label for="f-recentLoan">최근 1년 내 신규 대출 <span class="opt">(잔액)</span></label>
+              <input class="control" id="f-recentLoan" data-field="recent.loan" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="없으면 비워두세요" value="15,000,000">
+              <p class="note" style="margin-top:0;">신청 전 1년 안에 새로 생긴 신용대출·카드론·현금서비스 등</p>
+            </div>
+            <div class="field">
+              <label for="f-specDebt">도박·주식·코인 등 채무 <span class="opt">(잔액)</span></label>
+              <input class="control" id="f-specDebt" data-field="recent.spec" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="없으면 비워두세요" value="0">
+              <p class="note" style="margin-top:0;">도박·경마·카지노·온라인 베팅, 주식·가상자산 투자로 생긴 대출·카드 채무</p>
+            </div>
+          </div>
+          <div class="info-box" id="risk-info" aria-live="polite"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">기준과 주의사항</h2>
+          <p class="card-sub">제목을 누르면 자세한 내용이 열립니다.</p>
+          <details class="faq">
+            <summary>생계비는 어떻게 정해지나요? (2026년 기준 중위소득 60%)</summary>
+            <div class="faq-body">
+              <p>법원은 개인회생 개시신청 당시 공표된 <strong>기준 중위소득의 60%</strong>를 기본 생계비로 봅니다(개인회생사건 처리지침 제7조 제2항). 2026년은 보건복지부 고시 제2025-135호가 적용됩니다.</p>
+              <table class="mini-table">
+                <tr><th>가구원 수</th><th>기준 중위소득(2026)</th><th>생계비 60%</th></tr>
+                <tr><td>1인</td><td>2,564,238원</td><td>1,538,543원</td></tr>
+                <tr><td>2인</td><td>4,199,292원</td><td>2,519,575원</td></tr>
+                <tr><td>3인</td><td>5,359,036원</td><td>3,215,422원</td></tr>
+                <tr><td>4인</td><td>6,494,738원</td><td>3,896,843원</td></tr>
+                <tr><td>5인</td><td>7,556,719원</td><td>4,534,031원</td></tr>
+                <tr><td>6인</td><td>8,555,952원</td><td>5,133,571원</td></tr>
+                <tr><td>7인 이상</td><td>9,515,150원</td><td>5,709,090원</td></tr>
+              </table>
+              <p>가구원 수는 주민등록상 세대원 수가 아니라 실제로 부양하는 가족을 셉니다. 소득이 있는 배우자, 따로 버는 성년 자녀는 피부양자가 아닙니다.</p>
+              <p>주거비·의료비·교육비·양육비 등은 소명하면 특별한 사정으로 추가 인정될 수 있습니다. 다만 기본 생계비 60%에 주거비·의료비 일부가 이미 포함된 것으로 보고 그 초과 부분만 추가 인정하는 실무가 있으므로, 실제 인정액은 관할 법원 기준과 소명 자료에 따라 달라집니다.</p>
+              <p class="law">근거: 채무자회생법 제579조 제4호, 개인회생사건 처리지침(재판예규 제1958호) 제7조 제2항, 보건복지부 고시 제2025-135호</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>청산가치 보장의 원칙 — 총 변제금이 재산보다 많아야 합니다</summary>
+            <div class="faq-body">
+              <p>변제계획이 인가되려면 <strong>인가결정일을 기준으로 평가한 총 변제액이 채무자가 파산할 때 배당받을 총액(청산가치)보다 적지 않아야</strong> 합니다(채무자회생법 제614조 제1항 제4호). 채권자가 동의한 경우에는 예외입니다.</p>
+              <ul>
+                <li><strong>청산가치</strong> = 보유 재산의 환가액에서 담보채무를 뺀 금액과 기타 재산. 압류할 수 없는 재산 등은 제외됩니다.</li>
+                <li><strong>현재가치 비교</strong>: 앞으로 나눠 낼 변제금은 현재가치로 할인해 비교합니다. 법원 작성례는 연 5%(월 5/12%) 할인 방식을 쓰므로, 36개월 총액이 청산가치를 근소하게 넘는 경우에도 실제 변제기간이 1~2개월 늘어날 수 있습니다.</li>
+                <li><strong>기간 연장</strong>: 36개월(3년) 기준으로 청산가치에 미달하면 변제기간을 최대 60개월(5년)까지 늘립니다(제611조 제5항 단서, 처리지침 제8조). 60개월로도 부족하면 재산 처분·추가 납입 등을 검토하거나 개인파산을 생각해야 합니다.</li>
+                <li><strong>이의가 있는 경우</strong>: 채권자·회생위원이 이의를 하면 가용소득 전부 투입, 최저변제액(총 채권 5천만원 미만은 5%, 이상은 3%+100만원, 총변제액 3천만원 초과하지 않는 범위) 요건도 함께 충족해야 합니다(제614조 제2항).</li>
+              </ul>
+              <p class="law">근거: 채무자회생법 제614조, 제611조 제5항, 개인회생사건 처리지침 제8조</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>변제기간 — 원칙 36개월, 최대 60개월</summary>
+            <div class="faq-body">
+              <p>변제기간은 변제개시일부터 <strong>3년(36개월)을 초과하지 않는 것이 원칙</strong>이고, 청산가치 보장 요건을 충족하기 위한 경우 등 특별한 사정이 있으면 <strong>5년(60개월)까지</strong> 정할 수 있습니다(제611조 제5항).</p>
+              <ul>
+                <li>처리지침은 변제기간 동안 가용소득의 전부를 투입해 원금을 먼저 변제하고 잔여금으로 이자를 갚는 것을 바람직한 방식으로 정합니다(제8조 제2항).</li>
+                <li>36개월 안에 원금을 전부 갚을 수 있으면 원금 완제 시점까지 기간을 단축할 수 있습니다(서울회생법원 실무준칙 제424호).</li>
+                <li>만 65세 이상, 장애 정도가 심한 장애인, 만 30세 미만 청년, 미성년 자녀 2명 이상 양육자, 한부모가족, 전세사기 피해자 등은 법원 재량에 따라 3년 미만으로 단축될 수 있습니다.</li>
+                <li>인가 후 소득·재산·가족 구성에 중대한 변화가 생기면 변제계획 변경을 신청할 수 있습니다(제619조).</li>
+              </ul>
+              <p class="law">근거: 채무자회생법 제611조 제5항, 제614조, 제619조, 개인회생사건 처리지침 제8조</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>예상 탕감률과 예상 탕감액은 어떻게 계산하나요?</summary>
+            <div class="faq-body">
+              <p>이 계산기의 <strong>예상 탕감액 = 총 채무액 − 예상 총 변제금(예상 월 변제금 × 변제기간)</strong>, <strong>탕감률 = 예상 탕감액 ÷ 총 채무액</strong>입니다. 실제 면책되는 금액은 채권별 이자·우선순위·배당 순서에 따라 달라지므로 참고치로 보세요.</p>
+              <ul>
+                <li>담보채무는 담보재산에서 우선 변제되는 별제권이라 탕감 대상이 되기 어렵고, 실제 탕감은 주로 무담보채무에서 발생합니다.</li>
+                <li>변제계획은 가용소득 전부를 변제에 투입하는 것을 전제로 하므로, 소득이 늘면 변제금·탕감률이 달라질 수 있습니다.</li>
+                <li>예상 총 변제금이 총 채무액 이상이면 원금 전액 변제로 탕감은 없습니다.</li>
+              </ul>
+              <p class="law">근거: 채무자회생법 제611조, 제614조 제2항 제2호, 제625조</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>채무 한도 — 무담보 10억원 · 담보 15억원</summary>
+            <div class="faq-body">
+              <p>개인회생절차 개시신청 당시 <strong>담보된 개인회생채권은 15억원 이하, 그 외의 개인회생채권은 10억원 이하</strong>여야 합니다(채무자회생법 제579조 제1호).</p>
+              <ul>
+                <li>한도를 넘으면 개인회생 대신 <strong>일반회생</strong>을 검토합니다. 일반회생은 채무 한도가 없지만 권리변경을 위해 채권자 결의(동의)가 필요합니다.</li>
+                <li>개인파산에는 채무 한도가 없습니다.</li>
+                <li>개인회생 신청자격에는 지급불능(또는 그럴 염려)과 계속적·반복적 소득도 함께 요구됩니다.</li>
+              </ul>
+              <p class="law">근거: 채무자회생법 제579조 제1호, 제580조</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>최근 대출·도박·주식/코인 채무는 어떻게 취급되나요?</summary>
+            <div class="faq-body">
+              <p><strong>최근 1년 내 신규 대출</strong>: 신청 전 1년 안에 생긴 채무를 ‘최근 채무’로 보고 사용처를 소명하게 합니다. 대법원은 신청 전 1년 대출이 전체 채무의 약 80%여도 상당 부분이 기존 빚 상환에 쓰였다면 그 이유만으로 기각할 수 없다고 봤습니다(대법원 2013. 3. 15. 자 2013마101 결정). 다만 사용처가 불확실하거나 도박·낭비 등 불성실한 사용으로 판단되면 그 금액을 청산가치에 반영하거나 신청이 성실하지 않은 때로 보아 기각할 수 있습니다(제595조 제7호).</p>
+              <p><strong>도박·주식·코인 채무</strong>: 개인회생의 면책불허가 사유는 악의로 채권자목록에 빠뜨린 채권과 법정 의무 불이행 두 가지뿐이어서(제624조 제3항), 도박·낭비 자체가 곧바로 면책불허가 사유는 아닙니다. 주식·가상화폐 투자 손실금은 원칙적으로 청산가치 산정에 반영하지 않습니다(서울회생법원 실무준칙 제408호. 투자 실패를 가장해 재산을 숨긴 경우는 예외). 다만 남아 있는 주식·코인·예수금은 재산으로 반영되고, 거래내역·잔고증명·매도대금 사용처를 소명해야 합니다.</p>
+              <p><strong>개인파산</strong>에는 과다한 낭비·도박 그 밖의 사행행위로 현저히 재산을 감소시켰거나 과대한 채무를 부담한 사실이 있으면 면책불허가 사유가 됩니다(제564조 제1항 제6호). 다만 법원은 파산에 이르게 된 경위 등을 고려해 면책을 허가할 수 있습니다(재량면책, 제564조 제2항).</p>
+              <p class="law">근거: 채무자회생법 제564조, 제595조 제7호, 제624조 제3항, 서울회생법원 실무준칙 제408호</p>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <div class="col-result">
+        <section class="card result-hero">
+          <h2 class="card-title">자가진단 결과</h2>
+          <p class="card-sub" id="hero-sub">입력 내용이 바뀌면 바로 계산됩니다.</p>
+          <div class="verdict-line">
+            <span class="verdict-tag" id="res-verdict">입력 필요</span>
+          </div>
+          <div class="sum-grid">
+            <div class="sum-tile wide accent">
+              <span class="sum-label">예상 월 변제금 <em>(가용소득)</em></span>
+              <span class="sum-value" id="res-monthly">—</span>
+              <span class="sum-sub" id="res-monthly-sub"></span>
+            </div>
+            <div class="sum-tile">
+              <span class="sum-label">총 변제기간 <em>(원칙 36개월)</em></span>
+              <span class="sum-value" id="res-period">—</span>
+              <span class="sum-sub" id="res-period-sub"></span>
+            </div>
+            <div class="sum-tile">
+              <span class="sum-label">예상 탕감률</span>
+              <span class="sum-value" id="res-rate">—</span>
+              <span class="sum-sub" id="res-rate-sub"></span>
+            </div>
+            <div class="sum-tile wide">
+              <span class="sum-label">예상 총 변제금 <em>· 청산가치 대비</em></span>
+              <span class="sum-value sm" id="res-total">—</span>
+              <span class="sum-sub" id="res-total-sub"></span>
+            </div>
+          </div>
+          <div class="doc-actions">
+            <button type="button" class="btn-primary btn-doc" id="btn-copy-calc">요약 복사</button>
+            <button type="button" class="btn-secondary btn-doc btn-print" id="btn-print-calc">🖨️ 인쇄·PDF</button>
+          </div>
+          <div class="warn-box" id="calc-warn" role="alert" hidden></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">항목별 산출 내역</h2>
+          <div class="basis-block">
+            <h3 class="basis-h">채무 한도 진단 <span class="opt">채무자회생법 제579조 제1호</span></h3>
+            <ul class="calc-list" id="list-limit"></ul>
+            <p class="note" id="limit-note"></p>
+          </div>
+          <div class="basis-block">
+            <h3 class="basis-h">월 변제금 (가용소득) <span class="opt">소득 − 인정 생계비</span></h3>
+            <ul class="calc-list" id="list-avail"></ul>
+            <p class="note" id="avail-note"></p>
+          </div>
+          <div class="basis-block">
+            <h3 class="basis-h">청산가치 보장 검증 <span class="opt">제614조 제1항 제4호</span></h3>
+            <ul class="calc-list" id="list-liq"></ul>
+            <p class="note" id="liq-note"></p>
+          </div>
+          <div class="basis-block">
+            <h3 class="basis-h">변제기간 · 예상 탕감 <span class="opt">제611조 제5항</span></h3>
+            <ul class="calc-list" id="list-plan"></ul>
+            <p class="note" id="plan-note"></p>
+          </div>
+          <div class="basis-block">
+            <h3 class="basis-h">최근 채무 · 투기성 채무 참고 <span class="opt">사용처 소명 · 면책 심사</span></h3>
+            <ul class="calc-list" id="list-risk"></ul>
+            <p class="note" id="risk-note"></p>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">개인회생 vs 개인파산 한눈에 비교</h2>
+          <ul class="guide-list">
+            <li><b>채무 한도</b> — 개인회생: 담보 15억 · 무담보 10억원 이하 / 개인파산: 한도 없음</li>
+            <li><b>소득 요건</b> — 개인회생: 계속적·반복적 소득 필요 / 개인파산: 소득 없어도 신청 가능</li>
+            <li><b>재산 처리</b> — 개인회생: 보유 재산은 청산가치 이상 변제로 보장하고 재산 유지 가능 / 개인파산: 재산을 환가해 배당(압류금지·면제재산 제외)</li>
+            <li><b>변제 부담</b> — 개인회생: 36개월(최대 60개월) 가용소득 변제 / 개인파산: 재산 정리 후 면책 심사</li>
+            <li><b>도박·낭비</b> — 개인회생: 면책불허가 사유 아님(청산가치 반영·기각 사유는 별도) / 개인파산: 면책불허가 사유(제564조 제1항 제6호), 재량면책 가능</li>
+            <li><b>면책</b> — 개인회생: 변제 완료 후 면책(제624조) / 개인파산: 면책 확정 시 당연복권</li>
+            <li><b>절차 남용</b> — 개인회생·일반회생으로 충분히 회생을 도모할 수 있는데 개인파산을 신청하면 절차 남용으로 각하될 수 있습니다.</li>
+          </ul>
+          <div class="info-box"><b>상담·준비 자료</b><span class="ib-sub">채권자목록·부채증명원, 재산목록(예금·보험·차량·부동산), 최근 1년 통장·카드 이용내역, 소득증명서, 최근 대출 사용처 소명표</span></div>
+        </section>
+      </div>
+
+      <footer class="foot">
+        <p>2026년 기준 중위소득 60%(보건복지부 고시 제2025-135호)와 채무자 회생 및 파산에 관한 법률을 바탕으로 한 참고용 자가진단·시뮬레이션입니다. 실제 변제계획 인가·면책 여부와 변제금은 법원의 심사, 관할 법원 실무, 구체적 재산·소득·채무에 따라 달라집니다.</p>
+        <p>이 페이지는 변호사 상담을 대신하지 않는 참고용 계산 도구입니다.</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PANEL 2 : 회생·파산 신청 절차 & 금지명령 가이드                 -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <div class="guide-col">
+      <section class="card">
+        <h2 class="card-title">개인회생 신청 절차 6단계</h2>
+        <p class="card-sub">개시신청과 함께 중지·금지명령을 신청해 추심과 압류를 먼저 멈추는 것이 실무의 출발점입니다.</p>
+        <ol class="steps">
+          <li><b>신청 전 준비 — 채무·재산·소득 정리</b>채권자목록·재산목록·소득 자료를 만들고, 최근 1년 통장·카드 이용내역과 대출 사용처 소명표를 준비합니다. 인지대·송달료 납부 방법과 관할 회생법원(주소지 관할)을 확인하세요.</li>
+          <li><b>개인회생절차 개시신청 + 중지·금지명령 신청</b>개인회생절차개시신청서, 재산목록, 개인회생채권자목록, 채무자의 수입 및 지출에 관한 목록, 진술서, 변제계획안 등을 냅니다(제579조, 제589조). 같은 날 <strong>중지·금지명령 신청서</strong>를 함께 내는 것이 보통입니다(제593조 제1항).</li>
+          <li><b>중지·금지명령 결정 — 추심·압류 중단</b>법원이 필요하다고 인정하면 개시 여부를 결정할 때까지 강제집행·가압류·담보권 경매·변제 요구 등을 중지하거나 금지합니다(제593조 제1항). 특별한 사정이 없으면 신청서 접수일부터 <strong>3일 이내</strong>에 발령 여부를 정하는 법원 실무준칙이 있습니다(부산회생법원 실무준칙 제403호). 효력은 결정서가 송달된 때부터 생깁니다(제46조 제2항 준용).</li>
+          <li><b>개시 여부 결정 — 신청일부터 1개월 이내</b>법원은 개인회생절차개시신청일부터 1개월 이내에 개시 여부를 결정합니다(제596조 제1항). 보정명령이 오면 기한 안에 자료를 보완합니다. 개시결정이 나면 채권자목록에 적은 채권의 강제집행·변제 요구 등이 중지·금지되고(제600조 제1항), 담보권 실행 경매도 인가결정일 또는 폐지결정 확정일 중 먼저 오는 날까지 중지·금지됩니다(제600조 제2항).</li>
+          <li><b>변제계획 심사·인가</b>채권자·회생위원의 이의와 법원 심사를 거쳐 변제계획을 인가합니다(제614조). 인가결정이 나면 중지·금지되었던 강제집행·가압류·가처분은 효력을 잃고(제615조 제3항), 인가일부터 1개월 내에 변제를 시작합니다(제611조 제4항).</li>
+          <li><b>변제 완료 → 면책</b>36개월(최대 60개월) 동안 변제계획을 이행하면 법원이 면책 결정을 합니다(제624조 제1항). 악의로 채권자목록에 빠뜨린 채권이 있거나 법정 의무를 이행하지 않으면 면책이 허가되지 않을 수 있습니다(같은 조 제3항).</li>
+        </ol>
+        <div class="info-box"><b>신청 창구</b><span class="ib-sub">대한민국 법원 전자소송포털(PC·모바일) 또는 관할 회생법원·지방법원 접수계. 인지대·송달료는 채권자 수와 사건 진행 회차에 따라 달라지므로 접수 전에 법원 안내를 확인하세요.</span></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">개인파산·면책 신청 절차 5단계</h2>
+        <p class="card-sub">개인파산은 보통 파산신청과 면책신청을 함께 합니다. 채무자가 반대 의사를 표시하지 않으면 신청과 동시에 면책신청을 한 것으로 봅니다(제556조 제3항).</p>
+        <ol class="steps">
+          <li><b>파산·면책 동시신청</b>파산신청서, 채권자목록, 재산목록, 채무자의 수입 및 지출에 관한 목록, 진술서(현재의 생활상황 포함), 가족관계증명서·주민등록등본 등을 주소지 관할 지방법원 본원(서울은 서울회생법원)에 냅니다(제302조, 같은 법 규칙 제72조).</li>
+          <li><b>파산선고·파산관재인 선임</b>지급할 수 없는 상태(지급불능)이면 법원이 파산을 선고합니다(제305조). 특별한 사정이 없으면 파산신청일부터 30일 이내에 파산 여부를 결정합니다(개인파산 및 면책신청사건의 처리에 관한 예규 제3조). 법원은 파산관재인을 선임하고 채권신고 기간(파산선고일부터 2주~3개월)을 정합니다(제312조). 재산이 절차 비용에도 부족하면 파산선고와 동시에 절차를 폐지할 수 있습니다(제317조).</li>
+          <li><b>채권신고·재산 조사·배당</b>파산관재인이 재산을 조사·환가해 배당합니다. 면제재산(생활에 필요한 6개월 생계비 등)은 파산선고 후 14일 이내에 면제재산결정신청을 할 수 있습니다(제383조).</li>
+          <li><b>면책 심리 — 면책심문기일 또는 이의기간</b>법원은 파산선고일부터 60일 이내의 날짜로 면책심문기일 또는 이의기간을 정합니다(같은 예규 제3조 제2항). 채권자의 이의가 있으면 의견청취기일을 거칩니다.</li>
+          <li><b>면책허가 결정·복권</b>면책불허가 사유가 없으면 면책을 허가하고(제564조 제1항), 면책이 확정되면 당연히 복권됩니다. 신청부터 면책 결정까지는 통상 6~8개월이 걸린다고 법원이 안내하고 있습니다.</li>
+        </ol>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">금지명령·중지명령 — 추심·압류는 언제 멈추나</h2>
+        <p class="card-sub">두 명령 모두 채무자회생법 제593조 제1항에 근거하며, 개인회생 개시신청에 대한 결정이 있을 때까지 효력이 있습니다.</p>
+        <ul class="guide-list">
+          <li><b>금지명령</b> — 아직 시작되지 않은 강제집행·가압류·가처분, 담보권 설정이나 담보권 실행을 위한 경매, 개인회생채권을 변제받거나 변제를 요구하는 일체의 행위를 하지 못하게 막는 결정입니다. 채권자의 소송 제기까지 막지는 못합니다(제593조 제1항 제4호 단서).</li>
+          <li><b>중지명령</b> — 이미 진행 중인 강제집행·가압류·가처분, 담보권 실행 경매, 국세·지방세 체납처분을 그 상태에서 멈추게 하는 결정입니다. 결정 정본을 집행법원에 제출해야 실제로 멈춥니다.</li>
+          <li><b>이미 나간 급여 압류·전부명령</b> — 금지명령만으로는 저절로 중지되지 않는다고 대법원은 판시했습니다(대법원 2017. 11. 29. 선고 2017다201538 판결). 이미 압류가 있다면 그 채권자와 집행 절차를 적어 <b>중지명령</b>을 따로 신청하세요.</li>
+          <li><b>발령 시점</b> — 법률에 일수 규정은 없지만, 부산회생법원 실무준칙 제403호는 특별한 사정이 없으면 신청서 접수일부터 3일 이내에 발령 여부를 결정한다고 정합니다. 인지액·송달료를 내지 않으면 이 기간이 적용되지 않고, 과거 신청 이력 등으로 절차 남용이 의심되면 발령되지 않을 수 있습니다.</li>
+          <li><b>효력 발생</b> — 결정서가 채무자(과 채권자)에게 송달된 때부터 효력이 생기므로, 결정 직후에도 채권자의 연락이 며칠 더 올 수 있습니다(제593조 제5항, 제46조 제2항).</li>
+          <li><b>개시결정 이후</b> — 개시결정으로 채권자목록에 적은 채권의 강제집행·변제 요구 등이 법률상 중지·금지되고(제600조 제1항), 담보권 실행 경매도 변제계획 인가일 또는 폐지결정 확정일 중 먼저 오는 날까지 중지됩니다(같은 조 제2항).</li>
+          <li><b>변제계획 인가 이후</b> — 중지·금지되었던 강제집행·가압류·가처분은 효력을 잃습니다(제615조 제3항).</li>
+          <li><b>주의</b> — 개시신청이 기각되면 중지된 절차는 다시 진행됩니다(제593조 제3항). 금지·중지명령을 받은 뒤에는 법원 허가 없이 개인회생 신청을 취하할 수 없습니다(제594조).</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">준비 서류 체크리스트</h2>
+        <p class="card-sub">항목을 누르면 체크가 저장됩니다. 관할 법원의 보정권고에 따라 추가 자료를 요구할 수 있습니다.</p>
+        <p class="guide-progress" id="doc-basic-progress">0 / 0 완료</p>
+        <div class="checklist check-grid" id="doc-basic-list"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">재산·거래 증빙 서류</h2>
+        <p class="card-sub">재산목록과 채권자목록에 적은 내용을 뒷받침하는 자료입니다. 최신 발급분으로 준비하세요.</p>
+        <p class="guide-progress" id="doc-asset-progress">0 / 0 완료</p>
+        <div class="checklist check-grid" id="doc-asset-list"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">최근 채무 · 사용처 소명 자료</h2>
+        <p class="card-sub">신청 전 1년 안에 생긴 대출은 사용처를 거래내역으로 연결해 보여 주는 것이 핵심입니다.</p>
+        <p class="guide-progress" id="doc-debt-progress">0 / 0 완료</p>
+        <div class="checklist check-grid" id="doc-debt-list"></div>
+        <div class="doc-actions">
+          <button type="button" class="btn-primary btn-doc" id="btn-copy-guide">가이드 요약 복사</button>
+          <button type="button" class="btn-secondary btn-doc" id="btn-print-guide">🖨️ 인쇄·PDF</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">실무 FAQ</h2>
+        <p class="card-sub">제목을 누르면 자세한 내용이 열립니다.</p>
+        <details class="faq">
+          <summary>① 금지명령과 중지명령은 무엇이 다른가요?</summary>
+          <div class="faq-body">
+            <p>두 명령 모두 <strong>개인회생절차 개시신청이 있으면 법원이 개시 여부를 결정할 때까지</strong> 강제집행 등을 중지하거나 금지하는 결정입니다(채무자회생법 제593조 제1항). 실무에서는 앞으로의 집행·추심을 막는 것을 금지명령, 이미 진행 중인 절차를 멈추는 것을 중지명령이라고 부릅니다.</p>
+            <ul>
+              <li><strong>대상</strong>: 채무자에 대한 회생·파산절차, 개인회생채권에 기한 강제집행·가압류·가처분, 담보권 설정·실행 경매, 개인회생채권을 변제받거나 변제를 요구하는 일체의 행위(소송행위 제외), 국세·지방세 체납처분(징수권자 의견 청취).</li>
+              <li><strong>신청</strong>: 개시신청과 동시에 또는 개시 여부 결정 전까지 이해관계인의 신청이나 법원 직권으로 합니다. 부산회생법원 실무준칙은 특별한 사정이 없으면 접수일부터 3일 이내에 발령 여부를 정합니다.</li>
+              <li><strong>효력</strong>: 결정서 송달 시부터 생기며(제46조 제2항 준용), 개시결정이 나면 제600조의 효력으로 이어집니다. 기각되면 중지된 절차는 속행됩니다(제593조 제3항).</li>
+              <li><strong>실무 팁</strong>: 급여 압류·전부명령이 이미 나간 경우에는 중지명령을 따로 신청하고 결정 정본을 집행법원에 제출해야 합니다.</li>
+            </ul>
+            <p class="law">근거: 채무자회생법 제593조~제600조, 제615조 제3항, 대법원 2017. 11. 29. 선고 2017다201538 판결</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>② 배우자 재산도 청산가치에 반영되나요?</summary>
+          <div class="faq-body">
+            <p>개인회생의 청산가치는 원칙적으로 <strong>채무자 명의의 재산</strong>을 기준으로 산정합니다. 배우자 명의의 재산은 채무자 소유가 아니면 원칙적으로 청산가치에 산입되지 않습니다.</p>
+            <ul>
+              <li>다만 부동산·차량·예금의 명의가 배우자로 되어 있어도 실제로는 채무자가 자금을 대어 취득했거나 채무자가 실질적으로 사용·처분해 온 재산이라면 재산목록에 올려 경위를 설명해야 합니다.</li>
+              <li>채무자가 최근에 배우자에게 재산을 이전했다면 사해행위·재산 은닉 여부가 문제 될 수 있으므로 이전 경위와 자료를 준비해야 합니다.</li>
+              <li>배우자가 소득이 있으면 피부양자에서 제외되어 생계비가 줄어듭니다. 반대로 소득 없는 배우자는 부양가족 수에 포함할 수 있습니다.</li>
+              <li>생활비 대출·카드 사용 내역 중 배우자가 쓴 부분이 크면 회생위원이 배우자의 소득과 지출 내역을 확인할 수 있습니다.</li>
+              <li>법원은 재산조회신청으로 금융·부동산·보험 내역을 확인하므로, 배우자 명의 계좌를 이용한 거래도 설명을 요구받을 수 있습니다.</li>
+            </ul>
+            <p class="law">근거: 채무자회생법 제579조 제4호, 제591조, 서울회생법원 회생위원 직무편람</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>③ 최근 1년 내 대출·주식/코인 빚도 개인회생·파산이 가능한가요?</summary>
+          <div class="faq-body">
+            <p><strong>최근 1년 내 대출</strong>: 신청 전 1년 안에 생긴 채무를 ‘최근 채무’로 보고 채권자별 사용처를 소명하게 합니다. 대법원은 신청 전 약 1년 동안 생긴 대출이 전체 채무의 약 80%여도 상당 부분이 기존 채무 상환에 쓰였다면 그 이유만으로 기각할 수 없다고 봤습니다(대법원 2013. 3. 15. 자 2013마101 결정). 사용처가 불확실하거나 지나친 도박·낭비로 판단되면 그 금액을 청산가치에 반영한 변제계획안을 쓰게 하거나, 신청이 성실하지 않은 때로 보아 기각할 수 있습니다(제595조 제7호).</p>
+            <p><strong>주식·코인 빚</strong>: 개인회생에서는 투자 손실 자체가 면책불허가 사유가 아닙니다. 서울회생법원 실무준칙 제408호는 주식·가상화폐 투자 손실금을 원칙적으로 청산가치 산정에서 고려하지 않는다고 정합니다(투자 실패를 가장해 재산을 숨긴 경우는 예외). 다만 남아 있는 주식·코인·예수금은 재산으로 반영되고, 거래소·증권사 거래내역, 잔고증명, 매도대금 사용처를 소명해야 합니다.</p>
+            <p><strong>개인파산</strong>: 과다한 낭비·도박 그 밖의 사행행위로 현저히 재산을 감소시켰거나 과대한 채무를 부담한 경우는 면책불허가 사유입니다(제564조 제1항 제6호). 다만 법원은 파산에 이르게 된 경위, 행위의 내용·정도, 반성과 재발 방지 노력 등을 고려해 재량으로 면책을 허가할 수 있습니다(제564조 제2항).</p>
+            <p><strong>준비할 자료</strong>: 대출금 입금 계좌내역, 은행계좌와 투자계좌 사이의 이체내역, 증권사·거래소 거래내역 및 잔고증명서, 기존 대출 상환 거래내역, 카드 이용내역(최근 1년).</p>
+            <p class="law">근거: 채무자회생법 제564조, 제595조 제7호, 제624조 제3항, 서울회생법원 실무준칙 제408호, 대법원 2013. 3. 15. 자 2013마101 결정</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>④ 면책불허가 사유는 무엇인가요?</summary>
+          <div class="faq-body">
+            <p><strong>개인회생</strong>의 면책불허가 사유는 두 가지뿐입니다(제624조 제3항).</p>
+            <ul>
+              <li>면책결정 당시까지 <strong>악의로 개인회생채권자목록에 적지 않은 개인회생채권</strong>이 있는 경우(제1호)</li>
+              <li>채무자가 법에 정한 <strong>의무를 이행하지 않은 경우</strong>(제2호) — 보고·설명 의무, 변제계획 이행, 서류 제출 등</li>
+            </ul>
+            <p>개인회생은 변제계획을 이행하면 면책이 원칙이므로, 개인파산의 낭비·도박 사유(제564조 제1항 제6호)는 개인회생의 면책불허가 사유가 아닙니다. 다만 도박·최근 대출은 청산가치 반영이나 개시신청 기각(제595조 제7호) 단계에서 문제 될 수 있습니다.</p>
+            <p><strong>개인파산</strong>의 면책불허가 사유(제564조 제1항)는 사기파산죄 등 해당 행위, 파산선고 전 1년 내 파산 원인을 숨기고 신용거래로 재산을 취득한 경우, 허위 채권자목록·신청서류·진술, 면책 후 일정 기간(파산 면책은 7년, 개인회생 면책은 5년)이 지나지 않은 경우, 채무자 의무 위반, 과다한 낭비·도박 등 사행행위로 재산을 현저히 줄이거나 과대한 채무를 부담한 경우가 있습니다.</p>
+            <p>어느 절차든 채권자목록에 적지 않은 채권은 면책을 받더라도 책임이 면제되지 않습니다(제625조 제2항 단서). 아는 채권은 빠짐없이 적어야 합니다.</p>
+            <p class="law">근거: 채무자회생법 제564조, 제624조, 제625조 제2항</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>⑤ 개인회생과 개인파산 중 무엇을 검토해야 하나요?</summary>
+          <div class="faq-body">
+            <p>기준은 <strong>소득</strong>과 <strong>청산가치</strong>입니다. 계속적·반복적 소득이 있고, 가용소득으로 36개월(최대 60개월) 안에 청산가치 이상을 변제할 수 있으면 개인회생을 검토합니다. 재산을 유지하면서 일정 부분만 변제하고 나머지를 면책받을 수 있기 때문입니다.</p>
+            <ul>
+              <li>소득이 없거나 가용소득이 거의 없으면 개인파산·면책을 검토합니다.</li>
+              <li>재산(청산가치)이 커서 60개월 안에 청산가치를 보장할 수 없으면 재산 처분·추가 납입을 검토하거나 개인파산을 생각해야 합니다.</li>
+              <li>무담보 10억·담보 15억 한도를 넘으면 일반회생을 검토합니다.</li>
+              <li>보유 재산이 총 채무액보다 많으면 지급불능 상태가 아니어서 신청이 어려울 수 있습니다.</li>
+              <li>도박·낭비가 빚의 주된 원인이라면 개인파산에서 면책이 불허가될 위험이 크므로 개인회생이 상대적으로 유리할 수 있습니다. 구체적인 선택은 자료를 갖고 상담해 정하세요.</li>
+            </ul>
+            <p class="law">근거: 채무자회생법 제579조, 제611조 제5항, 제614조, 제564조; 법원 개인회생·개인파산 안내</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>⑥ 신청 전에 먼저 해 두면 좋은 것</summary>
+          <div class="faq-body">
+            <ul>
+              <li><strong>채권자 목록 만들기</strong>: 은행·카드사·대부업체·개인 채권자를 빠짐없이 적고, 보증인이 있으면 보증인도 적습니다. 부채증명원을 발급받아 두세요.</li>
+              <li><strong>사용처 소명표</strong>: 최근 1년 대출마다 받은 날, 금액, 들어온 계좌, 쓴 곳, 증빙을 한 줄로 정리합니다. 돌려막기(기존 빚 상환)는 상환 내역으로 연결하세요.</li>
+              <li><strong>거래내역</strong>: 최근 1년 통장 거래내역, 신용카드 이용내역, 보험 해약환급금 증명서를 준비합니다.</li>
+              <li><strong>추심·압류 대응</strong>: 소장·지급명령·압류 결정문을 받으면 그대로 보관하고 날짜를 기록하세요. 급여 압류가 있으면 중지명령 신청이 필요합니다.</li>
+              <li><strong>재산·소득 변동</strong>: 신청 전에 재산을 처분하거나 특정 채권자에게만 갚으면 부인권·면책불허가·청산가치 반영 문제가 생길 수 있으므로 피해야 합니다.</li>
+            </ul>
+            <p class="law">근거: 채무자회생법 제302조, 제447조, 제589조, 제591조; 서울회생법원 회생위원 직무편람</p>
+          </div>
+        </details>
+      </section>
+    </div>
+    <footer class="foot">
+      <p>채무자 회생 및 파산에 관한 법률과 법원 실무 기준의 일반 정보이며, 실제 사건의 결과는 구체적 사실관계와 법원의 판단에 따라 달라집니다. 관할 법원과 최신 법령·실무준칙을 확인하세요.</p>
+      <p>이 페이지는 변호사 상담을 대신하지 않는 참고용 안내입니다.</p>
+    </footer>
+  </div>
+</div>
+
+<div class="bottom-bar" id="bottomBar">
+  <button type="button" class="btn-secondary btn-bottom-back" id="btn-bottom-back" hidden>← 입력</button>
+  <button type="button" class="btn-primary" id="btn-bottom">진단 결과 보기</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="print-sheet" id="printSheet" aria-hidden="true"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     상수 · 기준 데이터 (2026년)
+     ============================================================ */
+  var PFX = 'drc_';
+
+  /* 2026년 기준 중위소득 — 보건복지부 고시 제2025-135호 */
+  var MEDIAN_2026 = { 1: 2564238, 2: 4199292, 3: 5359036, 4: 6494738, 5: 7556719, 6: 8555952, 7: 9515150 };
+  /* 개인회생 기본 생계비 = 기준 중위소득 × 60% (개인회생사건 처리지침 제7조 제2항) */
+  var LIVING_2026 = { 1: 1538543, 2: 2519575, 3: 3215422, 4: 3896843, 5: 4534031, 6: 5133571, 7: 5709090 };
+  var FAMILY_TEXT = { 1: '1인', 2: '2인', 3: '3인', 4: '4인', 5: '5인', 6: '6인', 7: '7인 이상' };
+
+  var LIMIT_UNSECURED = 1000000000;   /* 무담보 개인회생채권 10억원 — 채무자회생법 제579조 제1호 나목 */
+  var LIMIT_SECURED = 1500000000;     /* 담보부 개인회생채권 15억원 — 같은 호 가목 */
+  var BASE_MONTHS = 36;               /* 변제기간 원칙 3년 — 제611조 제5항 본문 */
+  var MAX_MONTHS = 60;                /* 변제기간 최대 5년 — 제611조 제5항 단서 */
+
+  var DOC_BASIC = [
+    { id: 'id', label: '신분증·도장(서명)', desc: '본인 확인과 신청서 서명·날인' },
+    { id: 'family', label: '가족관계증명서·혼인관계증명서', desc: '부양가족·이혼 여부 확인(최근 2년 내 이혼 시 관련 서류)' },
+    { id: 'resident', label: '주민등록등본·초본', desc: '주소 변동·세대 구성 확인' },
+    { id: 'petition', label: '개인회생절차개시신청서 (파산은 파산신청서·면책신청서)', desc: '법원 전자소송 양식. 파산신청 시 면책신청 동시 신청(제556조 제3항)' },
+    { id: 'assetlist', label: '재산목록', desc: '예금·보험·부동산·차량·임차보증금·주식·코인 잔고까지 빠짐없이' },
+    { id: 'credlist', label: '채권자목록·부채증명원', desc: '은행·카드사·대부업체·개인 채권자, 보증인이 있으면 보증인도 기재' },
+    { id: 'incomelist', label: '수입 및 지출에 관한 목록', desc: '최근 월 소득과 지출 내역' },
+    { id: 'statement', label: '진술서', desc: '채무가 늘어난 경위, 현재 생활상황, 채권자와의 상황' },
+    { id: 'income', label: '소득증명서 (원천징수영수증·급여명세서·소득금액증명)', desc: '최근 1년 실제 소득 기준(처리지침 제7조)' },
+    { id: 'plan', label: '변제계획안 (개인회생)', desc: '가용소득 전부 투입, 36개월 원칙·최대 60개월' },
+    { id: 'inquiry', label: '재산조회신청서', desc: '금융·부동산·보험 등 재산 조회' },
+    { id: 'exempt', label: '면제재산결정신청서 (해당 시)', desc: '파산 시 6개월 생계비 등 면제 재산 신청(제383조)' },
+    { id: 'account', label: '채권자 계좌번호 신고서 (개인회생)', desc: '변제금 배당 계좌 신고' }
+  ];
+  var DOC_ASSET = [
+    { id: 'bank', label: '예금 잔액증명서·최근 1년 통장 거래내역', desc: '급여·카드·공과금·보험료가 찍힌 내역' },
+    { id: 'card', label: '신용카드 최근 1년 이용내역', desc: '카드사에서 발급받아 제출' },
+    { id: 'insurance', label: '보험 가입내역·해약환급금 증명서', desc: '생명보험협회 조회 + 각 보험사 증명서' },
+    { id: 'realestate', label: '등기사항전부증명서·자동차등록원부', desc: '부동산·차량 시세 자료 포함' },
+    { id: 'lease', label: '임대차계약서·보증금 반환예정액 자료', desc: '임차보증금을 회수 가능 금액으로 확인' },
+    { id: 'invest', label: '주식·코인 잔고증명서·거래내역', desc: '증권사·거래소별 최근 1년 거래내역, 현재 잔고' },
+    { id: 'dispose', label: '최근 1년 재산 처분 자료', desc: '1,000만원 이상 처분(부동산은 금액 무관) 계약서·영수증' },
+    { id: 'marriage', label: '이혼 관련 재판서 (최근 2년 내 이혼)', desc: '재산분할·양육비 등 확인' }
+  ];
+  var DOC_DEBT = [
+    { id: 'usage', label: '최근 1년 내 대출 사용처 소명표', desc: '대출일·금액·사용처·증빙을 거래내역과 연결' },
+    { id: 'rollover', label: '기존 빚 상환(돌려막기) 내역', desc: '상환된 대출의 거래내역·부채증명원' },
+    { id: 'spec', label: '도박·주식·코인 거래내역 (해당 시)', desc: '계좌 이체내역, 증권사·거래소 거래내역, 매도대금 사용처' },
+    { id: 'cash', label: '현금 사용처·영수증 (해당 시)', desc: '현금 인출일·금액·사용처를 표로 정리' }
+  ];
+
+  var state = { tab: 'calc', view: 'form' };
+  var fieldDefaults = {};
+  var checkDefaults = {};
+
+  /* ============================================================
+     유틸
+     ============================================================ */
+  function $(id) { return document.getElementById(id); }
+  function trimStr(x) { return String(x == null ? '' : x).replace(/^\s+|\s+$/g, ''); }
+  function digitsOnly(x) { return String(x == null ? '' : x).replace(/[^0-9]/g, ''); }
+  function digitsNum(x) { var d = digitsOnly(x); return d === '' ? 0 : Number(d); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtInt(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); }
+  function won(n) { return fmtInt(n) + '원'; }
+  function pct(x) { return (Math.round((Number(x) || 0) * 10) / 10).toFixed(1) + '%'; }
+  function wonShort(n) {
+    n = Math.round(Number(n) || 0);
+    if (n === 0) return '0원';
+    if (n < 10000) return fmtInt(n) + '원';
+    var man = Math.round(n / 10000);
+    if (man < 10000) return fmtInt(man) + '만원';
+    var eok = Math.floor(man / 10000);
+    var rem = man % 10000;
+    return fmtInt(eok) + '억' + (rem ? ' ' + fmtInt(rem) + '만' : '') + '원';
+  }
+
+  function saveLS(key, val) {
+    try {
+      if (val === '' || val == null) localStorage.removeItem(PFX + key);
+      else localStorage.setItem(PFX + key, String(val));
+    } catch (e) {}
+  }
+  function loadLS(key, def) {
+    try {
+      var v = localStorage.getItem(PFX + key);
+      return v === null ? def : v;
+    } catch (e) { return def; }
+  }
+  function saveSS(key, val) {
+    try {
+      if (val === '' || val == null) sessionStorage.removeItem(PFX + key);
+      else sessionStorage.setItem(PFX + key, String(val));
+    } catch (e) {}
+  }
+  function loadSS(key, def) {
+    try {
+      var v = sessionStorage.getItem(PFX + key);
+      return v === null ? def : v;
+    } catch (e) { return def; }
+  }
+
+  function fieldEls(name) { return Array.prototype.slice.call(document.querySelectorAll('[data-field="' + name + '"]')); }
+  function allFields() { return Array.prototype.slice.call(document.querySelectorAll('[data-field]')); }
+  function allChecks() { return Array.prototype.slice.call(document.querySelectorAll('[data-check]')); }
+  function fieldValue(name) {
+    var list = fieldEls(name);
+    if (!list.length) return '';
+    if (list[0].type === 'radio') {
+      for (var i = 0; i < list.length; i++) if (list[i].checked) return list[i].value;
+      return '';
+    }
+    return list[0].value;
+  }
+  function checkEl(name) { return document.querySelector('[data-check="' + name + '"]'); }
+  function isChecked(name) { var el = checkEl(name); return !!(el && el.checked); }
+  function setFieldDOM(name, val) {
+    var list = fieldEls(name);
+    if (!list.length) return;
+    if (list[0].type === 'radio') {
+      list.forEach(function (r) { r.checked = (r.value === val); });
+    } else {
+      list.forEach(function (el) { el.value = (val == null ? '' : val); });
+    }
+  }
+  function setField(name, val) {
+    var v = val == null ? '' : String(val);
+    var list = fieldEls(name);
+    if (list.length && list[0].dataset.amount) {
+      var d = digitsOnly(v);
+      setFieldDOM(name, d ? fmtInt(Number(d)) : '');
+      saveLS('f_' + name, d);
+      return;
+    }
+    if (list.length && list[0].type === 'radio') {
+      list.forEach(function (r) { r.checked = (r.value === v); });
+    } else {
+      list.forEach(function (el) { el.value = v; });
+    }
+    saveLS('f_' + name, v);
+  }
+  function setCheck(name, on) {
+    var el = checkEl(name);
+    if (!el) return;
+    el.checked = !!on;
+    saveLS('c_' + name, on ? '1' : '');
+  }
+  function isWide() {
+    return !!(window.matchMedia && window.matchMedia('(min-width: 1000px)').matches);
+  }
+
+  /* ============================================================
+     계산 : 개인회생·파산 자가진단 & 변제금
+     ============================================================ */
+  function calcAll() {
+    var secured = digitsNum($('f-secured').value);
+    var unsecured = digitsNum($('f-unsecured').value);
+    var totalDebt = secured + unsecured;
+
+    var collateralValue = digitsNum($('f-collateral').value);
+    var deposit = digitsNum($('f-deposit').value);
+    var savings = digitsNum($('f-savings').value);
+    var car = digitsNum($('f-car').value);
+    var other = digitsNum($('f-other').value);
+    var collateralEquity = Math.max(0, collateralValue - secured);
+    var otherAssets = deposit + savings + car + other;
+    var liquidation = collateralEquity + otherAssets;
+
+    var incWork = digitsNum($('f-incWork').value);
+    var incBiz = digitsNum($('f-incBiz').value);
+    var income = incWork + incBiz;
+
+    var fam = parseInt(fieldValue('family.count') || '1', 10);
+    if (!(fam >= 1 && fam <= 7)) fam = 1;
+    var median = MEDIAN_2026[fam];
+    var baseLiving = LIVING_2026[fam];
+    var extraLiving = digitsNum($('f-extraLiving').value);
+    var living = baseLiving + extraLiving;
+    var avail = Math.max(0, income - living);
+
+    var recentLoan = digitsNum($('f-recentLoan').value);
+    var specDebt = digitsNum($('f-specDebt').value);
+    var loanRatio = totalDebt > 0 ? recentLoan / totalDebt * 100 : 0;
+    var specRatio = totalDebt > 0 ? specDebt / totalDebt * 100 : 0;
+
+    var limitUnsecuredOk = unsecured <= LIMIT_UNSECURED;
+    var limitSecuredOk = secured <= LIMIT_SECURED;
+    var withinLimit = limitUnsecuredOk && limitSecuredOk;
+    var hasDebt = totalDebt > 0;
+    var hasIncome = income > 0;
+
+    var status = 'empty', reason = '';
+    var period = 0, needMonths = 0;
+    var total36 = avail * BASE_MONTHS;
+    var totalPayment = 0, forgiveness = 0, rate = 0, fullRepay = false;
+
+    if (!hasDebt) {
+      status = 'empty'; reason = 'nodebt';
+    } else if (!withinLimit) {
+      status = 'over'; reason = !limitUnsecuredOk ? 'unsecured' : 'secured';
+    } else if (liquidation >= totalDebt) {
+      status = 'solvent'; reason = 'assets';
+    } else if (avail <= 0) {
+      status = 'bankrupt'; reason = hasIncome ? 'noavail' : 'noincome';
+    } else if (total36 >= liquidation) {
+      status = 'rehab';
+      if (total36 >= totalDebt) {
+        var payMonths = Math.ceil(totalDebt / avail);
+        if (payMonths < 1) payMonths = 1;
+        if (payMonths <= BASE_MONTHS && avail * payMonths >= liquidation) {
+          fullRepay = true;
+          period = payMonths;
+        } else {
+          period = BASE_MONTHS;
+        }
+      } else {
+        period = BASE_MONTHS;
+      }
+    } else {
+      needMonths = Math.ceil(liquidation / avail);
+      if (needMonths <= MAX_MONTHS) {
+        status = 'rehab-ext';
+        period = Math.max(BASE_MONTHS + 1, needMonths);
+      } else {
+        status = 'bankrupt'; reason = 'liq';
+      }
+    }
+
+    if (status === 'rehab' || status === 'rehab-ext') {
+      totalPayment = avail * period;
+      forgiveness = Math.max(0, totalDebt - totalPayment);
+      rate = totalDebt > 0 ? (forgiveness / totalDebt * 100) : 0;
+    }
+
+    return {
+      secured: secured, unsecured: unsecured, totalDebt: totalDebt,
+      collateralValue: collateralValue, deposit: deposit, savings: savings, car: car, other: other,
+      collateralEquity: collateralEquity, otherAssets: otherAssets, liquidation: liquidation,
+      incWork: incWork, incBiz: incBiz, income: income,
+      fam: fam, median: median, baseLiving: baseLiving, extraLiving: extraLiving, living: living, avail: avail,
+      recentLoan: recentLoan, specDebt: specDebt, loanRatio: loanRatio, specRatio: specRatio,
+      limitUnsecuredOk: limitUnsecuredOk, limitSecuredOk: limitSecuredOk, withinLimit: withinLimit,
+      hasDebt: hasDebt, hasIncome: hasIncome,
+      status: status, reason: reason, period: period, needMonths: needMonths, total36: total36,
+      totalPayment: totalPayment, forgiveness: forgiveness, rate: rate, fullRepay: fullRepay
+    };
+  }
+
+  function verdictMeta(c) {
+    switch (c.status) {
+      case 'rehab':
+        if (c.fullRepay) {
+          return { label: '개인회생 적합 · 원금 완제', cls: '', tone: 'ok',
+            sub: FAMILY_TEXT[c.fam] + ' 가구 · 원금 전액 변제 가능(' + c.period + '개월) — 탕감 없음' };
+        }
+        return { label: '개인회생 적합', cls: '', tone: 'ok',
+          sub: FAMILY_TEXT[c.fam] + ' 가구 · 청산가치 ' + wonShort(c.liquidation) + ' · 36개월 기준 충족' };
+      case 'rehab-ext':
+        return { label: '개인회생 적합 · 기간 연장', cls: '', tone: 'ok',
+          sub: '36개월 총 변제금 ' + wonShort(c.total36) + '이 청산가치 ' + wonShort(c.liquidation) + '에 미달 → ' + c.period + '개월로 연장' };
+      case 'bankrupt':
+        if (c.reason === 'liq') {
+          return { label: '개인파산 검토', cls: 'caution', tone: 'caution',
+            sub: '가용소득으로는 60개월 안에 청산가치 ' + wonShort(c.liquidation) + '을 보장할 수 없습니다' };
+        }
+        return { label: '개인파산 검토', cls: 'caution', tone: 'caution',
+          sub: c.hasIncome ? '월 소득이 인정 생계비(' + wonShort(c.living) + ')보다 적어 가용소득이 없습니다' : '소득이 없어 개인회생보다 개인파산을 검토합니다' };
+      case 'over':
+        return { label: '개인회생 한도 초과', cls: 'caution', tone: 'caution',
+          sub: (c.reason === 'unsecured' ? '무담보채무 10억원' : '담보채무 15억원') + ' 한도 초과 — 일반회생 또는 개인파산 검토' };
+      case 'solvent':
+        return { label: '지급불능 아님', cls: 'caution', tone: 'caution',
+          sub: '보유 재산(청산가치 ' + wonShort(c.liquidation) + ')이 총 채무액(' + wonShort(c.totalDebt) + ') 이상입니다' };
+      default:
+        return { label: '입력 필요', cls: 'muted', tone: 'muted',
+          sub: '총 채무액(담보·무담보)을 입력하면 자가진단이 시작됩니다' };
+    }
+  }
+
+  function calcLi(k, v, cls, small) {
+    return '<li' + (cls ? ' class="' + cls + '"' : '') + '>' +
+      '<span class="k">' + k + (small ? '<small>' + small + '</small>' : '') + '</span>' +
+      '<span class="v">' + v + '</span></li>';
+  }
+  function naLi(k, v, small) {
+    return '<li class="na"><span class="k">' + k + (small ? '<small>' + small + '</small>' : '') + '</span><span class="v">' + v + '</span></li>';
+  }
+
+  /* ============================================================
+     렌더 : 계산 결과
+     ============================================================ */
+  function renderCalc() {
+    var c = calcAll();
+    var vm = verdictMeta(c);
+
+    /* 왼쪽 입력 안내 */
+    var di = $('debt-info');
+    if (di) {
+      var dsub;
+      if (!c.hasDebt) {
+        dsub = '담보채무 한도 15억원 · 무담보채무 한도 10억원(제579조 제1호)';
+        di.innerHTML = '<b>총 채무액을 입력하세요</b><span class="ib-sub">' + dsub + '</span>';
+      } else {
+        var flags = [];
+        if (!c.limitUnsecuredOk) flags.push('무담보 한도 초과');
+        if (!c.limitSecuredOk) flags.push('담보 한도 초과');
+        dsub = '무담보 ' + won(c.unsecured) + ' (한도 10억원의 ' + pct(c.unsecured / LIMIT_UNSECURED * 100) + ')' +
+          ' · 담보 ' + won(c.secured) + ' (한도 15억원의 ' + pct(c.secured / LIMIT_SECURED * 100) + ')' +
+          ' — ' + (c.withinLimit ? '한도 이내' : flags.join(' · '));
+        di.innerHTML = '총 채무액 <b>' + won(c.totalDebt) + '</b><span class="ib-sub">' + dsub + '</span>';
+      }
+    }
+
+    var ai = $('asset-info');
+    if (ai) {
+      var asub = '담보재산 순자산 ' + won(c.collateralEquity) + ' (시세 ' + won(c.collateralValue) + ' − 담보채무 ' + won(c.secured) + ')' +
+        ' + 임차보증금 ' + won(c.deposit) + ' + 예금·보험·주식 ' + won(c.savings) +
+        ' + 차량 ' + won(c.car) + ' + 기타 ' + won(c.other);
+      ai.innerHTML = '청산가치 <b>' + won(c.liquidation) + '</b><span class="ib-sub">' + asub + '</span>';
+    }
+
+    var ii = $('income-info');
+    if (ii) {
+      var isub = '월 소득 ' + won(c.income) + ' (근로 ' + won(c.incWork) + ' + 사업 ' + won(c.incBiz) + ')' +
+        ' − 인정 생계비 ' + won(c.living) + ' (' + FAMILY_TEXT[c.fam] + ' 기준 중위소득 60% ' + won(c.baseLiving) + ' + 추가 ' + won(c.extraLiving) + ')';
+      ii.innerHTML = '예상 월 변제금(가용소득) <b>' + won(c.avail) + '</b><span class="ib-sub">' + isub + '</span>';
+    }
+
+    var ri = $('risk-info');
+    if (ri) {
+      if (!c.hasDebt) {
+        ri.innerHTML = '<b>총 채무액을 먼저 입력하세요</b><span class="ib-sub">총 채무 대비 신규 대출·투기성 채무 비율을 자동 계산합니다.</span>';
+      } else {
+        var rsub = '신규 대출 ' + won(c.recentLoan) + ' / 총 채무 ' + won(c.totalDebt) + ' · 도박·주식·코인 등 ' + won(c.specDebt) +
+          ' — 최근 1년 내 신규 대출은 사용처 소명 대상입니다.';
+        ri.innerHTML = '최근 1년 내 신규 대출 <b>' + pct(c.loanRatio) + '</b> · 투기성 채무 <b>' + pct(c.specRatio) + '</b><span class="ib-sub">' + rsub + '</span>';
+      }
+    }
+
+    /* 결과 카드 */
+    var hv = $('res-verdict');
+    if (hv) { hv.textContent = vm.label; hv.className = 'verdict-tag' + (vm.cls ? ' ' + vm.cls : ''); }
+    var hs = $('hero-sub');
+    if (hs) hs.textContent = vm.sub;
+
+    var rm = $('res-monthly'), rms = $('res-monthly-sub');
+    if (rm) {
+      if (!c.hasDebt) {
+        rm.textContent = '—';
+        if (rms) rms.textContent = '채무액을 입력하면 계산됩니다';
+      } else if (!c.hasIncome) {
+        rm.textContent = '—';
+        if (rms) rms.textContent = '월 소득을 입력하세요';
+      } else {
+        rm.textContent = won(c.avail);
+        if (rms) {
+          rms.textContent = '월 소득 ' + won(c.income) + ' − 인정 생계비 ' + won(c.living) +
+            (c.avail <= 0 ? ' · 가용소득 없음' : '');
+        }
+      }
+    }
+
+    var rp = $('res-period'), rps = $('res-period-sub');
+    if (rp) {
+      if (c.status === 'rehab' || c.status === 'rehab-ext') {
+        rp.textContent = c.period + '개월';
+        if (rps) {
+          if (c.status === 'rehab-ext') rps.textContent = '청산가치 미달로 연장 (최대 60개월)';
+          else if (c.fullRepay) rps.textContent = '원금 전액 변제 시점까지 단축';
+          else rps.textContent = '원칙 36개월 기준 충족';
+        }
+      } else {
+        rp.textContent = '—';
+        if (rps) {
+          if (c.status === 'bankrupt' && c.reason === 'liq') rps.textContent = '60개월 내 청산가치 미달';
+          else if (c.status === 'bankrupt') rps.textContent = '가용소득 없음';
+          else if (c.status === 'over') rps.textContent = '개인회생 한도 초과';
+          else if (c.status === 'solvent') rps.textContent = '지급불능 아님';
+          else rps.textContent = '채무액 입력 필요';
+        }
+      }
+    }
+
+    var rr = $('res-rate'), rrs = $('res-rate-sub');
+    if (rr) {
+      if (c.status === 'rehab' || c.status === 'rehab-ext') {
+        rr.textContent = pct(c.rate);
+        if (rrs) rrs.textContent = c.fullRepay ? '원금 전액 변제 — 탕감 없음' : '총 탕감 예상액 ' + won(c.forgiveness);
+      } else {
+        rr.textContent = '—';
+        if (rrs) {
+          if (c.status === 'bankrupt') rrs.textContent = '파산 시 청산가치 배당 후 면책 심사';
+          else rrs.textContent = '개인회생 기준 산정 불가';
+        }
+      }
+    }
+
+    var rt = $('res-total'), rts = $('res-total-sub');
+    if (rt) {
+      if (c.status === 'rehab' || c.status === 'rehab-ext') {
+        rt.textContent = won(c.totalPayment);
+        if (rts) {
+          rts.textContent = '청산가치 ' + won(c.liquidation) + ' 대비 ' +
+            (c.totalPayment >= c.liquidation ? '충족' : '미달') +
+            ' · ' + won(c.avail) + ' × ' + c.period + '개월';
+        }
+      } else {
+        rt.textContent = '—';
+        if (rts) rts.textContent = c.hasDebt ? '청산가치 ' + won(c.liquidation) : '채무액을 입력하면 계산됩니다';
+      }
+    }
+
+    /* 1. 채무 한도 */
+    var ll = $('list-limit');
+    if (ll) {
+      var h = '';
+      if (!c.hasDebt) {
+        h = naLi('총 채무액', '입력 필요');
+      } else {
+        h += calcLi('무담보채무', won(c.unsecured), c.limitUnsecuredOk ? '' : 'big', '한도 10억원 (제579조 제1호 나목)');
+        h += calcLi('담보채무', won(c.secured), c.limitSecuredOk ? '' : 'big', '한도 15억원 (같은 호 가목)');
+        h += calcLi('총 채무액', won(c.totalDebt), 'total', '담보 + 무담보');
+        h += calcLi('한도 판정', c.withinLimit ? '한도 이내' : (c.reason === 'unsecured' ? '무담보 한도 초과' : '담보 한도 초과'), 'total');
+      }
+      ll.innerHTML = h;
+    }
+    var ln = $('limit-note');
+    if (ln) {
+      if (c.status === 'over') ln.textContent = '개인회생 채무 한도(담보 15억·무담보 10억)를 넘었습니다. 개인회생 대신 일반회생(채무 한도 없음, 채권자 결의 필요)이나 개인파산(한도 없음)을 검토하세요.';
+      else if (c.status === 'solvent') ln.textContent = '보유 재산(청산가치)이 총 채무액 이상입니다. 지급불능 상태가 아니면 개인회생·개인파산 신청이 어려울 수 있습니다(개인회생은 파산의 원인인 사실이 있거나 그럴 염려가 있는 경우에 신청).';
+      else if (c.hasDebt) ln.textContent = '한도는 개인회생절차 개시신청 당시 기준입니다. 담보채무가 담보재산 시세보다 크면 초과 부분이 사실상 무담보채무와 같이 취급될 수 있습니다.';
+      else ln.textContent = '';
+    }
+
+    /* 2. 가용소득 */
+    var la = $('list-avail');
+    if (la) {
+      var ha = '';
+      ha += calcLi('월 평균 소득', won(c.income), '', '근로 ' + won(c.incWork) + ' + 사업 ' + won(c.incBiz));
+      ha += calcLi('기본 생계비', '−' + won(c.baseLiving), 'minus', '2026년 ' + FAMILY_TEXT[c.fam] + ' 기준 중위소득 60% (고시 제2025-135호)');
+      ha += calcLi('추가 생계비', '−' + won(c.extraLiving), 'minus', '주거비·의료비·교육비 등 법원 인정분');
+      ha += calcLi('인정 생계비 합계', won(c.living), '', '기본 생계비 + 추가 생계비');
+      ha += calcLi('예상 월 변제금', won(c.avail), 'total big', '가용소득 = 월 소득 − 인정 생계비');
+      la.innerHTML = ha;
+    }
+    var an = $('avail-note');
+    if (an) {
+      if (!c.hasIncome) an.textContent = '소득이 없으면 개인회생 신청이 어렵고 개인파산·면책을 검토합니다.';
+      else if (c.avail <= 0) an.textContent = '월 소득이 인정 생계비(' + won(c.living) + ')보다 적거나 같아 가용소득이 없습니다. 개인회생 변제계획을 세우기 어려워 개인파산을 검토합니다.';
+      else an.textContent = '개인회생은 변제기간 동안 가용소득의 전부를 변제에 투입하는 것을 전제로 합니다(처리지침 제8조 제2항). 실제 월 변제금은 법원 심사와 회생위원 보수 등에 따라 달라질 수 있습니다.';
+    }
+
+    /* 3. 청산가치 보장 */
+    var lq = $('list-liq');
+    if (lq) {
+      var hq = '';
+      hq += calcLi('담보재산 순자산', won(c.collateralEquity), '', '담보재산 시세 ' + won(c.collateralValue) + ' − 담보채무 ' + won(c.secured));
+      hq += calcLi('임차보증금', won(c.deposit));
+      hq += calcLi('예금·보험·주식', won(c.savings));
+      hq += calcLi('차량', won(c.car));
+      hq += calcLi('기타 재산', won(c.other));
+      hq += calcLi('청산가치 합계', won(c.liquidation), 'total');
+      if (c.status === 'rehab' || c.status === 'rehab-ext') {
+        hq += calcLi('36개월 총 변제금', won(c.total36), 'big', '예상 월 변제금 ' + won(c.avail) + ' × 36개월');
+        if (c.status === 'rehab') {
+          hq += calcLi('청산가치 보장', '충족', 'total', '36개월 총 변제금 ≥ 청산가치');
+        } else {
+          hq += calcLi('청산가치 보장', c.period + '개월로 연장 필요', 'total', '36개월 총 변제금 < 청산가치 · 최대 60개월');
+        }
+      } else if (c.status === 'bankrupt' && c.reason === 'liq') {
+        hq += calcLi('36개월 총 변제금', won(c.total36), 'big', '예상 월 변제금 ' + won(c.avail) + ' × 36개월');
+        hq += calcLi('청산가치 보장', '60개월로도 미달', 'total', '60개월 총 변제금 ' + won(c.avail * MAX_MONTHS) + ' < 청산가치');
+      } else if (c.hasDebt && c.avail > 0 && !c.withinLimit) {
+        hq += calcLi('참고 · 36개월 총 변제금', won(c.total36), '', '개인회생 한도 초과로 참고값');
+      } else {
+        hq += '<li class="na"><span class="k">청산가치 보장<small>총 변제금 ≥ 청산가치 (제614조 제1항 제4호)</small></span><span class="v">' + (c.hasDebt ? '산정 불가' : '입력 필요') + '</span></li>';
+      }
+      lq.innerHTML = hq;
+    }
+    var qn = $('liq-note');
+    if (qn) {
+      if (c.status === 'rehab') qn.textContent = '총 변제금이 청산가치 이상이어서 청산가치 보장 요건을 충족했습니다. 실무에서는 총 변제액을 연 5%로 할인한 현재가치로 비교하므로, 36개월 총액이 청산가치를 근소하게 넘는 경우 변제기간이 1~2개월 늘어날 수 있습니다.';
+      else if (c.status === 'rehab-ext') qn.textContent = '36개월 총 변제금이 청산가치에 미달하여 변제기간을 ' + c.period + '개월로 연장한 경우입니다(제611조 제5항 단서, 최대 60개월). 실무상 현재가치(연 5% 할인)로 비교하므로 실제 필요 기간은 조금 더 길어질 수 있습니다.';
+      else if (c.status === 'bankrupt' && c.reason === 'liq') qn.textContent = '가용소득으로는 60개월 안에 청산가치를 보장할 수 없습니다. 재산 처분·일부 추가 납입 또는 개인파산을 검토하세요.';
+      else qn.textContent = '청산가치는 지금 파산할 때 채권자가 배당받을 총액입니다. 담보채무를 뺀 담보재산 순자산과 기타 재산을 합산했습니다(제614조 제1항 제4호).';
+    }
+
+    /* 4. 변제기간·탕감 */
+    var lp = $('list-plan');
+    if (lp) {
+      var hp = '';
+      if (c.status === 'rehab' || c.status === 'rehab-ext') {
+        hp += calcLi('총 채무액', won(c.totalDebt), '', '담보 ' + won(c.secured) + ' + 무담보 ' + won(c.unsecured));
+        hp += calcLi('변제기간', c.period + '개월', 'big', c.status === 'rehab-ext' ? '청산가치 보장을 위해 연장 (원칙 36개월·최대 60개월)' : (c.fullRepay ? '원금 완제 시점까지 단축' : '원칙 36개월 (제611조 제5항)'));
+        hp += calcLi('예상 총 변제금', won(c.totalPayment), 'total', won(c.avail) + ' × ' + c.period + '개월');
+        hp += calcLi('예상 탕감액', won(c.forgiveness), 'big', '총 채무액 − 예상 총 변제금');
+        hp += calcLi('예상 탕감률', pct(c.rate), 'total', '예상 탕감액 ÷ 총 채무액');
+      } else {
+        hp += naLi('총 채무액', c.hasDebt ? won(c.totalDebt) : '입력 필요');
+        hp += naLi('변제기간', c.status === 'over' ? '한도 초과' : (c.status === 'solvent' ? '지급불능 아님' : (c.status === 'bankrupt' ? '산정 불가' : '입력 필요')));
+        hp += naLi('예상 총 변제금', c.status === 'bankrupt' ? '가용소득 없음' : '산정 불가');
+        hp = hp;
+      }
+      lp.innerHTML = hp;
+    }
+    var pn = $('plan-note');
+    if (pn) {
+      if (c.status === 'rehab' && c.fullRepay) pn.textContent = '가용소득으로 36개월 안에 원금을 모두 갚을 수 있어 원금 완제 시점까지 기간을 단축한 것으로 계산했습니다(서울회생법원 실무준칙 제424호 취지). 탕감 없이 원금 전액을 변제합니다.';
+      else if (c.status === 'rehab' || c.status === 'rehab-ext') pn.textContent = '예상 탕감액 = 총 채무액 − 예상 총 변제금, 탕감률 = 예상 탕감액 ÷ 총 채무액입니다. 담보채무는 담보재산에서 우선 변제되는 별제권이라 실제 탕감은 주로 무담보채무에서 발생하며, 채권별 이자·배당 순서에 따라 실제 금액은 달라집니다.';
+      else if (c.status === 'bankrupt') pn.textContent = '개인회생 변제계획을 세워 청산가치를 보장하기 어려운 상태입니다. 개인파산·면책은 재산 환가·배당 후 면책심사를 거치며, 도박·낭비가 빚의 주된 원인이면 면책이 불허가될 수 있습니다(제564조).';
+      else pn.textContent = '';
+    }
+
+    /* 5. 최근 채무·투기성 */
+    var lr = $('list-risk');
+    if (lr) {
+      var hr = '';
+      if (!c.hasDebt) {
+        hr = naLi('최근 1년 내 신규 대출', '총 채무액 입력 필요');
+      } else {
+        hr += calcLi('최근 1년 내 신규 대출', won(c.recentLoan), c.loanRatio >= 30 ? 'big' : '', '총 채무의 ' + pct(c.loanRatio) + ' — 사용처 소명 대상');
+        hr += calcLi('도박·주식·코인 등 채무', won(c.specDebt), c.specDebt > 0 ? 'big' : '', '총 채무의 ' + pct(c.specRatio));
+        hr += calcLi('그 밖의 채무', won(Math.max(0, c.totalDebt - c.recentLoan - c.specDebt)), '', '최근 1년 외 채무 등 (참고)');
+      }
+      lr.innerHTML = hr;
+    }
+    var rn = $('risk-note');
+    if (rn) {
+      if (!c.hasDebt) rn.textContent = '';
+      else if (c.specDebt > 0) rn.textContent = '도박·주식·코인 등 채무는 개인회생의 면책불허가 사유는 아니지만, 사용처 소명과 거래내역·잔고증명이 필요합니다. 주식·가상화폐 투자 손실은 원칙적으로 청산가치에 반영되지 않으나(서울회생법원 실무준칙 제408호), 남은 잔고는 재산으로 반영됩니다. 개인파산에서는 낭비·사행행위가 면책불허가 사유(제564조 제1항 제6호)가 될 수 있습니다.';
+      else rn.textContent = '최근 1년 내 신규 대출은 사용처(기존 빚 상환·생활비·사업비 등)를 거래내역으로 연결해 소명해야 합니다. 사용처가 불확실하거나 도박·낭비로 판단되면 청산가치에 반영되거나 신청이 기각될 수 있습니다(제595조 제7호).';
+    }
+
+    /* 주의 문구 */
+    var warns = [];
+    if (!c.hasDebt) {
+      warns.push('총 채무액(담보·무담보)을 입력하면 자가진단과 변제금 계산이 시작됩니다.');
+    }
+    if (c.status === 'over') {
+      warns.push((c.reason === 'unsecured' ? '무담보채무가 10억원' : '담보채무가 15억원') + ' 한도를 넘었습니다. 개인회생 대신 일반회생 또는 개인파산을 검토하세요(제579조 제1호).');
+    }
+    if (c.secured > 0 && c.collateralValue === 0) {
+      warns.push('담보채무 ' + won(c.secured) + '이 있지만 담보 제공 재산 시세가 입력되지 않아 청산가치를 ' + won(c.liquidation) + '으로 계산했습니다. 담보재산이 있으면 시세를 입력하세요.');
+    }
+    if (c.collateralValue > 0 && c.secured > c.collateralValue) {
+      warns.push('담보채무가 담보재산 시세보다 큽니다. 초과 부분은 실질적으로 무담보채무와 같이 취급될 수 있습니다.');
+    }
+    if (c.status === 'solvent') {
+      warns.push('보유 재산(청산가치 ' + won(c.liquidation) + ')이 총 채무액(' + won(c.totalDebt) + ') 이상입니다. 지급불능 상태가 아니면 개인회생·개인파산 신청이 어려울 수 있습니다.');
+    }
+    if (c.status === 'bankrupt' && c.reason === 'liq') {
+      warns.push('가용소득으로는 60개월 안에 청산가치 ' + won(c.liquidation) + '을 보장할 수 없습니다. 재산 처분·추가 납입 또는 개인파산을 검토하세요.');
+    }
+    if (c.status === 'rehab-ext') {
+      warns.push('36개월 총 변제금(' + won(c.total36) + ')이 청산가치(' + won(c.total36 < c.liquidation ? c.liquidation : c.liquidation) + ')에 미달하여 변제기간을 ' + c.period + '개월로 연장했습니다(제611조 제5항 단서, 최대 60개월).');
+    }
+    if (c.status === 'rehab' && c.fullRepay) {
+      warns.push('가용소득으로 36개월 안에 원금을 모두 갚을 수 있어 변제기간을 ' + c.period + '개월로 단축한 것으로 계산했습니다(탕감 없음).');
+    }
+    if (c.hasDebt && c.loanRatio >= 30) {
+      warns.push('최근 1년 내 신규 대출이 총 채무의 ' + pct(c.loanRatio) + '입니다. 대출금 입금·사용 거래내역과 기존 빚 상환 내역을 준비해 사용처를 소명하세요.');
+    }
+    if (c.hasDebt && c.specDebt > 0) {
+      warns.push('도박·주식·코인 등 투기성 채무가 ' + won(c.specDebt) + ' (' + pct(c.specRatio) + ')입니다. 개인회생에서는 청산가치 반영·기각 여부가 문제 될 수 있고, 개인파산에서는 면책불허가 사유(제564조 제1항 제6호)가 될 수 있으므로 거래내역·사용처 소명을 준비하세요.');
+    }
+    var wb = $('calc-warn');
+    if (wb) {
+      if (warns.length) {
+        wb.hidden = false;
+        wb.innerHTML = warns.slice(0, 6).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+      } else {
+        wb.hidden = true; wb.innerHTML = '';
+      }
+    }
+  }
+
+  /* ============================================================
+     가이드 체크리스트
+     ============================================================ */
+  function buildDocList(boxId, items) {
+    var box = $(boxId);
+    if (!box) return;
+    box.innerHTML = items.map(function (it) {
+      return '<label class="check-item"><input type="checkbox" data-check="doc.' + it.id + '">' +
+        '<span class="check-box" aria-hidden="true"></span>' +
+        '<span class="check-text">' + esc(it.label) + '<span class="check-desc">' + esc(it.desc) + '</span></span></label>';
+    }).join('');
+  }
+  function docDone(items) {
+    var n = 0;
+    items.forEach(function (it) {
+      var el = document.querySelector('[data-check="doc.' + it.id + '"]');
+      if (el && el.checked) n++;
+    });
+    return n;
+  }
+  function updateDocProgress() {
+    var pairs = [['doc-basic-progress', DOC_BASIC], ['doc-asset-progress', DOC_ASSET], ['doc-debt-progress', DOC_DEBT]];
+    pairs.forEach(function (p) {
+      var el = $(p[0]);
+      if (!el) return;
+      var done = docDone(p[1]);
+      el.textContent = done + ' / ' + p[1].length + ' 완료';
+      el.classList.toggle('done', done === p[1].length);
+    });
+  }
+
+  /* ============================================================
+     요약문 · 인쇄
+     ============================================================ */
+  function calcSummaryText() {
+    var c = calcAll();
+    var vm = verdictMeta(c);
+    var L = [];
+    L.push('[개인회생·파산 자가진단 요약]');
+    L.push('· 판정: ' + vm.label);
+    L.push('· 총 채무액: ' + won(c.totalDebt) + ' (담보 ' + won(c.secured) + ' · 무담보 ' + won(c.unsecured) + ')');
+    L.push('· 청산가치: ' + won(c.liquidation) + ' (담보재산 순자산 ' + won(c.collateralEquity) + ' + 임차보증금 ' + won(c.deposit) + ' + 예금·보험·주식 ' + won(c.savings) + ' + 차량 ' + won(c.car) + ' + 기타 ' + won(c.other) + ')');
+    L.push('· 월 평균 소득: ' + won(c.income) + ' (근로 ' + won(c.incWork) + ' + 사업 ' + won(c.incBiz) + ')');
+    L.push('· 부양가족: ' + FAMILY_TEXT[c.fam] + ' · 기본 생계비 ' + won(c.baseLiving) + ' + 추가 생계비 ' + won(c.extraLiving) + ' = 인정 생계비 ' + won(c.living));
+    L.push('· 예상 월 변제금(가용소득): ' + won(c.avail));
+    if (c.status === 'rehab' || c.status === 'rehab-ext') {
+      L.push('· 변제기간: ' + c.period + '개월' + (c.status === 'rehab-ext' ? ' (청산가치 미달로 연장)' : (c.fullRepay ? ' (원금 완제 시점까지)' : ' (원칙 36개월)')));
+      L.push('· 예상 총 변제금: ' + won(c.totalPayment) + ' — 청산가치 ' + won(c.liquidation) + ' 대비 ' + (c.totalPayment >= c.liquidation ? '충족' : '미달'));
+      L.push('· 예상 탕감액: ' + won(c.forgiveness) + ' (탕감률 ' + pct(c.rate) + ')');
+    } else {
+      L.push('· 변제기간·탕감: ' + (c.status === 'bankrupt' ? '개인회생 기준 산정 불가 — 개인파산 검토' : (c.status === 'over' ? '개인회생 한도 초과' : (c.status === 'solvent' ? '지급불능 아님' : '입력 필요'))));
+    }
+    if (c.hasDebt) {
+      L.push('· 최근 1년 내 신규 대출: ' + won(c.recentLoan) + ' (총 채무의 ' + pct(c.loanRatio) + ')');
+      L.push('· 도박·주식·코인 등 투기성 채무: ' + won(c.specDebt) + ' (총 채무의 ' + pct(c.specRatio) + ')');
+    }
+    L.push('');
+    L.push('※ 2026년 기준 중위소득 60%(보건복지부 고시 제2025-135호)와 채무자 회생 및 파산에 관한 법률 기준의 참고용 자가진단입니다. 실제 변제계획 인가·면책 여부와 변제금은 법원의 심사에 따라 달라집니다.');
+    return L.join('\n');
+  }
+
+  function guideSummaryText() {
+    var L = [];
+    L.push('[개인회생·파산 신청 절차·금지명령 가이드 요약]');
+    L.push('');
+    L.push('[개인회생 절차]');
+    L.push('1. 신청 전 준비 — 채권자목록·재산목록·소득 자료, 최근 1년 통장·카드 내역, 대출 사용처 소명표');
+    L.push('2. 개시신청 + 중지·금지명령 신청 (채무자회생법 제579조, 제589조, 제593조)');
+    L.push('3. 중지·금지명령 결정 — 개시 여부 결정 시까지 효력. 부산회생법원 실무준칙 제403호는 접수일부터 3일 이내 발령 여부 결정');
+    L.push('4. 개시결정 — 신청일부터 1개월 이내(제596조). 개시결정으로 채권자목록 기재 채권의 강제집행·변제요구 중지·금지(제600조)');
+    L.push('5. 변제계획 인가(제614조) — 인가 후 1개월 내 변제 개시(제611조 제4항), 중지된 강제집행 효력 상실(제615조 제3항)');
+    L.push('6. 36개월(최대 60개월) 변제 완료 → 면책(제624조)');
+    L.push('');
+    L.push('[개인파산·면책 절차]');
+    L.push('1. 파산·면책 동시신청 (제556조 제3항)');
+    L.push('2. 파산선고·파산관재인 선임 (제305조, 제312조)');
+    L.push('3. 채권신고·재산 조사·배당');
+    L.push('4. 면책 심리 — 면책심문기일 또는 이의기간');
+    L.push('5. 면책허가 결정·복권 (제564조)');
+    L.push('');
+    L.push('[준비 서류 체크리스트] 기본 ' + docDone(DOC_BASIC) + '/' + DOC_BASIC.length + ' · 재산·거래 증빙 ' + docDone(DOC_ASSET) + '/' + DOC_ASSET.length + ' · 최근 채무 소명 ' + docDone(DOC_DEBT) + '/' + DOC_DEBT.length);
+    DOC_BASIC.forEach(function (it) { var el = document.querySelector('[data-check="doc.' + it.id + '"]'); L.push((el && el.checked ? '☑ ' : '☐ ') + it.label); });
+    DOC_ASSET.forEach(function (it) { var el = document.querySelector('[data-check="doc.' + it.id + '"]'); L.push((el && el.checked ? '☑ ' : '☐ ') + it.label); });
+    DOC_DEBT.forEach(function (it) { var el = document.querySelector('[data-check="doc.' + it.id + '"]'); L.push((el && el.checked ? '☑ ' : '☐ ') + it.label); });
+    L.push('');
+    L.push('※ 채무자 회생 및 파산에 관한 법률과 법원 실무 기준의 일반 정보이며, 실제 사건의 결과는 구체적 사실관계와 법원의 판단에 따라 달라집니다.');
+    return L.join('\n');
+  }
+
+  function buildCalcPrintHTML() {
+    var c = calcAll();
+    var vm = verdictMeta(c);
+    var d = new Date();
+    var dateStr = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    var h = '';
+    h += '<div class="pr-title">개인회생·파산 자가진단 결과</div>';
+    h += '<div class="pr-date">' + dateStr + ' 기준</div>';
+
+    h += '<div class="pr-h">1. 진단 요약</div><table>';
+    h += '<tr><th>판정</th><td>' + esc(vm.label) + ' — ' + esc(vm.sub) + '</td></tr>';
+    h += '<tr><th>예상 월 변제금</th><td>' + ((c.status === 'rehab' || c.status === 'rehab-ext') ? won(c.avail) + ' (월 소득 − 인정 생계비)' : '—') + '</td></tr>';
+    h += '<tr><th>총 변제기간</th><td>' + ((c.status === 'rehab' || c.status === 'rehab-ext') ? c.period + '개월' : '—') + '</td></tr>';
+    h += '<tr><th>예상 총 변제금</th><td>' + ((c.status === 'rehab' || c.status === 'rehab-ext') ? won(c.totalPayment) : '—') + '</td></tr>';
+    h += '<tr class="pr-total"><th>예상 탕감률 · 탕감액</th><td>' + ((c.status === 'rehab' || c.status === 'rehab-ext') ? pct(c.rate) + ' · ' + won(c.forgiveness) : '—') + '</td></tr>';
+    h += '</table>';
+
+    h += '<div class="pr-h">2. 채무 · 재산 · 소득</div><table>';
+    h += '<tr><th>담보채무</th><td>' + won(c.secured) + ' (한도 15억원)</td></tr>';
+    h += '<tr><th>무담보채무</th><td>' + won(c.unsecured) + ' (한도 10억원)</td></tr>';
+    h += '<tr class="pr-total"><th>총 채무액</th><td>' + won(c.totalDebt) + '</td></tr>';
+    h += '<tr><th>담보재산 순자산</th><td>' + won(c.collateralEquity) + ' (담보재산 시세 ' + won(c.collateralValue) + ' − 담보채무 ' + won(c.secured) + ')</td></tr>';
+    h += '<tr><th>임차보증금</th><td>' + won(c.deposit) + '</td></tr>';
+    h += '<tr><th>예금·보험·주식</th><td>' + won(c.savings) + '</td></tr>';
+    h += '<tr><th>차량</th><td>' + won(c.car) + '</td></tr>';
+    h += '<tr><th>기타 재산</th><td>' + won(c.other) + '</td></tr>';
+    h += '<tr class="pr-total"><th>청산가치</th><td>' + won(c.liquidation) + '</td></tr>';
+    h += '<tr><th>월 평균 소득</th><td>' + won(c.income) + ' (근로 ' + won(c.incWork) + ' + 사업 ' + won(c.incBiz) + ')</td></tr>';
+    h += '<tr><th>부양가족 수</th><td>' + FAMILY_TEXT[c.fam] + ' (본인 포함)</td></tr>';
+    h += '<tr><th>기본 생계비 (2026년 중위소득 60%)</th><td>' + won(c.baseLiving) + ' (중위소득 ' + won(c.median) + ')</td></tr>';
+    h += '<tr><th>추가 생계비</th><td>' + won(c.extraLiving) + '</td></tr>';
+    h += '<tr class="pr-total"><th>인정 생계비 합계</th><td>' + won(c.living) + '</td></tr>';
+    h += '</table>';
+
+    h += '<div class="pr-h">3. 청산가치 보장 검증 (제614조 제1항 제4호)</div><table>';
+    h += '<tr><th>청산가치</th><td>' + won(c.liquidation) + '</td></tr>';
+    h += '<tr><th>예상 월 변제금</th><td>' + won(c.avail) + '</td></tr>';
+    h += '<tr><th>36개월 총 변제금</th><td>' + won(c.total36) + '</td></tr>';
+    if (c.status === 'rehab') h += '<tr class="pr-total"><th>검증 결과</th><td>충족 — 36개월 총 변제금이 청산가치 이상' + (c.fullRepay ? ' (원금 완제 ' + c.period + '개월)' : '') + '</td></tr>';
+    else if (c.status === 'rehab-ext') h += '<tr class="pr-total"><th>검증 결과</th><td>36개월 미달 — ' + c.period + '개월 연장 필요 (최대 60개월)</td></tr>';
+    else if (c.status === 'bankrupt' && c.reason === 'liq') h += '<tr class="pr-total"><th>검증 결과</th><td>60개월로도 미달 — 개인파산 검토</td></tr>';
+    else h += '<tr class="pr-total"><th>검증 결과</th><td>' + esc(vm.label) + '</td></tr>';
+    h += '</table>';
+
+    h += '<div class="pr-h">4. 변제기간 · 예상 탕감</div><table>';
+    if (c.status === 'rehab' || c.status === 'rehab-ext') {
+      h += '<tr><th>변제기간</th><td>' + c.period + '개월 (' + (c.status === 'rehab-ext' ? '청산가치 보장을 위한 연장' : (c.fullRepay ? '원금 완제 시점까지 단축' : '원칙 36개월')) + ')</td></tr>';
+      h += '<tr><th>예상 총 변제금</th><td>' + won(c.totalPayment) + ' (' + won(c.avail) + ' × ' + c.period + '개월)</td></tr>';
+      h += '<tr><th>예상 탕감액</th><td>' + won(c.forgiveness) + '</td></tr>';
+      h += '<tr class="pr-total"><th>예상 탕감률</th><td>' + pct(c.rate) + '</td></tr>';
+    } else {
+      h += '<tr><th>변제기간 · 탕감</th><td>개인회생 기준 산정 불가 (' + esc(vm.label) + ')</td></tr>';
+    }
+    h += '</table>';
+
+    h += '<div class="pr-h">5. 최근 채무 · 투기성 채무 참고</div><table>';
+    h += '<tr><th>최근 1년 내 신규 대출</th><td>' + won(c.recentLoan) + ' (총 채무의 ' + pct(c.loanRatio) + ')</td></tr>';
+    h += '<tr><th>도박·주식·코인 등 채무</th><td>' + won(c.specDebt) + ' (총 채무의 ' + pct(c.specRatio) + ')</td></tr>';
+    h += '</table>';
+    h += '<ul class="pr-list">';
+    h += '<li>최근 1년 내 신규 대출은 사용처(기존 빚 상환·생활비·사업비 등)를 거래내역으로 소명해야 합니다.</li>';
+    h += '<li>사용처가 불확실하거나 도박·낭비로 판단되면 청산가치 반영 또는 신청 기각 사유가 될 수 있습니다(제595조 제7호).</li>';
+    h += '<li>개인회생의 면책불허가 사유는 악의로 채권자목록에 빠뜨린 채권, 법정 의무 불이행입니다(제624조 제3항).</li>';
+    h += '<li>개인파산에서는 과다한 낭비·도박 등 사행행위로 재산을 현저히 줄인 경우 면책불허가 사유가 됩니다(제564조 제1항 제6호).</li>';
+    h += '</ul>';
+    h += '<p class="pr-note">※ 2026년 기준 중위소득 60%(보건복지부 고시 제2025-135호)와 채무자 회생 및 파산에 관한 법률 기준을 바탕으로 한 참고용 자가진단입니다. 실제 변제계획 인가·면책 여부와 변제금은 법원의 심사, 관할 법원 실무, 구체적 사실관계에 따라 달라집니다.</p>';
+    return h;
+  }
+
+  function buildGuidePrintHTML() {
+    var d = new Date();
+    var dateStr = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    var h = '';
+    h += '<div class="pr-title">개인회생·파산 신청 절차 가이드</div>';
+    h += '<div class="pr-date">' + dateStr + ' 기준</div>';
+    h += '<div class="pr-h">1. 개인회생 신청 절차</div><ul class="pr-list">';
+    h += '<li>신청 전 준비 — 채권자목록·재산목록·소득 자료, 최근 1년 통장·카드 내역, 대출 사용처 소명표</li>';
+    h += '<li>개인회생절차 개시신청 + 중지·금지명령 신청 (제579조, 제589조, 제593조)</li>';
+    h += '<li>중지·금지명령 결정 — 개시 여부 결정 시까지 효력, 접수일부터 3일 이내 결정하는 법원 실무준칙(부산회생법원 제403호)</li>';
+    h += '<li>개시 여부 결정 — 신청일부터 1개월 이내(제596조), 개시결정으로 강제집행·변제 요구 등 중지·금지(제600조)</li>';
+    h += '<li>변제계획 인가(제614조) — 인가 후 1개월 내 변제 개시(제611조 제4항)</li>';
+    h += '<li>변제 완료 → 면책(제624조)</li>';
+    h += '</ul>';
+    h += '<div class="pr-h">2. 개인파산·면책 절차</div><ul class="pr-list">';
+    h += '<li>파산·면책 동시신청 (제556조 제3항)</li>';
+    h += '<li>파산선고·파산관재인 선임 (제305조, 제312조) — 특별한 사정 없으면 신청일부터 30일 이내 결정</li>';
+    h += '<li>채권신고·재산 조사·배당</li>';
+    h += '<li>면책 심리 — 면책심문기일 또는 이의기간(파산선고일부터 60일 이내)</li>';
+    h += '<li>면책허가 결정·복권 (제564조)</li>';
+    h += '</ul>';
+    h += '<div class="pr-h">3. 금지명령·중지명령</div><table>';
+    h += '<tr><th>근거</th><td>채무자회생법 제593조 제1항 (개시 여부 결정 시까지 효력)</td></tr>';
+    h += '<tr><th>금지명령</th><td>앞으로의 강제집행·가압류·가처분, 담보권 설정·실행 경매, 변제 요구 행위 금지(소송행위 제외)</td></tr>';
+    h += '<tr><th>중지명령</th><td>이미 진행 중인 강제집행·압류·경매·체납처분 정지 — 결정 정본을 집행법원에 제출</td></tr>';
+    h += '<tr><th>효력 발생</th><td>결정서가 송달된 때부터 (제46조 제2항 준용)</td></tr>';
+    h += '<tr><th>개시결정 후</th><td>채권자목록 기재 채권의 강제집행·변제 요구 등 중지·금지(제600조), 인가 시 효력 상실(제615조 제3항)</td></tr>';
+    h += '</table>';
+    h += '<div class="pr-h">4. 준비 서류 체크리스트 (기본 ' + docDone(DOC_BASIC) + '/' + DOC_BASIC.length + ' · 재산·거래 ' + docDone(DOC_ASSET) + '/' + DOC_ASSET.length + ' · 최근 채무 ' + docDone(DOC_DEBT) + '/' + DOC_DEBT.length + ')</div><ul class="pr-list">';
+    DOC_BASIC.forEach(function (it) {
+      var el = document.querySelector('[data-check="doc.' + it.id + '"]');
+      h += '<li>' + (el && el.checked ? '☑ ' : '☐ ') + esc(it.label) + '</li>';
+    });
+    DOC_ASSET.forEach(function (it) {
+      var el = document.querySelector('[data-check="doc.' + it.id + '"]');
+      h += '<li>' + (el && el.checked ? '☑ ' : '☐ ') + esc(it.label) + '</li>';
+    });
+    DOC_DEBT.forEach(function (it) {
+      var el = document.querySelector('[data-check="doc.' + it.id + '"]');
+      h += '<li>' + (el && el.checked ? '☑ ' : '☐ ') + esc(it.label) + '</li>';
+    });
+    h += '</ul>';
+    h += '<p class="pr-note">※ 채무자 회생 및 파산에 관한 법률과 법원 실무 기준의 일반 정보이며, 실제 사건의 결과는 구체적 사실관계와 법원의 판단에 따라 달라집니다.</p>';
+    return h;
+  }
+
+  /* ============================================================
+     복사 · 인쇄 · 토스트
+     ============================================================ */
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function flashBtn(btn, label) {
+    if (!btn) return;
+    var old = btn.dataset.label || btn.textContent;
+    btn.dataset.label = old;
+    btn.textContent = label;
+    setTimeout(function () { if (btn.dataset.label) btn.textContent = btn.dataset.label; }, 1800);
+  }
+  function copyText(text, btn, toastMsg) {
+    if (legacyCopy(text)) {
+      flashBtn(btn, '복사 완료');
+      showToast(toastMsg || '요약이 복사되었습니다. 상담·준비 자료로 붙여 넣어 보세요');
+      return true;
+    }
+    showToast('복사가 되지 않으면 화면을 길게 눌러 복사해 주세요');
+    return false;
+  }
+  function populatePrintSheet() {
+    var sheet = $('printSheet');
+    if (!sheet) return;
+    sheet.innerHTML = state.tab === 'guide' ? buildGuidePrintHTML() : buildCalcPrintHTML();
+  }
+  function printDoc(which) {
+    var sheet = $('printSheet');
+    if (sheet) sheet.innerHTML = (which === 'guide') ? buildGuidePrintHTML() : buildCalcPrintHTML();
+    showToast("인쇄 창에서 대상을 'PDF로 저장'으로 선택하세요");
+    if (typeof window.print === 'function') window.print();
+  }
+
+  /* ============================================================
+     탭 · 화면 전환
+     ============================================================ */
+  function setTab(tab, opts) {
+    opts = opts || {};
+    state.tab = tab === 'guide' ? 'guide' : 'calc';
+    document.body.classList.toggle('tab-guide', state.tab === 'guide');
+    document.body.classList.toggle('tab-calc', state.tab === 'calc');
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tab'), function (b) {
+      b.setAttribute('aria-selected', b.dataset.tab === state.tab ? 'true' : 'false');
+    });
+    var pc = $('panel-calc'), pg = $('panel-guide');
+    if (pc) pc.hidden = state.tab !== 'calc';
+    if (pg) pg.hidden = state.tab !== 'guide';
+    var ex = $('btn-example'), rs = $('btn-reset');
+    if (ex) ex.hidden = state.tab === 'guide';
+    if (rs) rs.hidden = state.tab === 'guide';
+    saveSS('tab', state.tab);
+    updateBottomBar();
+    if (opts.scroll !== false && !isWide() && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }
+  function updateBottomBar() {
+    var main = $('btn-bottom'), back = $('btn-bottom-back');
+    if (!main) return;
+    if (state.tab === 'guide') { if (back) back.hidden = true; return; }
+    if (state.view === 'result') {
+      main.textContent = '요약 복사';
+      if (back) back.hidden = false;
+    } else {
+      main.textContent = '진단 결과 보기';
+      if (back) back.hidden = true;
+    }
+  }
+  function setView(view, opts) {
+    opts = opts || {};
+    state.view = view === 'result' ? 'result' : 'form';
+    document.body.classList.toggle('view-result', state.view === 'result');
+    document.body.classList.toggle('view-form', state.view === 'form');
+    Array.prototype.forEach.call(document.querySelectorAll('.view-btn'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.view === state.view ? 'true' : 'false');
+    });
+    saveSS('view', state.view);
+    updateBottomBar();
+    if (opts.scroll !== false && !isWide() && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }
+
+  /* ============================================================
+     입력 이벤트 · 렌더
+     ============================================================ */
+  function syncConditional() {
+    /* 조건부 UI 없음 — 모든 입력을 항상 표시 */
+  }
+
+  function renderAll() {
+    syncConditional();
+    renderCalc();
+    updateDocProgress();
+  }
+
+  function onFieldEvent(e) {
+    var t = e.target;
+    if (!t || !t.dataset) return;
+    if (t.dataset.field) {
+      var name = t.dataset.field;
+      if (t.dataset.amount) {
+        var d = digitsOnly(t.value).slice(0, 13);
+        t.value = d ? fmtInt(Number(d)) : '';
+        saveLS('f_' + name, d);
+      } else if (t.dataset.digits) {
+        var max = parseInt(t.dataset.digits, 10) || 6;
+        var dv = digitsOnly(t.value).slice(0, max);
+        if (t.value !== dv) t.value = dv;
+        saveLS('f_' + name, dv);
+      } else if (t.type === 'radio') {
+        saveLS('f_' + name, t.value);
+      } else {
+        saveLS('f_' + name, t.value);
+      }
+      renderAll();
+      return;
+    }
+    if (t.dataset.check !== undefined) {
+      saveLS('c_' + t.dataset.check, t.checked ? '1' : '');
+      renderAll();
+    }
+  }
+
+  /* ============================================================
+     예시 · 초기화
+     ============================================================ */
+  function fillSample() {
+    if (state.tab === 'guide') return;
+    setField('debt.secured', '0');
+    setField('debt.unsecured', '85000000');
+    setField('asset.collateral', '0');
+    setField('asset.deposit', '0');
+    setField('asset.savings', '3000000');
+    setField('asset.car', '8000000');
+    setField('asset.other', '0');
+    setField('income.work', '4200000');
+    setField('income.biz', '0');
+    setField('family.count', '2');
+    setField('living.extra', '150000');
+    setField('recent.loan', '15000000');
+    setField('recent.spec', '0');
+    renderAll();
+    showToast('예시를 채웠습니다 (무담보 8,500만원 · 월 소득 420만원 · 2인 가구)');
+    if (!isWide()) setView('result', { scroll: true });
+  }
+
+  var resetTimer = null;
+  function doReset() {
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PFX) === 0) keys.push(k);
+      }
+      keys.forEach(function (key) { localStorage.removeItem(key); });
+    } catch (e) {}
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      var def = fieldDefaults[name];
+      if (def === undefined) return;
+      var list = fieldEls(name);
+      if (list[0].type === 'radio') {
+        list.forEach(function (r) { r.checked = (r.value === def); });
+      } else if (list[0].dataset.amount) {
+        var d = digitsOnly(def);
+        list[0].value = d ? fmtInt(Number(d)) : '';
+      } else {
+        list.forEach(function (x) { x.value = def; });
+      }
+    });
+    allChecks().forEach(function (el) {
+      var cp = el.dataset.check;
+      el.checked = !!checkDefaults[cp];
+    });
+    renderAll();
+    showToast('입력값과 체크리스트를 기본값으로 되돌렸습니다');
+  }
+
+  /* ============================================================
+     초기화
+     ============================================================ */
+  function restoreAll() {
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      var saved = loadLS('f_' + name, null);
+      if (saved === null) return;
+      if (el.dataset.amount) {
+        var d = digitsOnly(saved);
+        setFieldDOM(name, d ? fmtInt(Number(d)) : '');
+      } else {
+        setFieldDOM(name, saved);
+      }
+    });
+    allChecks().forEach(function (el) {
+      var saved = loadLS('c_' + el.dataset.check, null);
+      if (saved !== null) el.checked = (saved === '1');
+    });
+  }
+
+  function captureDefaults() {
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      var list = fieldEls(name);
+      if (list[0].type === 'radio') {
+        for (var i = 0; i < list.length; i++) if (list[i].checked) { fieldDefaults[name] = list[i].value; break; }
+      } else if (list[0].dataset.amount) {
+        fieldDefaults[name] = digitsOnly(list[0].value);
+      } else {
+        fieldDefaults[name] = list[0].value;
+      }
+    });
+    allChecks().forEach(function (el) { checkDefaults[el.dataset.check] = !!el.checked; });
+  }
+
+  function init() {
+    var savedTab = loadSS('tab', 'calc');
+    state.tab = savedTab === 'guide' ? 'guide' : 'calc';
+    state.view = loadSS('view', 'form') === 'result' ? 'result' : 'form';
+
+    buildDocList('doc-basic-list', DOC_BASIC);
+    buildDocList('doc-asset-list', DOC_ASSET);
+    buildDocList('doc-debt-list', DOC_DEBT);
+    captureDefaults();
+    restoreAll();
+
+    document.addEventListener('input', onFieldEvent);
+    document.addEventListener('change', onFieldEvent);
+
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tab'), function (b) {
+      b.addEventListener('click', function () { setTab(b.dataset.tab, { scroll: false }); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.view-btn'), function (b) {
+      b.addEventListener('click', function () { setView(b.dataset.view, { scroll: false }); });
+    });
+
+    var resetBtn = $('btn-reset');
+    resetBtn.addEventListener('click', function () {
+      if (resetBtn.dataset.armed === '1') {
+        clearTimeout(resetTimer);
+        resetBtn.dataset.armed = '';
+        resetBtn.textContent = '초기화';
+        resetBtn.classList.remove('armed');
+        doReset();
+      } else {
+        resetBtn.dataset.armed = '1';
+        resetBtn.textContent = '초기화할까요?';
+        resetBtn.classList.add('armed');
+        resetTimer = setTimeout(function () {
+          resetBtn.dataset.armed = '';
+          resetBtn.textContent = '초기화';
+          resetBtn.classList.remove('armed');
+        }, 3200);
+      }
+    });
+
+    $('btn-example').addEventListener('click', fillSample);
+    $('btn-copy-calc').addEventListener('click', function () { copyText(calcSummaryText(), $('btn-copy-calc')); });
+    $('btn-print-calc').addEventListener('click', function () { printDoc('calc'); });
+    $('btn-copy-guide').addEventListener('click', function () { copyText(guideSummaryText(), $('btn-copy-guide'), '가이드 요약이 복사되었습니다'); });
+    $('btn-print-guide').addEventListener('click', function () { printDoc('guide'); });
+
+    $('btn-bottom').addEventListener('click', function () {
+      if (state.tab === 'guide') return;
+      if (state.view === 'form') setView('result', { scroll: true });
+      else copyText(calcSummaryText(), $('btn-bottom'));
+    });
+    $('btn-bottom-back').addEventListener('click', function () { setView('form', { scroll: true }); });
+
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('beforeprint', populatePrintSheet);
+    }
+
+    setTab(state.tab, { scroll: false });
+    setView(state.view, { scroll: false });
+    renderAll();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

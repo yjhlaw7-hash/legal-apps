@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>상속분·유류분 계산 &amp; 한정승인</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --track: #C9CFD7;
+    --amber: #8A5A00;
+    --warn-bg: #FFF4DC;
+    --red: #B93327;
+    --bad-bg: #FBEAE8;
+    --ok: #0E7A45;
+    --ok-bg: #E4F3EA;
+    --rule: #E4E7EC;
+    --r-card: 20px;
+    --r-part: 12px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --track: #363A43;
+      --amber: #E7B45C;
+      --warn-bg: #3A2E16;
+      --red: #F08A7E;
+      --bad-bg: #3A1D1A;
+      --ok: #6FD39B;
+      --ok-bg: #143322;
+      --rule: rgb(255 255 255 / .13);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  body.tab-guide { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button {
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: transform .12s ease-out, background .15s ease-out, color .15s ease-out, opacity .15s ease-out;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { cursor: default; }
+  button:focus-visible, a:focus-visible, .seg-opt input:focus-visible + span { outline: 2px solid var(--key); outline-offset: 2px; }
+  a { color: inherit; }
+
+  .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 16px 16px 20px; }
+
+  /* ---------- header ---------- */
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin-bottom: 12px; }
+  .brand { flex: 1 1 190px; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
+  .brand .sub { margin: 3px 0 0; font-size: 12.5px; color: var(--quiet); }
+  .top-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+  .btn-quiet { height: 44px; padding: 0 14px; border-radius: var(--r-part); background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .btn-quiet.armed { background: var(--key); color: var(--on-key); }
+  .btn-key-sm { height: 44px; padding: 0 14px; border-radius: var(--r-part); background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+  /* ---------- top tabs ---------- */
+  .doc-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 10px; max-width: 620px; }
+  .doc-tab { height: 46px; min-width: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 800; color: var(--quiet); white-space: nowrap; letter-spacing: -.01em; }
+  .doc-tab[aria-selected="true"] { background: var(--key); color: var(--on-key); }
+  .doc-tab-ico { font-size: 15px; line-height: 1; }
+  @media (min-width: 440px) {
+    .doc-tab { font-size: 14.5px; gap: 6px; }
+  }
+
+  /* ---------- mobile view toggle ---------- */
+  .view-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 12px; max-width: 620px; }
+  .view-btn { height: 44px; border-radius: 999px; font-size: 13.5px; font-weight: 800; color: var(--quiet); }
+  .view-btn[aria-pressed="true"] { background: var(--fill); color: var(--text); }
+  body.tab-guide .view-toggle { display: none; }
+
+  /* ---------- layout ---------- */
+  .layout { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .col-form, .col-result { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .guide-col { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 880px; min-width: 0; }
+
+  @media (max-width: 999px) {
+    body.view-form .col-result { display: none; }
+    body.view-result .col-form { display: none; }
+  }
+  @media (min-width: 1000px) {
+    body { padding-bottom: 24px; }
+    .wrap { padding: 22px 24px 24px; }
+    .brand h1 { font-size: 24px; }
+    .doc-tabs { max-width: 560px; }
+    .doc-tab { font-size: 15px; cursor: pointer; }
+    .view-toggle { display: none; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 440px); gap: 20px; align-items: start; }
+    .col-result { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 2px; }
+  }
+
+  /* ---------- cards ---------- */
+  .card { background: var(--card); border-radius: var(--r-card); padding: 16px; min-width: 0; }
+  .card-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; text-wrap: balance; }
+  .card-sub { margin: 4px 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+  .card-sub.small { margin: 2px 0 8px; }
+  .card-title .opt { font-size: 12px; font-weight: 500; color: var(--quiet); }
+  .opt { font-weight: 600; font-size: 12px; color: var(--quiet); }
+  .note { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+  .empty-note { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: var(--quiet); }
+
+  /* ---------- checklist ---------- */
+  .checklist { display: flex; flex-direction: column; gap: 2px; }
+  .check-grid { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 520px) {
+    .check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
+  }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 9px 2px; cursor: pointer; user-select: none; -webkit-user-select: none; transition: transform .12s ease-out; }
+  .check-item:active { transform: scale(.985); }
+  .check-item input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .check-box { flex: 0 0 auto; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px; border: 1.5px solid var(--quiet); display: grid; place-items: center; transition: background .15s ease-out, border-color .15s ease-out; }
+  .check-box::after { content: ''; width: 11px; height: 6px; margin-top: -3px; border-left: 2px solid var(--on-key); border-bottom: 2px solid var(--on-key); transform: rotate(-45deg) scale(0); transition: transform .15s ease-out; }
+  .check-item input:checked + .check-box { background: var(--key); border-color: var(--key); }
+  .check-item input:checked + .check-box::after { transform: rotate(-45deg) scale(1); }
+  .check-item input:focus-visible + .check-box { outline: 2px solid var(--key); outline-offset: 2px; }
+  .check-text { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.5; }
+  .check-desc { display: block; margin-top: 2px; font-size: 12px; line-height: 1.45; font-weight: 500; color: var(--quiet); }
+  .check-item input:checked + .check-box + .check-text { color: var(--quiet); }
+
+  /* ---------- fields ---------- */
+  .fields { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .fields.tight { gap: 10px; }
+  @media (min-width: 620px) {
+    .fields.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field.span-2 { grid-column: 1 / -1; }
+  .field label, .field .field-label { font-size: 13.5px; font-weight: 700; line-height: 1.4; }
+  .field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .link-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; font-size: 12.5px; font-weight: 700; color: var(--quiet); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  .control { display: block; width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; border: 0; border-radius: var(--r-part); background: var(--fill); color: var(--text); font-size: 15px; font-weight: 500; line-height: 1.45; outline: none; -webkit-appearance: none; appearance: none; }
+  .control::placeholder { color: var(--faint); font-weight: 400; }
+  .control:focus { box-shadow: 0 0 0 2px var(--key); }
+  .control:disabled { opacity: .45; }
+  select.control {
+    padding-right: 36px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--quiet) 50%), linear-gradient(135deg, var(--quiet) 50%, transparent 50%);
+    background-position: calc(100% - 19px) 50%, calc(100% - 14px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    background-origin: border-box;
+  }
+  input[type="date"].control { min-height: 48px; line-height: 1.2; }
+  .inline-row { display: flex; gap: 8px; }
+  .inline-row .control { flex: 1 1 auto; min-width: 0; }
+  .btn-chip { flex: 0 0 auto; height: 48px; padding: 0 14px; border-radius: var(--r-part); background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 800; white-space: nowrap; }
+
+  .amount-words { margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--fill); font-size: 13.5px; font-weight: 800; line-height: 1.45; color: var(--text); }
+  .amount-words.is-empty { color: var(--quiet); font-weight: 500; font-size: 12.5px; }
+
+  .subblock { margin-top: 14px; }
+  .subblock-head { margin: 0 0 8px; font-size: 13px; font-weight: 800; }
+
+  .info-box { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-part); background: var(--fill); font-size: 13px; line-height: 1.55; }
+  .info-box b { font-weight: 800; }
+  .info-box .ib-sub { display: block; margin-top: 3px; font-size: 12px; line-height: 1.5; color: var(--quiet); }
+  .field .info-box { margin-top: 0; }
+
+  .warn-box { margin: 10px 0 0; padding: 11px 12px; border-radius: var(--r-part); background: var(--warn-bg); color: var(--amber); font-size: 13px; font-weight: 600; line-height: 1.55; }
+  .warn-box p { margin: 0; }
+  .warn-box p + p { margin-top: 4px; }
+  .warn-box b { font-weight: 800; }
+
+  /* ---------- summary tiles & calc list ---------- */
+  .sum-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .sum-tile { padding: 12px 14px; border-radius: var(--r-part); background: var(--fill); min-width: 0; }
+  .sum-tile.wide { grid-column: 1 / -1; }
+  .sum-tile.accent { background: var(--key); color: var(--on-key); }
+  .sum-label { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+  .sum-label em { font-style: normal; opacity: .85; }
+  .sum-tile.accent .sum-label { color: var(--on-key); opacity: .82; }
+  .sum-value { display: block; margin-top: 2px; font-size: 18px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; }
+  .sum-value.sm { font-size: 15px; line-height: 1.42; }
+  .sum-sub { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.5; color: var(--quiet); }
+  .sum-tile.accent .sum-sub { color: var(--on-key); opacity: .82; }
+  .calc-list { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .calc-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; line-height: 1.5; }
+  .calc-list li + li { padding-top: 6px; border-top: 1px solid var(--rule); }
+  .calc-list .k { color: var(--quiet); min-width: 0; }
+  .calc-list .k small { display: block; font-size: 11.5px; line-height: 1.45; }
+  .calc-list .v { font-weight: 700; text-align: right; white-space: nowrap; }
+  .calc-list .v.ok { color: var(--ok); }
+  .calc-list .v.warn { color: var(--amber); }
+  .calc-list .v.bad { color: var(--red); }
+  .calc-list li.big .v { font-size: 15px; }
+  .calc-list li.minus .v { color: var(--red); }
+  .calc-list li.total { border-top: 2px solid var(--text); padding-top: 8px; margin-top: 2px; }
+  .calc-list li.total .k { color: var(--text); font-weight: 800; }
+  .calc-list li.na .v { color: var(--quiet); font-weight: 600; white-space: normal; text-align: right; }
+
+  .basis-block { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .basis-block:first-of-type { margin-top: 4px; padding-top: 0; border-top: 0; }
+  .basis-h { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; }
+
+  /* ---------- segmented ---------- */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-part); background: var(--fill); }
+  .seg.seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .seg.seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .seg-opt { position: relative; display: block; cursor: pointer; min-width: 0; }
+  .seg-opt input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .seg-opt span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 6px; border-radius: 9px; font-size: 13.5px; font-weight: 700; color: var(--quiet); text-align: center; line-height: 1.3; transition: background .15s ease-out, color .15s ease-out; }
+  .seg.seg-3 .seg-opt span { font-size: 12.5px; padding: 4px; }
+  .seg.seg-4 .seg-opt span { font-size: 12.5px; padding: 4px 2px; }
+  .seg-opt input:checked + span { background: var(--key); color: var(--on-key); }
+
+  /* ---------- D-day box & meter ---------- */
+  .hero-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--quiet); line-height: 1.4; }
+  .dl-box { padding: 14px; border-radius: var(--r-part); background: var(--fill); }
+  .dl-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .dl-dday { display: block; margin-top: 2px; font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .dl-dday.safe { color: var(--text); }
+  .dl-dday.warn { color: var(--amber); }
+  .dl-dday.expired { color: var(--red); }
+  .dl-dday.idle { color: var(--quiet); }
+  .dl-sub { margin: 6px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--quiet); font-weight: 500; }
+  .meter { height: 10px; margin-top: 12px; border-radius: 999px; background: var(--track); overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 999px; transition: width .25s ease-out; }
+  .meter-fill[data-level="ok"] { background: var(--ok); }
+  .meter-fill[data-level="warn"] { background: var(--amber); }
+  .meter-fill[data-level="bad"] { background: var(--red); }
+  .meter-scale { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--quiet); }
+  .status-pill { flex: 0 0 auto; display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; line-height: 1.3; }
+  .status-pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .status-pill.warn { background: var(--warn-bg); color: var(--amber); }
+  .status-pill.bad { background: var(--bad-bg); color: var(--red); }
+
+  /* ---------- comparison cards ---------- */
+  .cmp-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+  @media (min-width: 800px) { .cmp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .cmp-card { padding: 14px; border-radius: var(--r-part); background: var(--fill); min-width: 0; }
+  .cmp-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .cmp-name { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -.01em; }
+  .cmp-lead { margin: 3px 0 0; font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+  .cmp-list { margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  .cmp-row { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 8px; font-size: 12.5px; line-height: 1.5; }
+  .cmp-row dt { margin: 0; color: var(--quiet); font-weight: 700; }
+  .cmp-row dd { margin: 0; font-weight: 500; }
+  .cmp-row dd.warnv { color: var(--amber); font-weight: 700; }
+
+  /* ---------- steps ---------- */
+  .steps { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 12px; }
+  .steps li { position: relative; padding-left: 34px; font-size: 13px; line-height: 1.62; }
+  .steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--key); color: var(--on-key); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; line-height: 1; }
+  .steps b { display: block; font-size: 14px; font-weight: 800; line-height: 1.45; }
+
+  /* ---------- guide list ---------- */
+  .guide-list { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .guide-list li { position: relative; padding-left: 11px; font-size: 12.5px; line-height: 1.55; }
+  .guide-list li::before { content: ''; position: absolute; left: 1px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--quiet); }
+  .guide-list li b { font-weight: 800; }
+  .guide-progress { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .guide-progress.done { color: var(--text); }
+
+  details.faq { border-top: 1px solid var(--rule); }
+  details.faq:first-of-type { border-top: 0; }
+  details.faq summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 44px; padding: 12px 2px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 800; letter-spacing: -.01em; line-height: 1.45; }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after { content: '＋'; flex: 0 0 auto; font-size: 17px; font-weight: 600; color: var(--quiet); line-height: 1.2; }
+  details.faq[open] summary::after { content: '－'; }
+  .faq-body { padding: 0 2px 14px; font-size: 13px; line-height: 1.68; }
+  .faq-body p { margin: 0 0 8px; }
+  .faq-body ul { margin: 0 0 8px; padding-left: 18px; }
+  .faq-body li { margin-bottom: 4px; }
+  .faq-body strong { font-weight: 800; }
+  .faq-body .law { font-size: 12px; color: var(--quiet); }
+
+  /* ---------- actions ---------- */
+  .btn-primary { width: 100%; max-width: 560px; height: 50px; border-radius: 14px; background: var(--key); color: var(--on-key); font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-doc { height: 46px; border-radius: var(--r-part); font-size: 13.5px; font-weight: 800; }
+  .btn-primary.btn-doc { max-width: none; }
+  .btn-secondary { display: flex; align-items: center; justify-content: center; height: 46px; padding: 0 12px; border-radius: var(--r-part); background: var(--fill); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; text-align: center; transition: transform .12s ease-out, background .15s ease-out; }
+  .btn-secondary:active { transform: scale(.97); }
+  .doc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+  /* ---------- footer ---------- */
+  .foot { margin: 16px 4px 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+  .foot p { margin: 0; }
+
+  /* ---------- bottom bar & toast ---------- */
+  .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: center; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--ground); }
+  .bottom-bar .btn-primary { flex: 1 1 auto; }
+  .btn-bottom-back { flex: 0 0 auto; height: 50px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 800; }
+  .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 50; max-width: calc(100% - 32px); padding: 11px 18px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 14px; font-weight: 600; text-align: center; opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .18s ease-out, transform .18s ease-out; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (min-width: 1000px) {
+    .bottom-bar { display: none; }
+    .toast { bottom: 24px; }
+  }
+  body.tab-guide .bottom-bar { display: none; }
+  body.tab-guide .toast { bottom: 24px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .001ms !important; }
+  }
+
+  /* ---------- print sheet ---------- */
+  .print-sheet { display: none; }
+  @page { size: A4; margin: 14mm 15mm 13mm 15mm; }
+  @media print {
+    html { color-scheme: light !important; }
+    html, body { background: #FFFFFF !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; }
+    body { padding-bottom: 0 !important; word-break: keep-all; overflow-wrap: break-word; }
+    body > *:not(#printSheet) { display: none !important; }
+    #printSheet {
+      display: block !important;
+      font-family: "Batang", "바탕", "Nanum Myeongjo", "Noto Serif KR", serif;
+      font-size: 9.8pt; font-weight: 400; line-height: 1.42; color: #000000; text-align: left;
+    }
+    #printSheet .pr-title { margin: 0 0 1mm; text-align: center; font-size: 17pt; font-weight: 700; letter-spacing: .2em; padding-left: .2em; line-height: 1.25; }
+    #printSheet .pr-date { margin: 0 0 2.6mm; text-align: center; font-size: 8.5pt; }
+    #printSheet .pr-h { margin: 2.6mm 0 1mm; font-size: 11pt; font-weight: 700; border-bottom: 1.2pt solid #000; padding-bottom: .7mm; break-after: avoid; page-break-after: avoid; }
+    #printSheet table { width: 100%; border-collapse: collapse; margin: 0 0 1.2mm; }
+    #printSheet th, #printSheet td { border: .6pt solid #000; padding: .9mm 1.8mm; font-size: 9pt; text-align: left; vertical-align: top; }
+    #printSheet th { width: 32%; font-weight: 700; }
+    #printSheet tr { break-inside: avoid; page-break-inside: avoid; }
+    #printSheet .pr-total td { font-weight: 700; }
+    #printSheet .pr-list { margin: 0 0 1.2mm; padding-left: 5mm; font-size: 9pt; }
+    #printSheet .pr-list li { margin-bottom: .6mm; }
+    #printSheet .pr-note { margin: 2.4mm 0 0; font-size: 8.2pt; line-height: 1.45; }
+    #printSheet .pr-cmp th { width: 16%; }
+    #printSheet .pr-cmp td { width: 28%; }
+    #printSheet .pr-check td { padding: .4mm 1.5mm; font-size: 8.4pt; line-height: 1.32; }
+  }
+</style>
+<style>
+/* hub back link */
+.hub-back{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;padding:5px 11px;border-radius:999px;background:var(--fill,rgba(127,127,127,.1));color:var(--quiet,#5F656D);font-size:12.5px;font-weight:600;text-decoration:none;line-height:1.2}
+.hub-back:hover{opacity:.72}
+.hub-back:focus-visible{outline:2px solid var(--text,#111);outline-offset:2px}
+</style>
+</head>
+<body class="view-form tab-calc">
+<div class="wrap">
+<a href="../" class="hub-back" aria-label="전체 앱 목록으로 돌아가기">← 전체 앱 목록으로 돌아가기</a>
+  <header class="top">
+    <div class="brand">
+      <h1>상속분·유류분 계산 &amp; 한정승인</h1>
+      <p class="sub">법정상속분·유류분 반환청구액 계산 · 상속포기·한정승인 3개월 시한 관리</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-key-sm" id="btn-example">예시 채우기</button>
+      <button type="button" class="btn-quiet" id="btn-reset">초기화</button>
+    </div>
+  </header>
+
+  <nav class="doc-tabs" role="tablist" aria-label="화면 선택">
+    <button type="button" class="doc-tab" role="tab" id="tab-calc" data-tab="calc" aria-selected="true" aria-controls="panel-calc"><span class="doc-tab-ico" aria-hidden="true">🏛️</span>법정상속분·유류분</button>
+    <button type="button" class="doc-tab" role="tab" id="tab-guide" data-tab="guide" aria-selected="false" aria-controls="panel-guide"><span class="doc-tab-ico" aria-hidden="true">📋</span>상속포기·한정승인</button>
+  </nav>
+
+  <div class="view-toggle" role="group" aria-label="화면 전환">
+    <button type="button" class="view-btn" data-view="form" aria-pressed="true">입력</button>
+    <button type="button" class="view-btn" data-view="result" aria-pressed="false">결과</button>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PANEL 1 : 법정상속분 · 유류분 계산기                            -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
+    <div class="layout">
+      <div class="col-form">
+
+        <section class="card">
+          <h2 class="card-title">상속재산과 채무</h2>
+          <p class="card-sub">피상속인이 남긴 적극재산과 채무를 원 단위로 입력하세요. 순상속재산(적극재산 − 채무)이 법정상속분의 기준이 됩니다.</p>
+          <div class="fields two">
+            <div class="field span-2">
+              <label for="f-estate">적극재산 (상속재산 총액)</label>
+              <input class="control" id="f-estate" data-field="estate" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 500,000,000" value="500,000,000">
+              <p class="amount-words is-empty" id="amount-words-estate" aria-live="polite">적극재산을 입력하면 한글 금액이 자동으로 표시됩니다.</p>
+            </div>
+            <div class="field">
+              <label for="f-debt">채무 총액</label>
+              <input class="control" id="f-debt" data-field="debt" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="없으면 비워두거나 0" value="100,000,000">
+            </div>
+            <div class="field">
+              <label for="f-openDate">상속개시일 <span class="opt">(선택)</span></label>
+              <input class="control" id="f-openDate" data-field="openDate" type="date">
+            </div>
+          </div>
+          <div class="info-box" id="net-info" aria-live="polite"></div>
+          <p class="note">상속개시일은 피상속인의 사망일(또는 상속개시 있음을 안 날)입니다. 이 탭의 유류분 소멸시효(10년) 확인과 ‘상속포기·한정승인’ 탭의 3개월 기한 D-day 계산에 함께 쓰입니다.</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">생전 증여 · 침해 재산</h2>
+          <p class="card-sub">유류분 산정 기초재산에는 상속개시 당시 재산에 증여재산을 더하고 채무 전액을 뺍니다(민법 제1113조).</p>
+          <label class="check-item">
+            <input type="checkbox" data-check="gift.on">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">생전 증여(특별수익)가 있습니다
+              <span class="check-desc">상속개시 전 1년 내 증여, 당사자 쌍방이 손해를 알면서 한 증여는 기간 무관, 공동상속인의 특별수익은 기간 제한 없이 산입됩니다(민법 제1114조·제1118조).</span>
+            </span>
+          </label>
+          <div class="field" id="gift-wrap" hidden style="margin-top: 10px;">
+            <label for="f-gift">증여재산 가액</label>
+            <input class="control" id="f-gift" data-field="gift" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 50,000,000">
+          </div>
+          <div class="subblock">
+            <div class="field">
+              <label for="f-infringe">유언·특정인 증여로 침해된 재산 가액 <span class="opt">(선택)</span></label>
+              <input class="control" id="f-infringe" data-field="infringe" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 300,000,000">
+              <p class="note" style="margin-top: 0;">유언(유증)이나 생전 증여로 다른 상속인·제3자에게 넘어간 재산 가액입니다. 유류분 반환청구는 부족한 한도에서만 할 수 있어 이 금액이 상한이 됩니다(민법 제1115조).</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">상속인 구성</h2>
+          <p class="card-sub">배우자는 직계비속·직계존속과 동순위 공동상속인이 되고 1.5배를 받습니다(민법 제1003조·제1009조). 자녀가 없으면 직계존속, 그것도 없으면 형제자매가 상속인이 됩니다(민법 제1000조).</p>
+          <div class="fields two">
+            <div class="field">
+              <span class="field-label">배우자</span>
+              <div class="seg" role="radiogroup" aria-label="배우자 유무">
+                <label class="seg-opt"><input type="radio" name="spouse" data-field="spouse" value="yes" checked><span>있음</span></label>
+                <label class="seg-opt"><input type="radio" name="spouse" data-field="spouse" value="no"><span>없음</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-children">직계비속(자녀) 수</label>
+              <select class="control" id="f-children" data-field="children" autocomplete="off">
+                <option value="0">0명 (없음)</option>
+                <option value="1">1명</option>
+                <option value="2" selected>2명</option>
+                <option value="3">3명</option>
+                <option value="4">4명</option>
+                <option value="5">5명</option>
+                <option value="6">6명</option>
+              </select>
+            </div>
+            <div class="field" id="parents-wrap" hidden>
+              <label for="f-parents">직계존속(부모) 수</label>
+              <select class="control" id="f-parents" data-field="parents" autocomplete="off">
+                <option value="0" selected>0명 (없음)</option>
+                <option value="1">1명</option>
+                <option value="2">2명</option>
+              </select>
+            </div>
+            <div class="field" id="siblings-wrap" hidden>
+              <label for="f-siblings">형제자매 수</label>
+              <select class="control" id="f-siblings" data-field="siblings" autocomplete="off">
+                <option value="0" selected>0명 (없음)</option>
+                <option value="1">1명</option>
+                <option value="2">2명</option>
+                <option value="3">3명</option>
+                <option value="4">4명</option>
+                <option value="5">5명</option>
+                <option value="6">6명</option>
+              </select>
+            </div>
+          </div>
+          <div class="info-box" id="heir-info" aria-live="polite"></div>
+          <p class="note">자녀가 없을 때만 직계존속·형제자매 칸이 나타납니다. 형제자매는 2024. 4. 25. 헌법재판소 위헌 결정 이후 유류분 권리자가 아닙니다(민법 제1112조 제4호 삭제). 대습상속이 있으면 대습상속인 수로 입력하세요(민법 제1001조·제1010조).</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">유류분 청구권자 <span class="opt">(선택)</span></h2>
+          <p class="card-sub">반환청구액을 계산할 유류분 권리자를 고르고, 그 사람이 이미 받은 재산을 입력하세요. 비워두면 0원(받지 못한 것으로) 계산합니다.</p>
+          <div class="fields two">
+            <div class="field">
+              <label for="f-claimant">청구권자</label>
+              <select class="control" id="f-claimant" data-field="claimant" autocomplete="off"></select>
+            </div>
+            <div class="field">
+              <div class="field-head">
+                <label for="f-actual">이미 받은 재산 (실제 취득액)</label>
+                <button type="button" class="link-btn" id="btn-fill-actual">법정상속분 채우기</button>
+              </div>
+              <input class="control" id="f-actual" data-field="actual" data-amount="1" type="text" inputmode="numeric" autocomplete="off" placeholder="못 받았으면 비워두기">
+              <p class="note" style="margin-top: 0;">상속분과 특별수익을 합친 금액입니다. 유류분 부족액 = 유류분액 − 이미 받은 재산.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">법률 기준 · 자주 묻는 질문</h2>
+          <p class="card-sub">제목을 누르면 자세한 내용이 열립니다.</p>
+          <details class="faq">
+            <summary>법정상속분은 어떻게 정해지나요?</summary>
+            <div class="faq-body">
+              <p>같은 순위의 상속인은 <strong>균등하게</strong> 상속분을 가지며, 배우자는 직계비속·직계존속이 있을 때 그들과 같은 순위의 공동상속인으로서 <strong>1.5배</strong>(직계비속·직계존속 1 : 배우자 1.5)를 받습니다(민법 제1009조 제1항·제2항). 배우자는 직계비속·직계존속이 없으면 단독으로 상속합니다(제1003조 제1항).</p>
+              <ul>
+                <li>배우자 + 자녀 2명: 합계 3.5주(1.5 + 1 + 1) → 배우자 3/7, 자녀 각 2/7</li>
+                <li>배우자 + 부모 2명(자녀 없음): 배우자 3/7, 부모 각 2/7</li>
+                <li>자녀 3명(배우자 없음): 각 1/3</li>
+              </ul>
+              <p>상속인이 될 직계비속·형제자매가 상속개시 전에 사망하거나 결격되면 그 직계비속이 대신 상속하는 <strong>대습상속</strong>이 있습니다(제1001조, 제1010조). 공동상속인이 생전에 특별수익(증여·유증)을 받았다면 상속분에서 공제합니다(제1008조). 다만 2026. 3. 17. 개정으로 피상속인을 특별히 부양했거나 재산 형성에 특별히 기여한 데 대한 보상으로 한 증여는 기여에 상응하는 범위에서 특별수익에서 제외됩니다(제1008조 단서).</p>
+              <p class="law">근거: 민법 제1000조, 제1003조, 제1008조, 제1009조, 제1010조</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>유류분은 어떻게 계산하나요?</summary>
+            <div class="faq-body">
+              <p>유류분은 <strong>① 유류분 산정 기초재산 × ② 유류분 비율 − ③ 권리자가 이미 받은 재산</strong> 순서로 구합니다.</p>
+              <ul>
+                <li><strong>① 기초재산</strong> = 상속개시 당시 적극재산 + 증여재산 가액 − 상속채무 전액(민법 제1113조). 증여는 원칙적으로 상속개시 전 1년 내에 한 것만 산입하고, 당사자 쌍방이 유류분권리자에게 손해를 가할 것을 알면서 한 증여는 1년 전이라도 산입합니다(제1114조). 공동상속인이 받은 특별수익은 시기와 관계없이 산입됩니다(제1118조, 제1008조).</li>
+                <li><strong>② 유류분 비율</strong> — 직계비속·배우자는 법정상속분의 1/2, 직계존속은 법정상속분의 1/3입니다(제1112조).</li>
+                <li><strong>③ 이미 받은 재산</strong> — 상속으로 받은 재산과 특별수익을 합해 뺍니다(제1115조).</li>
+              </ul>
+              <p>유류분 부족액은 <strong>부족한 한도에서</strong> 증여·유증을 받은 사람에게 가액(금전) 지급을 청구하고, 청구한 날부터 이자가 가산됩니다(제1115조 제1항, 2026. 3. 17. 개정 — 그 이전 상속개시분은 원물반환이 원칙). 반환 순서는 유증 먼저, 증여 나중이며(제1116조), 수인이면 각자가 얻은 가액에 비례합니다(제1115조 제2항).</p>
+              <p class="law">근거: 민법 제1113조~제1116조, 제1118조(2026. 3. 17. 개정)</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>형제자매·대습상속인의 유류분은 없나요?</summary>
+            <div class="faq-body">
+              <p>헌법재판소는 2024. 4. 25. <strong>형제자매의 유류분을 규정한 민법 제1112조 제4호를 단순위헌으로 결정</strong>해 그날로 효력이 상실됐고, 2024. 9. 20. 개정으로 같은 호가 삭제됐습니다. 형제자매를 피대습인으로 하는 대습상속인도 유류분권리자가 아닙니다(헌재 2024. 5. 7. 2024헌바135).</p>
+              <ul>
+                <li>현재 유류분 권리자는 <strong>직계비속·배우자(법정상속분의 1/2), 직계존속(1/3)</strong>입니다.</li>
+                <li>2024. 4. 25. <strong>이전에 상속이 개시된</strong> 경우에는 종전 법령에 따라 형제자매에게도 유류분(법정상속분의 1/3)이 인정될 수 있습니다.</li>
+              </ul>
+              <p class="law">근거: 헌법재판소 2024. 4. 25. 선고 2020헌가4 등 결정, 민법 제1112조(2024. 9. 20. 개정)</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>유류분 반환청구권의 소멸시효는 얼마인가요?</summary>
+            <div class="faq-body">
+              <p>유류분 반환청구권은 유류분권리자가 <strong>상속의 개시와 반환하여야 할 증여 또는 유증을 한 사실을 안 때로부터 1년</strong>, <strong>상속이 개시된 때로부터 10년</strong> 안에 행사하지 않으면 시효로 소멸합니다(민법 제1117조).</p>
+              <ul>
+                <li>‘안 날’은 상속이 개시된 사실과 반환할 증여·유증이 있었다는 사실을 모두 안 때를 말합니다. 그 시점을 다투는 일이 많으므로 사망·증여 사실을 알게 된 경위를 기록해 두세요.</li>
+                <li>기간을 넘기면 권리가 소멸하므로, 증여·유언 사실을 알았다면 바로 내용증명·소송 등 행사 방법을 검토해야 합니다.</li>
+              </ul>
+              <p class="law">근거: 민법 제1117조</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>2026년 개정 — 상속권 상실 선고 · 기여 보상 증여</summary>
+            <div class="faq-body">
+              <p>2024. 4. 25. 헌법재판소 헌법불합치 결정(2020헌가4 등)을 반영해 2026. 3. 17. 민법이 개정됐습니다(법률 제21454호).</p>
+              <ul>
+                <li><strong>상속권 상실 선고(제1004조의2)</strong> — 피상속인에 대한 부양의무의 중대한 위반, 피상속인이나 그 배우자·직계혈족에 대한 중대한 범죄행위, 그 밖에 심히 부당한 대우를 한 상속인은 가정법원의 상속권 상실 선고를 받을 수 있습니다. 상속권을 잃으면 유류분도 주장할 수 없습니다. 피상속인의 공정증서 유언이 있으면 유언집행자가, 없으면 공동상속인이 사유를 안 날부터 6개월 내에 청구합니다.</li>
+                <li><strong>보상적 증여의 특별수익 제외(제1008조 단서)</strong> — 상당한 기간 동거·간호 등으로 피상속인을 특별히 부양하거나 재산 유지·증가에 특별히 기여한 대가로 한 증여·유증은 기여에 상응하는 범위에서 특별수익에서 제외합니다.</li>
+                <li><strong>유류분 반환은 가액(금전) 청구가 원칙</strong>이고, 청구한 날부터 이자가 가산됩니다(제1115조 제1항). 2026. 3. 17. 이후 상속이 개시된 경우부터 적용됩니다.</li>
+              </ul>
+              <p class="law">근거: 민법 제1004조의2, 제1008조, 제1115조(2026. 3. 17. 개정), 부칙 제2조·제3조</p>
+            </div>
+          </details>
+        </section>
+
+      </div>
+
+      <div class="col-result">
+        <section class="card result-hero">
+          <h2 class="card-title">예상 유류분 반환청구액</h2>
+          <p class="card-sub" id="hero-sub">입력 내용이 바뀌면 바로 계산됩니다.</p>
+          <div class="sum-grid">
+            <div class="sum-tile wide accent">
+              <span class="sum-label">예상 유류분 반환청구 가능액</span>
+              <span class="sum-value" id="res-claim">—</span>
+              <span class="sum-sub" id="res-claim-sub"></span>
+            </div>
+            <div class="sum-tile">
+              <span class="sum-label">유류분 산정 기초재산</span>
+              <span class="sum-value sm" id="res-basis">—</span>
+              <span class="sum-sub" id="res-basis-sub"></span>
+            </div>
+            <div class="sum-tile">
+              <span class="sum-label">순상속재산 <em>적극재산 − 채무</em></span>
+              <span class="sum-value sm" id="res-net">—</span>
+              <span class="sum-sub" id="res-net-sub"></span>
+            </div>
+          </div>
+          <div class="doc-actions">
+            <button type="button" class="btn-primary btn-doc" id="btn-copy-calc">요약 복사</button>
+            <button type="button" class="btn-secondary btn-doc btn-print" id="btn-print-calc">🖨️ 인쇄·PDF</button>
+          </div>
+          <div class="warn-box" id="calc-warn" role="alert" hidden></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">법정상속분 <span class="opt">민법 제1009조</span></h2>
+          <p class="card-sub">순상속재산을 법정상속분 비율로 나눈 금액입니다. 배우자는 직계비속·직계존속의 1.5배입니다.</p>
+          <ul class="calc-list" id="list-legal"></ul>
+          <p class="note" id="legal-note"></p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">유류분 권리자별 유류분 <span class="opt">민법 제1112조</span></h2>
+          <p class="card-sub">유류분액 = 유류분 산정 기초재산 × 유류분 비율. 직계비속·배우자는 법정상속분의 1/2, 직계존속은 1/3입니다.</p>
+          <ul class="calc-list" id="list-reserve"></ul>
+          <p class="note" id="reserve-note"></p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">유류분 반환청구액 계산</h2>
+          <p class="card-sub">기초재산(적극재산 + 증여 − 채무)에서 청구권자의 유류분액을 구하고, 이미 받은 재산을 뺀 부족액을 침해 재산 범위 안에서 계산합니다.</p>
+          <ul class="calc-list" id="list-claim"></ul>
+          <p class="note" id="claim-note"></p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">소멸시효 · 주의사항</h2>
+          <div id="sihyo-body" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+    <footer class="foot">
+      <p>민법 제1000조·제1009조·제1112조~제1118조, 2024. 4. 25. 헌법재판소 2020헌가4 등 결정, 2026. 3. 17. 개정 민법(법률 제21454호) 기준의 참고용 계산입니다. 증여의 산입 범위·평가 시점·특별수익·기여분 등은 사안마다 다투어질 수 있으며, 실제 결과는 구체적 사실관계와 법원의 판단에 따라 달라집니다.</p>
+      <p>이 페이지는 변호사 상담을 대신하지 않는 참고용 도구입니다.</p>
+    </footer>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PANEL 2 : 상속포기 · 한정승인 가이드                            -->
+  <!-- ============================================================ -->
+  <div class="tab-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <div class="guide-col">
+
+      <section class="card">
+        <div class="field-head">
+          <h2 class="card-title">상속포기·한정승인 3개월 신고 기한</h2>
+          <button type="button" class="link-btn" id="btn-print-guide">🖨️ 인쇄·PDF</button>
+        </div>
+        <p class="card-sub">상속인은 상속개시 있음을 안 날부터 3개월 안에 단순승인·한정승인·포기를 할 수 있습니다(민법 제1019조 제1항). 기한 내에 신고하지 않으면 단순승인으로 봅니다(제1026조 제2호).</p>
+        <div class="field">
+          <label for="f-openDate-guide">상속개시일 (사망일 또는 상속개시 있음을 안 날)</label>
+          <div class="inline-row">
+            <input class="control" id="f-openDate-guide" data-field="openDate" type="date">
+            <button type="button" class="btn-chip" id="btn-today">오늘</button>
+          </div>
+          <p class="note" style="margin-top: 0;">사망일을 모르면 상속개시 있음을 안 날을 넣으세요. 후순위 상속인은 자신이 상속인이 되었음을 안 날부터 3개월입니다. 이 날짜는 ‘법정상속분·유류분’ 탭과 함께 저장됩니다.</p>
+        </div>
+        <div id="dday-body" aria-live="polite" style="margin-top: 14px;"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">단순승인 · 한정승인 · 상속포기 비교</h2>
+        <p class="card-sub">채무가 재산보다 많을 때 무엇을 고르느냐에 따라 책임의 범위와 후순위 상속인에게 미치는 영향이 달라집니다.</p>
+        <div class="cmp-grid">
+          <div class="cmp-card">
+            <div class="cmp-head"><h3 class="cmp-name">단순승인</h3></div>
+            <p class="cmp-lead">아무것도 하지 않아도 자동으로 승인</p>
+            <dl class="cmp-list">
+              <div class="cmp-row"><dt>상속인 지위</dt><dd>유지</dd></div>
+              <div class="cmp-row"><dt>채무 책임</dt><dd>무제한 — 상속인 고유재산으로도 변제 (민법 제1025조)</dd></div>
+              <div class="cmp-row"><dt>재산</dt><dd>전부 승계</dd></div>
+              <div class="cmp-row"><dt>신고</dt><dd>불필요 — 3개월 내 미신고 시 단순승인 간주 (제1026조 제2호)</dd></div>
+              <div class="cmp-row"><dt>후순위</dt><dd>영향 없음</dd></div>
+              <div class="cmp-row"><dt>어울리는 때</dt><dd>채무가 재산보다 적고 상속할 재산이 분명할 때</dd></div>
+            </dl>
+          </div>
+          <div class="cmp-card">
+            <div class="cmp-head"><h3 class="cmp-name">한정승인</h3></div>
+            <p class="cmp-lead">받은 재산 한도에서만 갚는 조건부 승인</p>
+            <dl class="cmp-list">
+              <div class="cmp-row"><dt>상속인 지위</dt><dd>유지</dd></div>
+              <div class="cmp-row"><dt>채무 책임</dt><dd>상속재산 한도 — 고유재산은 책임지지 않음 (제1028조)</dd></div>
+              <div class="cmp-row"><dt>재산</dt><dd>한도 내 승계 — 청산 후 남으면 취득</dd></div>
+              <div class="cmp-row"><dt>신고</dt><dd>상속재산목록을 첨부해 가정법원에 신고 (제1030조)</dd></div>
+              <div class="cmp-row"><dt>청산</dt><dd>5일 내 공고 → 2개월 이상 채권신고 → 비율 배당 (제1032조·제1034조)</dd></div>
+              <div class="cmp-row"><dt>후순위</dt><dd>영향 없음 — 채무 이전 차단</dd></div>
+              <div class="cmp-row"><dt>어울리는 때</dt><dd>채무가 재산보다 많거나 규모가 불분명할 때</dd></div>
+            </dl>
+          </div>
+          <div class="cmp-card">
+            <div class="cmp-head"><h3 class="cmp-name">상속포기</h3></div>
+            <p class="cmp-lead">처음부터 상속인이 아니었던 것으로 (소급)</p>
+            <dl class="cmp-list">
+              <div class="cmp-row"><dt>상속인 지위</dt><dd>소급해 소멸 (제1042조)</dd></div>
+              <div class="cmp-row"><dt>채무 책임</dt><dd>없음</dd></div>
+              <div class="cmp-row"><dt>재산</dt><dd>받지 않음</dd></div>
+              <div class="cmp-row"><dt>신고</dt><dd>가정법원에 포기 신고 (제1041조)</dd></div>
+              <div class="cmp-row"><dt>청산</dt><dd>없음 — 신고로 종료</dd></div>
+              <div class="cmp-row"><dt>후순위</dt><dd class="warnv">⚠ 상속권이 다음 순위로 이전 (제1000조)</dd></div>
+              <div class="cmp-row"><dt>어울리는 때</dt><dd>재산 없이 채무만 명확하고 후순위 가족이 없을 때</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="warn-box" role="note">
+          <p>⚠ <b>전원 상속포기는 함정</b> — 선순위 상속인이 모두 포기하면 채무는 후순위 상속인(손자녀 → 부모 → 형제자매 → 4촌 이내 방계혈족)에게 넘어갑니다(민법 제1000조). 자녀가 모두 포기해도 배우자가 포기하지 않으면 배우자가 단독상속인이 됩니다(대법원 2023. 3. 23.자 2020그42 전원합의체 결정).</p>
+        </div>
+        <div class="info-box">
+          <b>✔ 대표 1인 한정승인 + 나머지 포기</b>
+          <span class="ib-sub">한 사람만 한정승인으로 상속인 자리에 남아 청산을 맡으면, 다른 상속인은 포기로 빠지고 채무가 후순위 친족에게 넘어가지 않습니다. 한정승인자가 채무를 정리한 뒤 남는 재산은 그가 취득합니다. 상속인마다 각자 3개월 안에 신고해야 하고, 한정승인자가 공고·배당변제 등 청산 절차를 맡습니다. 가족 구성과 재산 규모에 따라 적합한 선택은 달라집니다.</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">상속포기 신고 절차</h2>
+        <p class="card-sub">상속인 지위에서 소급해 벗어나는 절차입니다(민법 제1041조·제1042조).</p>
+        <ol class="steps">
+          <li><b>재산·채무 조회</b>정부24·주민센터의 안심상속 원스톱서비스로 금융거래·부동산·자동차·국세·지방세·연금을 한 번에 조회합니다(사망일이 속한 달의 말일부터 1년 이내). 조회를 신청해도 3개월 기한은 그대로 흐릅니다.</li>
+          <li><b>서류 준비</b>상속포기 신고서, 상속인 전원의 가족관계증명서·기본증명서, 피상속인의 기본증명서·제적등본, 신고인 인감증명서, 신분증을 준비합니다.</li>
+          <li><b>가정법원에 포기 신고</b>피상속인의 최후 주소지 가정법원에 방문하거나 대법원 전자소송포털의 가사 심판청구(‘상속포기’)로 제출합니다. 인지대는 1건당 5,000원(전자소송 4,500원), 송달료는 별도입니다.</li>
+          <li><b>수리 확인 후 관리 의무</b>수리되면 상속이 개시된 때로 소급해 상속인이 아니었던 것이 됩니다(제1042조). 새로 상속인이 된 사람이 재산을 관리할 수 있을 때까지는 그 재산을 계속 관리해야 합니다(제1044조).</li>
+        </ol>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">한정승인 신고·청산 절차</h2>
+        <p class="card-sub">받은 재산 한도에서만 갚는 조건부 승인이지만, 수리 후 채권자 공고·배당변제까지 마쳐야 끝납니다(민법 제1028조·제1032조·제1034조).</p>
+        <ol class="steps">
+          <li><b>상속재산목록 작성</b>적극재산(예금·부동산·자동차 등)과 소극재산(대출·카드대금·보증채무·체납세금 등)을 빠짐없이 적습니다. 고의로 빠뜨리면 단순승인으로 봅니다(제1026조 제3호).</li>
+          <li><b>서류 준비</b>한정승인 심판청구서, 상속재산목록(민법 제1030조 제1항 필수), 상속인·피상속인 증명서류, 신고인 인감증명서(가사소송규칙 제75조). 특별한정승인이면 이미 처분한 재산의 목록과 가액도 제출합니다(제1030조 제2항).</li>
+          <li><b>가정법원에 신고</b>피상속인의 최후 주소지 가정법원에 방문하거나 대법원 전자소송포털의 가사 심판청구(‘상속한정승인’)로 냅니다. 인지대는 1건당 5,000원(전자소송 4,500원), 송달료 별도입니다.</li>
+          <li><b>수리 후 5일 내 공고·최고</b>일반상속채권자와 수유자에게 2개월 이상의 기간을 정해 채권신고를 공고하고, 알고 있는 채권자에게는 각각 최고합니다(제1032조).</li>
+          <li><b>채권신고 후 배당변제</b>신고한 채권자와 알고 있는 채권자에게 각 채권액의 비율로 변제하고, 우선권 있는 채권자는 존중합니다(제1034조). 상속채권자에게 변제한 뒤 유증을 변제하며(제1036조), 남은 재산은 상속인의 것입니다.</li>
+        </ol>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">상속포기·한정승인 준비 서류 <span class="opt">공통</span></h2>
+        <p class="card-sub">항목을 누르면 체크가 저장됩니다.</p>
+        <p class="guide-progress" id="doc-base-progress">0 / 0 완료</p>
+        <div class="checklist check-grid" id="doc-base-list"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">한정승인 보강 서류</h2>
+        <p class="card-sub">한정승인은 상속재산목록이 필수이고, 재산·채무를 증명하는 자료를 덧붙입니다.</p>
+        <p class="guide-progress" id="doc-more-progress">0 / 0 완료</p>
+        <div class="checklist check-grid" id="doc-more-list"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">실무 FAQ</h2>
+        <p class="card-sub">제목을 누르면 자세한 내용이 열립니다.</p>
+        <details class="faq">
+          <summary>① 자동차·예금을 건드리면 단순승인으로 간주되나요?</summary>
+          <div class="faq-body">
+            <p><strong>사실입니다.</strong> 상속재산에 대한 처분행위를 하면 단순승인을 한 것으로 봅니다(민법 제1026조 제1호). 그러면 피상속인의 채무를 상속인의 고유재산으로도 갚아야 합니다(제1025조).</p>
+            <ul>
+              <li><strong>처분행위로 다투어지는 대표 사례</strong> — 피상속인 계좌에서 예금을 인출해 사용하는 행위, 피상속인 명의 자동차·부동산을 매각·이전하는 행위, 피상속인 명의 대출을 상속인 돈으로 임의 상환하는 행위, 피상속인의 채권을 추심해 받는 행위.</li>
+              <li><strong>장례비·병원비</strong>도 상속재산에서 인출해 쓰기 전에 상담이 필요합니다. 인출 자체가 처분행위로 문제 될 수 있습니다.</li>
+              <li><strong>관리행위는 예외</strong> — 대법원은 상속개시 후 자기를 위하여 한 처분행위가 문제가 되고, 상속재산의 보존·관리행위는 처분행위에 해당하지 않는다고 봤습니다. 기존 임차인과 임대차기간만 연장하는 계약을 체결한 사안을 관리행위(상속재산 관리의무의 이행)로 본 판결도 있습니다(대법원 2026. 5. 8. 선고 2025다220329 판결). 다만 판단은 사안마다 다르므로 미리 확인하세요.</li>
+              <li><strong>다른 단순승인 간주 사유</strong> — 3개월 기한 내에 한정승인·포기를 하지 않은 때(제1026조 제2호), 한정승인·포기 후 상속재산을 은닉·부정소비하거나 고의로 재산목록에 기입하지 않은 때(제1026조 제3호).</li>
+              <li><strong>순서</strong> — 한정승인·포기 신고가 수리되기 전(가정법원 심판 고지 전)에 상속재산을 처분하면 제1026조 제1호가 적용됩니다. 재산을 만지기 전에 신고부터 하세요.</li>
+            </ul>
+            <p class="law">근거: 민법 제1025조, 제1026조, 제1030조, 대법원 2026. 5. 8. 선고 2025다220329 판결</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>② 상속포기 후 후순위 상속인에게 빚이 넘어가나요?</summary>
+          <div class="faq-body">
+            <p><strong>넘어갈 수 있습니다.</strong> 상속포기는 채무를 없애는 절차가 아니라 나의 상속인 자리를 비우는 절차이고, 그 자리는 다음 순위 상속인이 채웁니다(민법 제1000조).</p>
+            <ul>
+              <li><strong>상속 순위</strong> — 1순위 직계비속(자녀·손자녀) → 2순위 직계존속(부모·조부모) → 3순위 형제자매 → 4순위 4촌 이내 방계혈족. 배우자는 직계비속·직계존속이 있으면 동순위 공동상속인이 되고, 없으면 단독상속인이 됩니다(제1003조).</li>
+              <li><strong>배우자가 버티면</strong> — 자녀가 전원 포기해도 배우자가 포기하지 않으면 배우자가 단독상속인이 됩니다(대법원 2023. 3. 23.자 2020그42 전원합의체 결정).</li>
+              <li><strong>일부만 포기하면</strong> — 포기한 몫은 다른 공동상속인의 상속분 비율로 그 상속인에게 귀속됩니다(제1043조).</li>
+              <li><strong>대습상속</strong> — 상속인이 될 직계비속·형제자매가 상속개시 전에 사망하거나 결격되면 그 직계비속이 그 순위를 갈음해 상속인이 됩니다(제1001조). 내가 포기하면 내 자녀(손자녀)가 대습상속으로 빚을 떠안을 수 있습니다.</li>
+              <li><strong>관리 의무</strong> — 포기한 사람도 그 포기로 인해 상속인이 된 사람이 상속재산을 관리할 수 있을 때까지 그 재산을 관리해야 합니다(제1044조).</li>
+            </ul>
+            <p class="law">근거: 민법 제1000조, 제1001조, 제1003조, 제1041조~제1044조</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>③ 대표 1인 한정승인 + 나머지 포기 전략은 어떻게 하나요?</summary>
+          <div class="faq-body">
+            <p>채무가 재산을 넘어서는데 <strong>후순위 친족(손자녀·부모·형제자매 등)에게 빚을 넘기고 싶지 않을 때</strong> 실무에서 자주 쓰는 조합입니다.</p>
+            <ul>
+              <li><strong>구조</strong> — 공동상속인 중 1명이 한정승인을 해 상속인 자리에 남고, 나머지 상속인은 상속포기를 합니다. 한정승인자가 상속재산 범위 안에서 채무를 정리(청산)하고, 변제 후 남는 재산은 취득합니다.</li>
+              <li><strong>효과</strong> — 한 명이 상속인으로 남으므로 채무가 후순위 상속인에게 넘어가지 않습니다. 전원 포기처럼 연쇄적으로 후순위 친족의 포기가 필요하지 않습니다.</li>
+              <li><strong>주의할 점</strong> — 상속인마다 각자 자신의 3개월 기한 안에 신고해야 하고, 한정승인자는 수리 후 5일 내 공고와 2개월 이상의 채권신고, 비율에 따른 배당변제 등 청산 절차를 밟아야 합니다(제1032조·제1034조). 한정승인·포기는 상속인마다 따로 판단합니다.</li>
+              <li><strong>한정승인의 책임 범위</strong> — 한정승인을 한 뒤에도 피상속인의 채무 자체는 유효하지만, 상속인 고유재산에는 강제집행을 할 수 없고 상속재산 한도에서만 집행할 수 있습니다(제1028조). 한정승인을 해도 피상속인에 대한 채권·채무가 혼동으로 소멸하지는 않습니다(제1031조).</li>
+              <li><strong>적합한 선택</strong> — 재산·채무 규모가 불분명하거나 지킬 재산이 있으면 한정승인, 재산 없이 채무만 명확하고 후순위 가족이 없으면 상속포기가 검토됩니다. 가족 구성과 재산 규모에 따라 달라집니다.</li>
+            </ul>
+            <p class="law">근거: 민법 제1019조, 제1028조, 제1030조~제1034조, 제1041조·제1042조</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>④ 3개월 기한을 놓쳤을 때 — 특별한정승인·기간 연장</summary>
+          <div class="faq-body">
+            <p>기한 안에 한정승인·포기를 하지 않으면 <strong>단순승인한 것으로 봅니다</strong>(민법 제1026조 제2호). 그 뒤에도 남은 구제 수단이 있습니다.</p>
+            <ul>
+              <li><strong>특별한정승인(제1019조 제3항)</strong> — 상속채무가 상속재산을 초과한다는 사실을 <strong>중대한 과실 없이</strong> 3개월 내에 알지 못하고 단순승인(제1026조 제1호·제2호에 따라 단순승인한 경우 포함)을 한 경우, 그 사실을 안 날부터 3개월 내에 한정승인을 할 수 있습니다. 이때는 이미 처분한 상속재산의 목록과 가액도 함께 제출합니다(제1030조 제2항).</li>
+              <li><strong>미성년자였던 경우(제1019조 제4항)</strong> — 성년이 된 후 그 상속의 채무초과 사실을 안 날부터 3개월 내에 한정승인을 할 수 있습니다.</li>
+              <li><strong>기간 연장(제1019조 제1항 단서)</strong> — 이해관계인 또는 검사의 청구로 가정법원이 기간을 연장할 수 있습니다. 청구 시점은 3개월 이내입니다.</li>
+              <li><strong>주의</strong> — ‘중대한 과실’이 없었다는 점을 입증해야 하므로 재산·채무를 몰랐던 경위와 자료를 정리하고, 기한이 지났더라도 바로 가정법원·전문가 상담을 받으세요.</li>
+            </ul>
+            <p class="law">근거: 민법 제1019조, 제1026조, 제1030조</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>⑤ 한정승인 수리 후 청산 절차와 비용</summary>
+          <div class="faq-body">
+            <p>가정법원의 수리심판을 받는 것으로 끝나지 않습니다. 한정승인자는 <strong>채권자에게 공고·최고하고 상속재산을 청산</strong>해야 합니다.</p>
+            <ul>
+              <li><strong>공고·최고(제1032조)</strong> — 한정승인을 한 날부터 5일 내에 일반상속채권자와 수유자에게 한정승인 사실과 2개월 이상의 기간을 정한 채권신고를 공고하고, 알고 있는 채권자에게는 각각 최고합니다.</li>
+              <li><strong>배당변제(제1034조)</strong> — 신고기간이 끝나면 신고한 채권자와 알고 있는 채권자에게 각 채권액의 비율로 변제합니다. 우선권 있는 채권자(저당권부 채권 등)는 존중합니다. 상속채권자에게 변제한 뒤에 유증을 변제합니다(제1036조).</li>
+              <li><strong>신고하지 않은 채권자(제1039조)</strong> — 한정승인자가 알지 못한 채권자는 남은 재산이 있을 때만 변제받을 수 있습니다.</li>
+              <li><strong>비용</strong> — 인지액은 한정승인 신고 1건당 5,000원(전자소송 4,500원)이고 청구인 수만큼 계산하며, 송달료는 별도입니다(가사소송수수료규칙).</li>
+              <li><strong>수리심판의 의미</strong> — 수리심판은 요건을 일단 갖췄다는 판단일 뿐, 한정승인의 효력은 분쟁이 생기면 민사소송에서 최종 판단됩니다(대법원 2002. 11. 8. 선고 2002다21882 판결).</li>
+            </ul>
+            <p class="law">근거: 민법 제1019조, 제1030조~제1039조, 가사소송법 제44조, 가사소송수수료규칙</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>⑥ 어디에, 어떤 방식으로 신고하나요?</summary>
+          <div class="faq-body">
+            <p>피상속인의 <strong>최후 주소지(상속개시지)</strong>를 관할하는 가정법원에 신고합니다(가사소송법 제44조 제1항 제6호). 방문 접수 외에 대법원 전자소송포털의 가사 심판청구로도 낼 수 있습니다.</p>
+            <ul>
+              <li><strong>신고서에 적는 내용</strong> — 당사자(상속인·피상속인) 정보, 피상속인과의 관계, 상속개시 있음을 안 날, 한정승인 또는 포기를 한다는 뜻(가사소송규칙 제75조).</li>
+              <li><strong>인감증명서</strong> — 신고인 또는 대리인의 인감증명서를 첨부합니다(가사소송규칙 제75조 제2항).</li>
+              <li><strong>대습상속·후순위 상속인</strong> — 선순위 상속인의 포기로 상속인이 된 경우, 자신이 상속인이 되었음을 안 날부터 3개월을 계산합니다.</li>
+            </ul>
+            <p class="law">근거: 민법 제1019조, 제1030조, 제1041조, 가사소송법 제44조, 가사소송규칙 제75조</p>
+          </div>
+        </details>
+      </section>
+
+    </div>
+    <footer class="foot">
+      <p>민법 제1000조·제1003조·제1019조·제1025조~제1044조, 가사소송법·가사소송규칙, 2026. 3. 17. 개정 민법(법률 제21454호) 기준의 일반 정보입니다. 실제 사건의 결과는 구체적 사실관계와 가정법원·법원의 판단에 따라 달라집니다.</p>
+      <p>이 페이지는 변호사 상담을 대신하지 않는 참고용 안내입니다.</p>
+    </footer>
+  </div>
+</div>
+
+<div class="bottom-bar" id="bottomBar">
+  <button type="button" class="btn-secondary btn-bottom-back" id="btn-bottom-back" hidden>← 입력</button>
+  <button type="button" class="btn-primary" id="btn-bottom">결과 보기</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="print-sheet" id="printSheet" aria-hidden="true"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     상수 · 기준 데이터
+     ============================================================ */
+  var PFX = 'inh_';
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  var LABELS = { spouse: '배우자', child: '직계비속 1인', parent: '직계존속 1인', sibling: '형제자매 1인' };
+  var ROW_LABELS = { spouse: '배우자', child: '직계비속', parent: '직계존속', sibling: '형제자매' };
+
+  var DOC_BASE = [
+    { id: 'form', label: '신고서 · 심판청구서', desc: '가정법원 양식 — 상속포기는 포기신고서, 한정승인은 한정승인 심판청구서' },
+    { id: 'deceased', label: '피상속인 기본증명서 · 가족관계증명서(제적등본)', desc: '피상속인의 사망 사실과 상속인 범위 확인' },
+    { id: 'death', label: '사망 사실 증빙', desc: '사망진단서·제적등본 등 상속개시(사망) 일자 확인' },
+    { id: 'family', label: '상속인 전원의 가족관계증명서 · 기본증명서', desc: '상속인·대습상속인 확인' },
+    { id: 'resident', label: '주민등록등본 · 말소된 주민등록표 등본(초본)', desc: '주소와 가족관계 변동 확인' },
+    { id: 'seal', label: '신고인(또는 대리인) 인감증명서', desc: '가사소송규칙 제75조 제2항' },
+    { id: 'id', label: '신분증 · 전자소송 인증수단', desc: '본인 확인, 전자소송포털 제출 시 공동인증서 등' }
+  ];
+  var DOC_MORE = [
+    { id: 'list', label: '상속재산목록', desc: '적극재산·소극재산을 빠짐없이 — 민법 제1030조 제1항 필수 첨부' },
+    { id: 'registry', label: '부동산 등기사항전부증명서', desc: '부동산 소유·근저당 등 권리관계 확인' },
+    { id: 'finance', label: '예금 잔액증명서 · 금융거래 내역', desc: '은행·증권·보험 등 금융재산' },
+    { id: 'debt', label: '부채증명서 · 대출·카드·보증채무 자료', desc: '상속채무 전액 확인' },
+    { id: 'search', label: '안심상속 재산조회 결과', desc: '금융거래·국세·지방세·토지·건축물·자동차·연금 조회' },
+    { id: 'disposal', label: '(특별한정승인) 이미 처분한 상속재산 목록 · 가액', desc: '민법 제1030조 제2항' },
+    { id: 'vehicle', label: '자동차등록원부 · 채권 등 기타 재산 증빙', desc: '차량·임대차보증금·대여금 등' }
+  ];
+
+  var state = { tab: 'calc', view: 'form' };
+  var fieldDefaults = {};
+  var checkDefaults = {};
+
+  /* ============================================================
+     유틸
+     ============================================================ */
+  function $(id) { return document.getElementById(id); }
+  function trimStr(x) { return String(x == null ? '' : x).replace(/^\s+|\s+$/g, ''); }
+  function digitsOnly(x) { return String(x == null ? '' : x).replace(/[^0-9]/g, ''); }
+  function digitsNum(x) { var d = digitsOnly(x); return d === '' ? 0 : Number(d); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtInt(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); }
+  function fmtNumber(n) {
+    var s = String(Math.floor(Math.abs(Number(n) || 0)));
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function won(n) { return fmtInt(n) + '원'; }
+  function clampInt(v, lo, hi) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) return lo;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  var KO_DIG = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+  var KO_UNIT = ['', '십', '백', '천'];
+  var KO_BIG = ['', '만', '억', '조'];
+  function koGroup(n) {
+    var s = '';
+    for (var i = 3; i >= 0; i--) {
+      var d = Math.floor(n / Math.pow(10, i)) % 10;
+      if (d) s += KO_DIG[d] + KO_UNIT[i];
+    }
+    return s;
+  }
+  function koAmount(n) {
+    n = Math.floor(Math.abs(Number(n) || 0));
+    if (!n) return '';
+    var parts = [];
+    var idx = 0;
+    while (n > 0 && idx < KO_BIG.length) {
+      var g = n % 10000;
+      if (g) parts.unshift(koGroup(g) + KO_BIG[idx]);
+      n = Math.floor(n / 10000);
+      idx += 1;
+    }
+    return parts.join(' ');
+  }
+  function toAmount(v) {
+    var d = digitsOnly(v).replace(/^0+(?=\d)/, '');
+    if (!d) return 0;
+    if (d.length > 15) d = d.slice(0, 15);
+    var n = Number(d);
+    return isFinite(n) ? n : 0;
+  }
+  function amountWords(val) {
+    var n = toAmount(val);
+    if (!n) return '';
+    return '일금 ' + koAmount(n) + ' 원정 (₩ ' + fmtNumber(n) + '원)';
+  }
+
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function frac(num, den) { var g = gcd(num, den); return (num / g) + '/' + (den / g); }
+  function pct1(num, den) { if (!den) return '0.0%'; return (Math.round(num / den * 1000) / 10).toFixed(1) + '%'; }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function isoOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayStr() { return isoOf(new Date()); }
+  function parseISO(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimStr(s));
+    if (!m) return null;
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return isoOf(d) === trimStr(s) ? d : null;
+  }
+  function addDays(iso, days) {
+    var d = parseISO(iso);
+    if (!d) return '';
+    d.setDate(d.getDate() + days);
+    return isoOf(d);
+  }
+  function addMonthsClamped(iso, months) {
+    var d = parseISO(iso);
+    if (!d) return '';
+    var first = new Date(d.getFullYear(), d.getMonth() + months, 1);
+    var lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    return isoOf(new Date(first.getFullYear(), first.getMonth(), Math.min(d.getDate(), lastDay)));
+  }
+  function addYearsClamped(iso, years) { return addMonthsClamped(iso, years * 12); }
+  function diffDays(a, b) {
+    var da = parseISO(a), db = parseISO(b);
+    if (!da || !db) return 0;
+    return Math.round((db - da) / 86400000);
+  }
+  function fmtDot(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimStr(iso));
+    if (!m) return '—';
+    return m[1] + '. ' + Number(m[2]) + '. ' + Number(m[3]) + '.';
+  }
+  function fmtDotW(iso) {
+    var d = parseISO(iso);
+    if (!d) return '—';
+    return fmtDot(iso) + ' (' + WEEK[d.getDay()] + ')';
+  }
+  function rollWeekend(iso) {
+    var d = parseISO(iso);
+    if (!d) return '';
+    var guard = 0;
+    while ((d.getDay() === 0 || d.getDay() === 6) && guard < 7) { d.setDate(d.getDate() + 1); guard += 1; }
+    return isoOf(d);
+  }
+
+  function saveLS(key, val) {
+    try {
+      if (val === '' || val == null) localStorage.removeItem(PFX + key);
+      else localStorage.setItem(PFX + key, String(val));
+    } catch (e) {}
+  }
+  function loadLS(key, def) {
+    try {
+      var v = localStorage.getItem(PFX + key);
+      return v === null ? def : v;
+    } catch (e) { return def; }
+  }
+  function saveSS(key, val) {
+    try {
+      if (val === '' || val == null) sessionStorage.removeItem(PFX + key);
+      else sessionStorage.setItem(PFX + key, String(val));
+    } catch (e) {}
+  }
+  function loadSS(key, def) {
+    try {
+      var v = sessionStorage.getItem(PFX + key);
+      return v === null ? def : v;
+    } catch (e) { return def; }
+  }
+
+  function fieldEls(name) { return Array.prototype.slice.call(document.querySelectorAll('[data-field="' + name + '"]')); }
+  function allFields() { return Array.prototype.slice.call(document.querySelectorAll('[data-field]')); }
+  function allChecks() { return Array.prototype.slice.call(document.querySelectorAll('[data-check]')); }
+  function fieldValue(name) {
+    var list = fieldEls(name);
+    if (!list.length) return '';
+    if (list[0].type === 'radio') {
+      for (var i = 0; i < list.length; i++) if (list[i].checked) return list[i].value;
+      return '';
+    }
+    return list[0].value;
+  }
+  function checkEl(name) { return document.querySelector('[data-check="' + name + '"]'); }
+  function isChecked(name) { var el = checkEl(name); return !!(el && el.checked); }
+  function setFieldDOM(name, val) {
+    var list = fieldEls(name);
+    if (!list.length) return;
+    if (list[0].type === 'radio') {
+      list.forEach(function (r) { r.checked = (r.value === val); });
+    } else {
+      list.forEach(function (el) { el.value = (val == null ? '' : val); });
+    }
+  }
+  function setField(name, val) {
+    var v = val == null ? '' : String(val);
+    var list = fieldEls(name);
+    if (list.length && list[0].dataset.amount) {
+      var d = digitsOnly(v).slice(0, 15);
+      setFieldDOM(name, d ? fmtInt(Number(d)) : '');
+      saveLS('f_' + name, d);
+      return;
+    }
+    if (list.length && list[0].type === 'radio') {
+      list.forEach(function (r) { r.checked = (r.value === v); });
+    } else {
+      list.forEach(function (el) { el.value = v; });
+    }
+    saveLS('f_' + name, v);
+  }
+  function setCheck(name, on) {
+    var el = checkEl(name);
+    if (!el) return;
+    el.checked = !!on;
+    saveLS('c_' + name, on ? '1' : '');
+  }
+  function isWide() {
+    return !!(window.matchMedia && window.matchMedia('(min-width: 1000px)').matches);
+  }
+
+  /* ============================================================
+     상속인 구성 · 계산
+     ============================================================ */
+  function getHeirs() {
+    var spouse = fieldValue('spouse') === 'yes';
+    var children = clampInt(fieldValue('children'), 0, 6);
+    var parents = clampInt(fieldValue('parents'), 0, 2);
+    var siblings = clampInt(fieldValue('siblings'), 0, 6);
+    var hasChild = children > 0;
+    var hasParent = !hasChild && parents > 0;
+    var hasSibling = !hasChild && !hasParent && !spouse && siblings > 0;
+    var noHeir = !spouse && !hasChild && !hasParent && !hasSibling;
+    var avail = [];
+    if (spouse) avail.push('spouse');
+    if (hasChild) avail.push('child');
+    if (hasParent) avail.push('parent');
+    if (hasSibling) avail.push('sibling');
+    return {
+      spouse: spouse, children: children, parents: parents, siblings: siblings,
+      hasChild: hasChild, hasParent: hasParent, hasSibling: hasSibling,
+      noHeir: noHeir, avail: avail
+    };
+  }
+
+  function syncClaimantSelect(avail) {
+    var sel = $('f-claimant');
+    if (!sel) return '';
+    var cur = sel.value;
+    if (!avail.length) {
+      sel.innerHTML = '<option value="">상속인 없음</option>';
+      sel.dataset.sig = '';
+      return '';
+    }
+    var sig = avail.join(',');
+    if (sel.dataset.sig !== sig) {
+      sel.innerHTML = avail.map(function (k) { return '<option value="' + k + '">' + LABELS[k] + '</option>'; }).join('');
+      sel.dataset.sig = sig;
+    }
+    var val = avail.indexOf(cur) >= 0 ? cur : (avail.indexOf('child') >= 0 ? 'child' : (avail.indexOf('spouse') >= 0 ? 'spouse' : (avail.indexOf('parent') >= 0 ? 'parent' : avail[0])));
+    sel.value = val;
+    return val;
+  }
+
+  function countWord(key, count) {
+    if (key === 'child') return '자녀 ' + count + '명';
+    if (key === 'parent') return '부모 ' + count + '명';
+    return '형제자매 ' + count + '명';
+  }
+
+  function calcAll() {
+    var h = getHeirs();
+    var estate = toAmount(fieldValue('estate'));
+    var debt = toAmount(fieldValue('debt'));
+    var giftOn = isChecked('gift.on');
+    var gift = giftOn ? toAmount(fieldValue('gift')) : 0;
+    var infringe = toAmount(fieldValue('infringe'));
+    var actual = toAmount(fieldValue('actual'));
+    var openDate = trimStr(fieldValue('openDate'));
+    var today = todayStr();
+
+    var net = estate - debt;
+    var netPos = Math.max(0, net);
+    var basisRaw = estate + gift - debt;
+    var basis = Math.max(0, basisRaw);
+
+    var T = 0;
+    if (h.spouse) T += 3;
+    if (h.hasChild) T += 2 * h.children;
+    if (h.hasParent) T += 2 * h.parents;
+    if (h.hasSibling) T += 2 * h.siblings;
+
+    var rows = [];
+    function addRow(key, u, count, rateNum, rateDen) {
+      var hasReserve = rateNum > 0 && T > 0;
+      var rNum = rateNum > 0 ? u * rateNum : 0;
+      var rDen = rateNum > 0 ? T * rateDen : 1;
+      rows.push({
+        key: key, u: u, count: count,
+        legalAmount: T > 0 ? Math.round(netPos * u / T) : 0,
+        rNum: rNum, rDen: rDen, rateNum: rateNum, rateDen: rateDen,
+        hasReserve: hasReserve,
+        reserveAmount: hasReserve ? Math.round(basis * rNum / rDen) : 0
+      });
+    }
+    if (T > 0) {
+      if (h.spouse) addRow('spouse', 3, 1, 1, 2);
+      if (h.hasChild) addRow('child', 2, h.children, 1, 2);
+      if (h.hasParent) addRow('parent', 2, h.parents, 1, 3);
+      if (h.hasSibling) addRow('sibling', 2, h.siblings, 0, 1);
+    }
+
+    var savedClaimant = fieldValue('claimant');
+    var claimant = h.avail.indexOf(savedClaimant) >= 0 ? savedClaimant
+      : (h.avail.indexOf('child') >= 0 ? 'child'
+        : (h.avail.indexOf('spouse') >= 0 ? 'spouse'
+          : (h.avail.indexOf('parent') >= 0 ? 'parent' : (h.avail[0] || ''))));
+    var claimantRow = null;
+    rows.forEach(function (r) { if (r.key === claimant) claimantRow = r; });
+    var hasReserve = !!(claimantRow && claimantRow.hasReserve);
+    var reserveAmt = hasReserve ? claimantRow.reserveAmount : 0;
+    var shortfall = hasReserve ? Math.max(0, reserveAmt - actual) : 0;
+    var claim = hasReserve ? (infringe > 0 ? Math.min(shortfall, infringe) : shortfall) : 0;
+    var capApplied = hasReserve && infringe > 0 && shortfall > infringe;
+
+    var validDate = parseISO(openDate);
+    var expiry = validDate ? addYearsClamped(openDate, 10) : '';
+    var expiryDays = expiry ? diffDays(today, expiry) : null;
+
+    return {
+      h: h, T: T, rows: rows, estate: estate, debt: debt,
+      giftOn: giftOn, gift: gift, infringe: infringe, actual: actual,
+      openDate: validDate ? openDate : '', openDateRaw: openDate, today: today,
+      net: net, netPos: netPos, basis: basis, basisRaw: basisRaw,
+      claimant: claimant, claimantRow: claimantRow, hasReserve: hasReserve,
+      reserveAmt: reserveAmt, shortfall: shortfall, claim: claim, capApplied: capApplied,
+      expiry: expiry, expiryDays: expiryDays
+    };
+  }
+
+  function calcLi(k, v, cls, small) {
+    return '<li' + (cls ? ' class="' + cls + '"' : '') + '>' +
+      '<span class="k">' + k + (small ? '<small>' + small + '</small>' : '') + '</span>' +
+      '<span class="v">' + v + '</span></li>';
+  }
+
+  function heirCompText(h) {
+    if (h.noHeir) return '없음';
+    var parts = [];
+    if (h.spouse) parts.push('배우자 있음');
+    if (h.hasChild) parts.push('직계비속(자녀) ' + h.children + '명');
+    if (h.hasParent) parts.push('직계존속(부모) ' + h.parents + '명');
+    if (h.hasSibling) parts.push('형제자매 ' + h.siblings + '명');
+    if (h.spouse && !h.hasChild && !h.hasParent && h.siblings > 0) parts.push('형제자매 ' + h.siblings + '명은 상속인 아님');
+    return parts.join(' · ');
+  }
+
+  function heirInfoHTML(m) {
+    var h = m.h;
+    if (h.noHeir) {
+      return '<b>상속인이 없습니다</b><span class="ib-sub">배우자·직계비속·직계존속·형제자매 중 해당하는 사람이 없으면 상속재산은 국가에 귀속됩니다(민법 제1057조). 상속인 구성을 선택하세요.</span>';
+    }
+    var extra = '';
+    if (h.spouse && !h.hasChild && !h.hasParent && h.siblings > 0) extra += ' 배우자가 있으면 형제자매는 상속인이 되지 않습니다(민법 제1003조).';
+    if (h.hasSibling) extra += ' 형제자매는 2024. 4. 25. 헌법재판소 위헌 결정으로 유류분이 없습니다.';
+    if (h.spouse && !h.hasChild && !h.hasParent) {
+      return '<b>배우자 단독상속</b><span class="ib-sub">배우자가 법정상속분 100%를 받습니다(민법 제1003조 제1항).' + extra + '</span>';
+    }
+    var title = '';
+    if (h.spouse && h.hasChild) title = '배우자 + 직계비속 ' + h.children + '명 공동상속';
+    else if (h.hasChild) title = '직계비속 ' + h.children + '명 공동상속';
+    else if (h.spouse && h.hasParent) title = '배우자 + 직계존속 ' + h.parents + '명 공동상속';
+    else if (h.hasParent) title = '직계존속 ' + h.parents + '명 공동상속';
+    else if (h.hasSibling) title = '형제자매 ' + h.siblings + '명 공동상속';
+    var shares = m.rows.map(function (r) {
+      if (r.key === 'spouse') return '배우자 ' + frac(r.u, m.T) + ' (' + pct1(r.u, m.T) + ')';
+      return ROW_LABELS[r.key] + ' 1인당 ' + frac(r.u, m.T) + ' (' + pct1(r.u, m.T) + ')';
+    }).join(' · ');
+    return '<b>' + title + '</b><span class="ib-sub">법정상속분 — ' + shares + '.' + extra + '</span>';
+  }
+
+  /* ---------- Tab 1 : 입력 보조·결과 렌더 ---------- */
+  function renderFormHints(m) {
+    var aw = $('amount-words-estate');
+    if (aw) {
+      var w = amountWords(fieldValue('estate'));
+      if (w) { aw.textContent = w; aw.classList.remove('is-empty'); }
+      else { aw.textContent = '적극재산을 입력하면 한글 금액이 자동으로 표시됩니다.'; aw.classList.add('is-empty'); }
+    }
+    var ni = $('net-info');
+    if (ni) {
+      if (!m.estate && !m.debt) {
+        ni.innerHTML = '<b>순상속재산 = 적극재산 − 채무</b><span class="ib-sub">적극재산과 채무를 입력하면 순상속재산과 한글 금액을 표시합니다.</span>';
+      } else if (m.net < 0) {
+        ni.innerHTML = '<b>순상속재산 0원</b><span class="ib-sub">적극재산 ' + won(m.estate) + ' − 채무 ' + won(m.debt) + ' = ' + won(m.net) + ' — 채무가 ' + won(-m.net) + ' 더 많습니다. 법정상속분 금액은 0원으로 계산합니다.</span>';
+      } else {
+        ni.innerHTML = '<b>순상속재산 ' + won(m.net) + (m.net > 0 ? ' · ' + koAmount(m.net) + ' 원' : '') + '</b><span class="ib-sub">적극재산 ' + won(m.estate) + ' − 채무 ' + won(m.debt) + ' = ' + won(m.net) + '</span>';
+      }
+    }
+    var hi = $('heir-info');
+    if (hi) hi.innerHTML = heirInfoHTML(m);
+  }
+
+  function renderCalc(m) {
+    var rc = $('res-claim'), rcs = $('res-claim-sub');
+    if (rc) rc.textContent = m.h.noHeir ? '—' : won(m.claim);
+    if (rcs) {
+      if (m.h.noHeir) rcs.textContent = '상속인 구성을 선택하면 계산됩니다.';
+      else if (!m.hasReserve) rcs.textContent = LABELS[m.claimant] + ' — 형제자매는 유류분 권리자가 아닙니다';
+      else {
+        var t = '청구권자 ' + LABELS[m.claimant] + ' · 유류분액 ' + won(m.reserveAmt) + ' − 실제 취득 ' + won(m.actual);
+        if (m.infringe > 0) t += ' · 침해 재산 상한 ' + won(m.infringe);
+        rcs.textContent = t;
+      }
+    }
+
+    var rb = $('res-basis'), rbs = $('res-basis-sub');
+    if (rb) rb.textContent = won(m.basis);
+    if (rbs) {
+      if (!m.estate && !m.debt && !m.gift) rbs.textContent = '적극재산 + 증여 − 채무 (민법 제1113조)';
+      else rbs.textContent = '적극재산 ' + fmtInt(m.estate) + (m.gift > 0 ? ' + 증여 ' + fmtInt(m.gift) : '') + ' − 채무 ' + fmtInt(m.debt);
+    }
+
+    var rn = $('res-net'), rns = $('res-net-sub');
+    if (rn) rn.textContent = won(m.netPos);
+    if (rns) {
+      if (m.net >= 0) rns.textContent = (m.net > 0 ? koAmount(m.net) + ' 원 · ' : '') + '적극재산 − 채무';
+      else rns.textContent = '채무가 ' + won(-m.net) + ' 더 많음';
+    }
+
+    /* 주의 문구 */
+    var warns = [];
+    if (m.h.noHeir) warns.push('상속인 구성이 비어 있어 법정상속분과 유류분을 계산할 수 없습니다. 배우자·직계비속·직계존속·형제자매 중 해당하는 사람을 선택하세요.');
+    if (m.net < 0) warns.push('채무가 적극재산보다 ' + won(-m.net) + ' 많습니다 — 순상속재산과 법정상속분 금액은 0원으로 계산합니다.');
+    if (!m.h.noHeir && m.basis <= 0) warns.push('유류분 산정 기초재산이 0원이라 유류분액이 0원입니다.');
+    if (m.hasReserve && m.reserveAmt > 0 && m.infringe <= 0) warns.push('유언·증여로 침해된 재산 가액을 입력하면 반환청구액의 상한을 반영합니다. 지금은 유류분 부족액을 그대로 표시합니다.');
+    if (!m.h.noHeir && !m.hasReserve && m.claimant === 'sibling') warns.push('형제자매는 유류분 권리자가 아닙니다(2024. 4. 25. 헌법재판소 위헌 결정, 민법 제1112조 제4호 삭제).');
+    if (m.expiry && m.expiryDays < 0) warns.push('상속개시일로부터 10년(' + fmtDot(m.expiry) + ')이 지났습니다 — 유류분 반환청구권의 시효가 완성됐을 수 있습니다(민법 제1117조).');
+    else if (m.openDate && diffDays(m.openDate, m.today) > 365) warns.push('상속개시일로부터 1년이 지났습니다. 단기 소멸시효(안 날부터 1년)가 문제될 수 있으니 알게 된 시점을 확인하세요(민법 제1117조).');
+    if (m.h.spouse && !m.h.hasChild && !m.h.hasParent && m.h.siblings > 0) warns.push('배우자가 있으면 형제자매는 상속인이 되지 않습니다(민법 제1003조). 유류분도 없습니다.');
+    var wb = $('calc-warn');
+    if (wb) {
+      if (warns.length) {
+        wb.hidden = false;
+        wb.innerHTML = warns.map(function (w) { return '<p>⚠ ' + esc(w) + '</p>'; }).join('');
+      } else {
+        wb.hidden = true; wb.innerHTML = '';
+      }
+    }
+
+    /* 법정상속분 */
+    var ll = $('list-legal');
+    if (ll) {
+      var h = '';
+      if (m.h.noHeir) {
+        h = '<li class="na"><span class="k">상속인 없음</span><span class="v">—</span></li>';
+      } else {
+        m.rows.forEach(function (r) {
+          var k = ROW_LABELS[r.key];
+          var sub;
+          if (r.key === 'spouse') sub = '비율 ' + frac(r.u, m.T) + ' (' + pct1(r.u, m.T) + ')';
+          else sub = countWord(r.key, r.count) + ' · 1인당 비율 ' + frac(r.u, m.T) + ' (' + pct1(r.u, m.T) + ')';
+          h += calcLi(k, won(r.legalAmount), 'big', sub);
+        });
+        h += '<li class="total"><span class="k">합계<small>순상속재산 ' + won(m.netPos) + '</small></span><span class="v">' + won(m.netPos) + '</span></li>';
+      }
+      ll.innerHTML = h;
+    }
+    var ln = $('legal-note');
+    if (ln) {
+      ln.textContent = (m.h.noHeir ? '상속인을 선택하면 법정상속분을 계산합니다.' : '배우자는 직계비속·직계존속의 1.5배(민법 제1009조). 금액은 순상속재산(적극재산 − 채무)에 비율을 곱해 원 단위로 반올림했습니다.')
+        + (m.net < 0 ? ' 채무가 적극재산을 넘어 0원으로 계산했습니다.' : '');
+    }
+
+    /* 유류분 권리자별 */
+    var lr = $('list-reserve');
+    if (lr) {
+      var hr = '';
+      if (m.h.noHeir) hr = '<li class="na"><span class="k">상속인 없음</span><span class="v">—</span></li>';
+      else {
+        m.rows.forEach(function (r) {
+          var k = r.key === 'spouse' ? '배우자' : ROW_LABELS[r.key] + ' 1인당';
+          if (!r.hasReserve) {
+            hr += '<li class="na"><span class="k">' + k + '<small>2024. 4. 25. 헌법재판소 위헌 결정 · 민법 제1112조 제4호 삭제</small></span><span class="v">유류분 없음 (0원)</span></li>';
+          } else {
+            hr += calcLi(k, won(r.reserveAmount), 'big', '법정상속분의 ' + (r.key === 'parent' ? '1/3' : '1/2') + ' · 비율 ' + frac(r.rNum, r.rDen) + ' (' + pct1(r.rNum, r.rDen) + ')');
+          }
+        });
+      }
+      lr.innerHTML = hr;
+    }
+    var rnote = $('reserve-note');
+    if (rnote) {
+      rnote.textContent = '유류분액 = 유류분 산정 기초재산(' + won(m.basis) + ') × 유류분 비율 — 직계비속·배우자는 법정상속분의 1/2, 직계존속은 1/3입니다(민법 제1112조). 형제자매는 2024. 4. 25. 헌법재판소 위헌 결정으로 유류분 권리자가 아닙니다(그 이전 상속개시분은 종전 법령 적용).';
+    }
+
+    /* 유류분 반환청구액 */
+    var lc = $('list-claim');
+    if (lc) {
+      var hc = '';
+      if (m.h.noHeir) {
+        hc = '<li class="na"><span class="k">상속인 없음</span><span class="v">—</span></li>';
+      } else {
+        hc += calcLi('적극재산', won(m.estate));
+        if (m.giftOn) hc += calcLi('생전 증여 (특별수익)', '+' + won(m.gift));
+        if (m.debt > 0) hc += calcLi('채무', '−' + won(m.debt), 'minus');
+        hc += calcLi('유류분 산정 기초재산', won(m.basis), 'big', '적극재산 + 증여 − 채무 (민법 제1113조)');
+        if (!m.hasReserve) {
+          hc += '<li class="na"><span class="k">청구권자</span><span class="v">' + LABELS[m.claimant] + ' — 유류분 없음</span></li>';
+          hc += '<li class="total"><span class="k">예상 유류분 반환청구 가능액</span><span class="v">0원</span></li>';
+        } else {
+          hc += calcLi('청구권자', LABELS[m.claimant], '', '유류분 비율 ' + frac(m.claimantRow.rNum, m.claimantRow.rDen) + ' (' + pct1(m.claimantRow.rNum, m.claimantRow.rDen) + ')');
+          hc += calcLi('유류분액', won(m.reserveAmt), 'big', '기초재산 × 유류분 비율');
+          hc += calcLi('이미 받은 재산 (실제 취득액)', (m.actual > 0 ? '−' : '') + won(m.actual), m.actual > 0 ? 'minus' : '');
+          hc += calcLi('유류분 부족액', won(m.shortfall), 'big' + (m.shortfall === 0 ? ' ok' : ''), '유류분액 − 이미 받은 재산');
+          if (m.infringe > 0) hc += calcLi('침해 재산 가액 (상한)', won(m.infringe), '', m.capApplied ? '부족액이 상한을 넘어 침해 재산 가액으로 제한' : '반환청구 상한 (민법 제1115조)');
+          hc += '<li class="total"><span class="k">예상 유류분 반환청구 가능액<small>' + (m.infringe <= 0 ? '침해 재산 미입력 — 유류분 부족액 기준' : '부족액과 침해 재산 가액 중 적은 금액') + '</small></span><span class="v">' + won(m.claim) + '</span></li>';
+        }
+      }
+      lc.innerHTML = hc;
+    }
+    var cnote = $('claim-note');
+    if (cnote) {
+      if (m.h.noHeir) cnote.textContent = '';
+      else if (!m.hasReserve) cnote.textContent = '형제자매는 2024. 4. 25. 헌법재판소 위헌 결정으로 유류분 권리자가 아닙니다(민법 제1112조 제4호 삭제). 형제자매를 피대습인으로 하는 대습상속인도 마찬가지입니다(헌재 2024. 5. 7. 2024헌바135).';
+      else if (m.shortfall <= 0) cnote.textContent = '유류분 부족액이 없습니다 — 이미 받은 재산이 유류분액 이상이므로 반환청구 대상이 없습니다.';
+      else if (m.capApplied) cnote.textContent = '유류분 부족액(' + won(m.shortfall) + ')이 침해 재산 가액(' + won(m.infringe) + ')을 넘어 침해 재산 가액을 상한으로 계산했습니다(민법 제1115조 — 부족한 한도에서 청구).';
+      else cnote.textContent = '예상 반환청구 가능액은 유류분 부족액입니다. 유증을 먼저, 증여는 그 다음에 반환을 청구하며(민법 제1116조), 수증자가 여럿이면 각자가 얻은 가액에 비례해 반환합니다(제1115조 제2항). 2026. 3. 17. 이후 상속개시분은 가액(금전) 청구가 원칙이고 청구일부터 이자가 가산됩니다(제1115조 제1항).';
+    }
+
+    /* 소멸시효 */
+    var sb = $('sihyo-body');
+    if (sb) {
+      var hs = '';
+      hs += '<div class="warn-box" style="margin-top: 0;"><p>⏳ 유류분 반환청구권은 유류분권리자가 상속의 개시와 반환하여야 할 증여 또는 유증을 한 사실을 안 때로부터 <b>1년</b>, 상속이 개시된 때로부터 <b>10년</b> 안에 행사하지 않으면 시효로 소멸합니다(민법 제1117조).</p></div>';
+      hs += '<ul class="calc-list">';
+      hs += calcLi('단기 소멸시효', '1년', '', '상속의 개시와 반환할 증여·유증을 한 사실을 안 때부터');
+      hs += calcLi('장기 소멸시효', '10년', '', '상속이 개시된 때부터');
+      if (m.openDate) {
+        hs += calcLi('상속개시일', fmtDot(m.openDate));
+        if (m.expiry) hs += calcLi('10년 만료일', fmtDot(m.expiry) + (m.expiryDays >= 0 ? ' (D-' + m.expiryDays + ')' : ' (D+' + (-m.expiryDays) + ' 경과)'), m.expiryDays < 0 ? 'bad' : '');
+      }
+      hs += '</ul>';
+      hs += '<p class="note">' + (m.openDate ? '' : '상속개시일을 입력하면 10년 만료일을 계산합니다. ') + '1년의 단기는 유류분이 있다는 것과 반환할 증여·유증을 알게 된 날부터 기산하므로, 알게 된 경위와 날짜를 기록해 두세요.</p>';
+      sb.innerHTML = hs;
+    }
+  }
+
+  /* ---------- Tab 2 : 3개월 D-day · 체크리스트 ---------- */
+  function calcDday(openDate, today) {
+    if (!parseISO(openDate)) return null;
+    var raw = addMonthsClamped(openDate, 3);
+    var deadline = rollWeekend(raw);
+    var rolled = deadline !== raw;
+    var days = diffDays(today, deadline);
+    var total = Math.max(1, diffDays(openDate, deadline));
+    var elapsed = diffDays(openDate, today);
+    var pct = Math.max(0, Math.min(100, Math.round(elapsed / total * 100)));
+    var phase = days < 0 ? 'past' : (days <= 30 ? 'soon' : 'open');
+    return { start: openDate, raw: raw, deadline: deadline, rolled: rolled, days: days, total: total, elapsed: elapsed, pct: pct, phase: phase };
+  }
+
+  function renderGuide(m) {
+    var body = $('dday-body');
+    if (!body) return;
+    var d = calcDday(m.openDate, m.today);
+    if (!d) {
+      body.innerHTML = '<p class="empty-note">상속개시일(사망일 또는 상속개시 있음을 안 날)을 입력하면 민법 제1019조의 3개월 신고 기한을 D-day로 계산합니다.</p>';
+      return;
+    }
+    var pillCls = d.phase === 'past' ? 'bad' : (d.phase === 'soon' ? 'warn' : 'ok');
+    var pillTxt = d.phase === 'past' ? '기한 경과' : (d.phase === 'soon' ? '마감 임박' : '기한 내');
+    var ddayTxt = d.days > 0 ? 'D-' + d.days : (d.days === 0 ? 'D-DAY' : 'D+' + (-d.days));
+    var ddayCls = d.phase === 'past' ? 'expired' : (d.phase === 'soon' ? 'warn' : 'safe');
+    var fillCls = d.phase === 'past' ? 'bad' : (d.phase === 'soon' ? 'warn' : 'ok');
+    var sub;
+    if (d.phase === 'past') {
+      sub = '신고 기한(' + fmtDotW(d.deadline) + ')이 ' + (-d.days) + '일 지났습니다. 기간 내에 한정승인·포기를 하지 않으면 단순승인한 것으로 봅니다(민법 제1026조 제2호).';
+    } else if (d.days === 0) {
+      sub = '오늘이 신고 기한(' + fmtDotW(d.deadline) + ')입니다. 기한 내에 가정법원에 한정승인·포기 신고를 하세요.';
+    } else {
+      sub = '상속개시일(' + fmtDot(d.start) + ')부터 3개월 — 신고 기한은 ' + fmtDotW(d.deadline) + '입니다. 오늘(' + fmtDot(m.today) + ') 기준 ' + d.days + '일 남았습니다.';
+    }
+    if (d.rolled) sub += ' 3개월 되는 날(' + fmtDot(d.raw) + ')이 주말이어서 다음 평일로 연장해 계산했습니다.';
+
+    var h = '';
+    h += '<div class="dl-box">';
+    h += '<div class="dl-top"><div><span class="hero-label">상속포기·한정승인 신고 기한까지</span><strong class="dl-dday ' + ddayCls + '">' + ddayTxt + '</strong></div><span class="status-pill ' + pillCls + '">' + pillTxt + '</span></div>';
+    h += '<p class="dl-sub">' + esc(sub) + '</p>';
+    h += '<div class="meter"><div class="meter-fill" data-level="' + fillCls + '" style="width:' + d.pct + '%"></div></div>';
+    h += '<div class="meter-scale"><span>상속개시</span><span>' + Math.max(0, Math.min(d.total, d.elapsed)) + ' / ' + d.total + '일 경과</span><span>마감</span></div>';
+    h += '</div>';
+    h += '<ul class="calc-list">';
+    h += calcLi('상속개시일 (또는 상속개시 있음을 안 날)', fmtDot(d.start));
+    h += calcLi('3개월 신고 기한', fmtDotW(d.deadline), 'big');
+    if (d.rolled) h += calcLi('3개월 되는 날', fmtDotW(d.raw) + ' → 다음 평일로 연장', '', '말일이 토·일요일이면 다음 평일까지 (민법 제161조)');
+    h += calcLi('남은 기간', d.days >= 0 ? 'D-' + d.days : 'D+' + (-d.days) + ' 경과', d.days < 0 ? 'bad' : (d.days <= 30 ? 'warn' : ''));
+    h += calcLi('오늘', fmtDot(m.today));
+    h += '</ul>';
+
+    if (d.phase === 'past') {
+      h += '<div class="warn-box" role="alert"><p>⚠ 기한이 ' + (-d.days) + '일 지났습니다. 기한 내에 한정승인·포기를 하지 않으면 단순승인한 것으로 봅니다(민법 제1026조 제2호).</p><p>다만 상속채무가 상속재산을 초과하는 사실을 중대한 과실 없이 몰랐다면 그 사실을 안 날부터 3개월 내에 특별한정승인을 할 수 있습니다(민법 제1019조 제3항). 지금이라도 가정법원·전문가 상담을 통해 특별한정승인·기간 연장 가능성을 확인하세요.</p></div>';
+    } else if (d.phase === 'soon') {
+      h += '<div class="warn-box" role="alert"><p>⚠ 신고 기한이 ' + d.days + '일 남았습니다. 기한 내에 가정법원에 한정승인·포기 신고를 하지 않으면 단순승인으로 간주됩니다(민법 제1026조 제2호).</p></div>';
+    }
+
+    h += '<p class="note">기산점: 민법 제157조(초일 불산입)에 따라 상속개시일 다음 날부터 3개월을 계산하고, 3개월 되는 날이 토·일요일이면 다음 평일까지로 봤습니다(민법 제160조·제161조). 설·추석 등 공휴일이 끼어 있으면 한 번 더 확인하세요. 미성년자 등 제한능력자는 법정대리인이 안 날부터 기산하고(제1020조), 후순위 상속인은 자신이 상속인이 되었음을 안 날부터 3개월입니다.</p>';
+    h += '<p class="note">기간 연장: 이해관계인 또는 검사의 청구로 가정법원이 기간을 연장할 수 있습니다(민법 제1019조 제1항 단서).</p>';
+    body.innerHTML = h;
+  }
+
+  /* ---------- 체크리스트 ---------- */
+  function buildDocList(boxId, items) {
+    var box = $(boxId);
+    if (!box) return;
+    box.innerHTML = items.map(function (it) {
+      return '<label class="check-item"><input type="checkbox" data-check="doc.' + it.id + '">' +
+        '<span class="check-box" aria-hidden="true"></span>' +
+        '<span class="check-text">' + esc(it.label) + '<span class="check-desc">' + esc(it.desc) + '</span></span></label>';
+    }).join('');
+  }
+  function docDone(items) {
+    var n = 0;
+    items.forEach(function (it) {
+      var el = document.querySelector('[data-check="doc.' + it.id + '"]');
+      if (el && el.checked) n += 1;
+    });
+    return n;
+  }
+  function updateDocProgress() {
+    var pairs = [['doc-base-progress', DOC_BASE], ['doc-more-progress', DOC_MORE]];
+    pairs.forEach(function (p) {
+      var el = $(p[0]);
+      if (!el) return;
+      var done = docDone(p[1]);
+      el.textContent = done + ' / ' + p[1].length + ' 완료';
+      el.classList.toggle('done', done === p[1].length);
+    });
+  }
+
+  /* ============================================================
+     요약문 · 인쇄
+     ============================================================ */
+  function calcSummaryText() {
+    var m = calcAll();
+    var L = [];
+    L.push('[법정상속분·유류분 계산 요약]');
+    L.push('· 적극재산: ' + won(m.estate));
+    L.push('· 채무: ' + won(m.debt));
+    L.push('· 순상속재산: ' + won(m.netPos) + (m.net < 0 ? ' (채무 초과 ' + won(-m.net) + ')' : ''));
+    L.push('· 생전 증여(특별수익): ' + (m.giftOn ? won(m.gift) : '없음'));
+    L.push('· 유언·침해 재산 가액: ' + (m.infringe > 0 ? won(m.infringe) : '미입력'));
+    L.push('· 상속인 구성: ' + heirCompText(m.h));
+    L.push('');
+    L.push('[법정상속분] (순상속재산 ' + won(m.netPos) + ' 기준)');
+    if (m.h.noHeir) L.push('· 상속인 없음');
+    else m.rows.forEach(function (r) {
+      var k = r.key === 'spouse' ? '배우자' : ROW_LABELS[r.key] + ' 1인당(' + countWord(r.key, r.count) + ')';
+      L.push('· ' + k + ': ' + frac(r.u, m.T) + ' (' + pct1(r.u, m.T) + ') — ' + won(r.legalAmount));
+    });
+    L.push('');
+    L.push('[유류분] 유류분 산정 기초재산 ' + won(m.basis) + ' (적극재산 + 증여 − 채무)');
+    if (!m.h.noHeir) m.rows.forEach(function (r) {
+      var k = r.key === 'spouse' ? '배우자' : ROW_LABELS[r.key] + ' 1인당';
+      if (!r.hasReserve) L.push('· ' + k + ': 유류분 없음 (2024. 4. 25. 헌법재판소 위헌 결정)');
+      else L.push('· ' + k + ': ' + frac(r.rNum, r.rDen) + ' (' + pct1(r.rNum, r.rDen) + ') — ' + won(r.reserveAmount));
+    });
+    L.push('');
+    if (!m.h.noHeir && m.hasReserve) {
+      L.push('[유류분 반환청구액 — 청구권자: ' + LABELS[m.claimant] + ']');
+      L.push('· 유류분액: ' + won(m.reserveAmt));
+      L.push('· 이미 받은 재산(실제 취득액): ' + won(m.actual));
+      L.push('· 유류분 부족액: ' + won(m.shortfall));
+      L.push('· 침해 재산 가액(상한): ' + (m.infringe > 0 ? won(m.infringe) : '미입력'));
+      L.push('· 예상 유류분 반환청구 가능액: ' + won(m.claim));
+    } else if (!m.h.noHeir) {
+      L.push('[유류분 반환청구액 — 청구권자: ' + LABELS[m.claimant] + ']');
+      L.push('· 형제자매는 유류분 권리자가 아닙니다 — 0원');
+    }
+    if (m.openDate && m.expiry) L.push('· 상속개시일 ' + fmtDot(m.openDate) + ' · 10년 시효 만료일 ' + fmtDot(m.expiry) + (m.expiryDays < 0 ? ' (경과)' : ' (D-' + m.expiryDays + ')'));
+    L.push('');
+    L.push('※ 유류분 반환청구권은 상속의 개시와 반환할 증여·유증을 안 날부터 1년, 상속이 개시된 때부터 10년 내에 행사해야 합니다(민법 제1117조).');
+    L.push('※ 민법 제1009조·제1112조~제1118조, 2024. 4. 25. 헌법재판소 결정, 2026. 3. 17. 개정 민법 기준의 참고용 계산입니다.');
+    return L.join('\n');
+  }
+
+  function buildCalcPrintHTML() {
+    var m = calcAll();
+    var d = new Date();
+    var dateStr = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    var h = '';
+    h += '<div class="pr-title">상속분·유류분 계산 결과</div>';
+    h += '<div class="pr-date">' + dateStr + ' 기준 · 참고용 자료</div>';
+
+    h += '<div class="pr-h">1. 입력 내용</div><table>';
+    h += '<tr><th>적극재산</th><td>' + won(m.estate) + '</td></tr>';
+    h += '<tr><th>채무</th><td>' + won(m.debt) + '</td></tr>';
+    h += '<tr><th>순상속재산</th><td>' + won(m.netPos) + (m.net < 0 ? ' (채무가 ' + won(-m.net) + ' 초과)' : '') + '</td></tr>';
+    h += '<tr><th>생전 증여(특별수익)</th><td>' + (m.giftOn ? won(m.gift) : '없음') + '</td></tr>';
+    h += '<tr><th>유언·침해 재산 가액</th><td>' + (m.infringe > 0 ? won(m.infringe) : '미입력') + '</td></tr>';
+    h += '<tr><th>상속인 구성</th><td>' + esc(heirCompText(m.h)) + '</td></tr>';
+    h += '<tr><th>유류분 청구권자</th><td>' + (m.h.noHeir ? '상속인 없음' : esc(LABELS[m.claimant])) + '</td></tr>';
+    h += '<tr><th>이미 받은 재산(실제 취득액)</th><td>' + won(m.actual) + '</td></tr>';
+    h += '<tr><th>상속개시일</th><td>' + (m.openDate ? fmtDot(m.openDate) : '미입력') + '</td></tr>';
+    h += '</table>';
+
+    h += '<div class="pr-h">2. 법정상속분 (순상속재산 기준)</div><table>';
+    if (m.h.noHeir) {
+      h += '<tr><th>상속인</th><td>없음</td></tr>';
+    } else {
+      h += '<tr><th style="width:24%">구분</th><th style="width:30%">비율</th><th style="width:46%">금액</th></tr>';
+      m.rows.forEach(function (r) {
+        var k = r.key === 'spouse' ? '배우자' : ROW_LABELS[r.key] + ' 1인당(' + countWord(r.key, r.count) + ')';
+        h += '<tr><td>' + k + '</td><td>' + frac(r.u, m.T) + ' (' + pct1(r.u, m.T) + ')</td><td>' + won(r.legalAmount) + '</td></tr>';
+      });
+      h += '<tr class="pr-total"><td>합계</td><td>—</td><td>' + won(m.netPos) + '</td></tr>';
+    }
+    h += '</table>';
+
+    h += '<div class="pr-h">3. 유류분 권리자별 유류분 (민법 제1112조)</div><table>';
+    h += '<tr><th style="width:24%">권리자</th><th style="width:30%">유류분 비율</th><th style="width:46%">유류분액</th></tr>';
+    if (m.h.noHeir) h += '<tr><td>상속인 없음</td><td>—</td><td>—</td></tr>';
+    else m.rows.forEach(function (r) {
+      var k = r.key === 'spouse' ? '배우자' : ROW_LABELS[r.key] + ' 1인당';
+      if (!r.hasReserve) h += '<tr><td>' + k + '</td><td>없음</td><td>0원 (2024. 4. 25. 헌재 위헌 결정)</td></tr>';
+      else h += '<tr><td>' + k + '</td><td>' + frac(r.rNum, r.rDen) + ' (' + pct1(r.rNum, r.rDen) + ')</td><td>' + won(r.reserveAmount) + '</td></tr>';
+    });
+    h += '</table>';
+
+    h += '<div class="pr-h">4. 유류분 반환청구액</div><table>';
+    if (m.h.noHeir) {
+      h += '<tr><th>상속인</th><td>없음</td></tr>';
+    } else if (!m.hasReserve) {
+      h += '<tr><th>청구권자</th><td>' + esc(LABELS[m.claimant]) + ' — 유류분 없음 (2024. 4. 25. 헌재 위헌 결정)</td></tr>';
+      h += '<tr class="pr-total"><th>예상 유류분 반환청구 가능액</th><td>0원</td></tr>';
+    } else {
+      h += '<tr><th>유류분 산정 기초재산</th><td>' + won(m.basis) + ' (적극재산 ' + won(m.estate) + (m.giftOn ? ' + 증여 ' + won(m.gift) : '') + ' − 채무 ' + won(m.debt) + ')</td></tr>';
+      h += '<tr><th>청구권자</th><td>' + esc(LABELS[m.claimant]) + ' — 유류분 비율 ' + frac(m.claimantRow.rNum, m.claimantRow.rDen) + ' (' + pct1(m.claimantRow.rNum, m.claimantRow.rDen) + ')</td></tr>';
+      h += '<tr><th>유류분액</th><td>' + won(m.reserveAmt) + '</td></tr>';
+      h += '<tr><th>이미 받은 재산(실제 취득액)</th><td>' + won(m.actual) + '</td></tr>';
+      h += '<tr><th>유류분 부족액</th><td>' + won(m.shortfall) + '</td></tr>';
+      h += '<tr><th>침해 재산 가액(상한)</th><td>' + (m.infringe > 0 ? won(m.infringe) : '미입력') + '</td></tr>';
+      h += '<tr class="pr-total"><th>예상 유류분 반환청구 가능액</th><td>' + won(m.claim) + '</td></tr>';
+    }
+    h += '</table>';
+
+    h += '<div class="pr-h">5. 유의사항</div><ul class="pr-list">';
+    h += '<li>유류분 반환청구권은 유류분권리자가 상속의 개시와 반환할 증여·유증을 한 사실을 안 때부터 1년, 상속이 개시된 때부터 10년 내에 행사하지 않으면 시효로 소멸합니다(민법 제1117조).</li>';
+    if (m.openDate && m.expiry) h += '<li>상속개시일 ' + fmtDot(m.openDate) + ' 기준 10년 만료일: ' + fmtDot(m.expiry) + (m.expiryDays < 0 ? ' (기간 경과)' : ' (D-' + m.expiryDays + ')') + '</li>';
+    h += '<li>형제자매의 유류분은 2024. 4. 25. 헌법재판소 위헌 결정(민법 제1112조 제4호 삭제)으로 인정되지 않습니다.</li>';
+    h += '<li>2026. 3. 17. 개정 민법부터 유류분 반환은 가액(금전) 청구가 원칙이고 청구한 날부터 이자가 가산됩니다(제1115조 제1항). 반환 순서는 유증 먼저, 증여 나중입니다(제1116조).</li>';
+    h += '<li>이 결과는 단순화한 참고용 계산입니다. 증여의 산입 범위(민법 제1114조), 특별수익·기여분, 유류분 상실(상속권 상실 선고) 등은 별도로 다투어질 수 있습니다.</li>';
+    h += '</ul>';
+    h += '<p class="pr-note">※ 민법 제1000조·제1009조·제1112조~제1118조, 2024. 4. 25. 헌법재판소 2020헌가4 등 결정, 2026. 3. 17. 개정 민법(법률 제21454호) 기준의 참고용 계산이며, 실제 결과는 구체적 사실관계와 법원의 판단에 따라 달라집니다.</p>';
+    return h;
+  }
+
+  function buildGuidePrintHTML() {
+    var m = calcAll();
+    var dd = calcDday(m.openDate, m.today);
+    var d = new Date();
+    var dateStr = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    var h = '';
+    h += '<div class="pr-title">상속포기·한정승인 3개월 가이드</div>';
+    h += '<div class="pr-date">' + dateStr + ' 기준 · 참고용 자료</div>';
+
+    h += '<div class="pr-h">1. 신고 기한 (민법 제1019조 제1항)</div><table>';
+    if (!dd) {
+      h += '<tr><th>상속개시일</th><td>미입력</td></tr>';
+      h += '<tr><th>3개월 신고 기한</th><td>상속개시일(또는 상속개시 있음을 안 날)을 입력하면 계산됩니다.</td></tr>';
+    } else {
+      h += '<tr><th>상속개시일(또는 안 날)</th><td>' + fmtDotW(dd.start) + '</td></tr>';
+      h += '<tr><th>3개월 신고 기한</th><td>' + fmtDotW(dd.deadline) + (dd.rolled ? ' (3개월 되는 날 ' + fmtDotW(dd.raw) + '이 주말이어서 다음 평일로 연장)' : '') + '</td></tr>';
+      h += '<tr><th>남은 기간</th><td>' + (dd.days >= 0 ? 'D-' + dd.days : 'D+' + (-dd.days) + ' (기한 경과)') + '</td></tr>';
+    }
+    h += '</table>';
+
+    h += '<div class="pr-h">2. 단순승인 · 한정승인 · 상속포기 비교</div><table class="pr-cmp">';
+    h += '<tr><th>구분</th><td><b>단순승인</b></td><td><b>한정승인</b></td><td><b>상속포기</b></td></tr>';
+    h += '<tr><th>상속인 지위</th><td>유지</td><td>유지</td><td>소급해 소멸(제1042조)</td></tr>';
+    h += '<tr><th>채무 책임</th><td>무제한(제1025조)</td><td>상속재산 한도(제1028조)</td><td>없음</td></tr>';
+    h += '<tr><th>재산</th><td>전부 승계</td><td>한도 내 승계, 청산 후 남으면 취득</td><td>받지 않음</td></tr>';
+    h += '<tr><th>신고</th><td>불필요(3개월 미신고 시 단순승인)</td><td>가정법원 신고 + 상속재산목록(제1030조)</td><td>가정법원 포기 신고(제1041조)</td></tr>';
+    h += '<tr><th>후순위 상속인</th><td>영향 없음</td><td>영향 없음(채무 이전 차단)</td><td>다음 순위로 이전(제1000조)</td></tr>';
+    h += '</table>';
+    h += '<p class="pr-note">채무가 재산보다 많을 때 전원이 포기하면 채무가 후순위 상속인(손자녀·부모·형제자매·4촌 방계)에게 넘어갑니다. 대표 1인이 한정승인하고 나머지가 포기하는 조합으로 후순위 이전을 막을 수 있습니다(각자 3개월 내 신고).</p>';
+
+    h += '<div class="pr-h">3. 준비 서류 체크리스트 (공통 ' + docDone(DOC_BASE) + '/' + DOC_BASE.length + ' · 한정승인 보강 ' + docDone(DOC_MORE) + '/' + DOC_MORE.length + ')</div><table class="pr-check">';
+    DOC_BASE.concat(DOC_MORE).forEach(function (it) {
+      var el = document.querySelector('[data-check="doc.' + it.id + '"]');
+      h += '<tr><td>' + (el && el.checked ? '☑ ' : '☐ ') + esc(it.label) + '</td></tr>';
+    });
+    h += '</table>';
+
+    h += '<div class="pr-h">4. 절차 요약</div><ul class="pr-list">';
+    h += '<li><b>상속포기</b>: 재산·채무 조회(안심상속) → 서류 준비 → 가정법원 포기 신고(인지 5,000원, 전자 4,500원) → 수리 확인. 수리 시 상속개시 때로 소급해 상속인이 아니었던 것이 됨(제1042조).</li>';
+    h += '<li><b>한정승인</b>: 상속재산목록 작성 → 가정법원 한정승인 신고(상속재산목록 첨부) → 수리 후 5일 내 공고·최고(2개월 이상 채권신고) → 신고기간 후 채권액 비율로 배당변제(제1032조·제1034조) → 남은 재산 승계.</li>';
+    h += '<li><b>기한을 놓쳤다면</b>: 채무 초과 사실을 중대한 과실 없이 몰랐다면 그 사실을 안 날부터 3개월 내 특별한정승인(제1019조 제3항). 이해관계인·검사의 청구로 가정법원이 기간을 연장할 수 있음(제1019조 제1항 단서).</li>';
+    h += '<li><b>주의</b>: 상속재산에 대한 처분행위(예금 인출·자동차 매각 등)는 단순승인 간주(제1026조 제1호). 장례비·병원비도 상담 후 지출하세요.</li>';
+    h += '</ul>';
+    h += '<p class="pr-note">※ 민법 제1000조·제1003조·제1019조·제1025조~제1044조와 가사소송법·가사소송규칙 기준의 일반 정보이며, 실제 사건의 결과는 구체적 사실관계와 가정법원·법원의 판단에 따라 달라집니다.</p>';
+    return h;
+  }
+
+  /* ============================================================
+     복사 · 인쇄 · 토스트
+     ============================================================ */
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function flashBtn(btn, label) {
+    if (!btn) return;
+    var old = btn.dataset.label || btn.textContent;
+    btn.dataset.label = old;
+    btn.textContent = label;
+    setTimeout(function () { if (btn.dataset.label) btn.textContent = btn.dataset.label; }, 1800);
+  }
+  function copyText(text, btn) {
+    if (legacyCopy(text)) {
+      flashBtn(btn, '복사 완료');
+      showToast('요약이 복사되었습니다. 상담·자료 정리에 붙여 넣어 보세요');
+      return true;
+    }
+    showToast('복사가 되지 않으면 화면을 길게 눌러 복사해 주세요');
+    return false;
+  }
+  function populatePrintSheet() {
+    var sheet = $('printSheet');
+    if (!sheet) return;
+    sheet.innerHTML = state.tab === 'guide' ? buildGuidePrintHTML() : buildCalcPrintHTML();
+  }
+  function printCalc() {
+    var sheet = $('printSheet');
+    if (sheet) sheet.innerHTML = buildCalcPrintHTML();
+    showToast("인쇄 창에서 대상을 'PDF로 저장'으로 선택하세요");
+    if (typeof window.print === 'function') window.print();
+  }
+  function printGuide() {
+    var sheet = $('printSheet');
+    if (sheet) sheet.innerHTML = buildGuidePrintHTML();
+    showToast("인쇄 창에서 대상을 'PDF로 저장'으로 선택하세요");
+    if (typeof window.print === 'function') window.print();
+  }
+
+  /* ============================================================
+     탭 · 화면 전환
+     ============================================================ */
+  function setTab(tab, opts) {
+    opts = opts || {};
+    state.tab = tab === 'guide' ? 'guide' : 'calc';
+    document.body.classList.toggle('tab-guide', state.tab === 'guide');
+    document.body.classList.toggle('tab-calc', state.tab === 'calc');
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tab'), function (b) {
+      b.setAttribute('aria-selected', b.dataset.tab === state.tab ? 'true' : 'false');
+    });
+    var pc = $('panel-calc'), pg = $('panel-guide');
+    if (pc) pc.hidden = state.tab !== 'calc';
+    if (pg) pg.hidden = state.tab !== 'guide';
+    var ex = $('btn-example'), rs = $('btn-reset');
+    if (ex) ex.hidden = state.tab === 'guide';
+    if (rs) rs.hidden = state.tab === 'guide';
+    saveSS('tab', state.tab);
+    updateBottomBar();
+    if (opts.scroll !== false && !isWide() && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }
+  function updateBottomBar() {
+    var main = $('btn-bottom'), back = $('btn-bottom-back');
+    if (!main) return;
+    if (state.tab === 'guide') { if (back) back.hidden = true; return; }
+    if (state.view === 'result') {
+      main.textContent = '요약 복사';
+      if (back) back.hidden = false;
+    } else {
+      main.textContent = '결과 보기';
+      if (back) back.hidden = true;
+    }
+  }
+  function setView(view, opts) {
+    opts = opts || {};
+    state.view = view === 'result' ? 'result' : 'form';
+    document.body.classList.toggle('view-result', state.view === 'result');
+    document.body.classList.toggle('view-form', state.view === 'form');
+    Array.prototype.forEach.call(document.querySelectorAll('.view-btn'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.view === state.view ? 'true' : 'false');
+    });
+    saveSS('view', state.view);
+    updateBottomBar();
+    if (opts.scroll !== false && !isWide() && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }
+
+  /* ============================================================
+     입력 이벤트 · 조건부 UI
+     ============================================================ */
+  function syncConditional() {
+    var children = clampInt(fieldValue('children'), 0, 6);
+    var parents = clampInt(fieldValue('parents'), 0, 2);
+    var pw = $('parents-wrap'), sw = $('siblings-wrap'), gw = $('gift-wrap');
+    if (pw) pw.hidden = !(children === 0);
+    if (sw) sw.hidden = !(children === 0 && parents === 0);
+    if (gw) gw.hidden = !isChecked('gift.on');
+  }
+
+  function renderAll() {
+    syncConditional();
+    var h = getHeirs();
+    syncClaimantSelect(h.avail);
+    var m = calcAll();
+    renderFormHints(m);
+    renderCalc(m);
+    renderGuide(m);
+    updateDocProgress();
+  }
+
+  function onFieldEvent(e) {
+    var t = e.target;
+    if (!t || !t.dataset) return;
+    if (t.dataset.field) {
+      var name = t.dataset.field;
+      if (t.dataset.amount) {
+        var d = digitsOnly(t.value).slice(0, 15);
+        t.value = d ? fmtInt(Number(d)) : '';
+        saveLS('f_' + name, d);
+      } else if (t.type === 'radio') {
+        if (!t.checked) return;
+        saveLS('f_' + name, t.value);
+      } else {
+        saveLS('f_' + name, t.value);
+        if (name === 'openDate') {
+          fieldEls(name).forEach(function (el) { if (el !== t && el.value !== t.value) el.value = t.value; });
+        }
+      }
+      renderAll();
+      saveLS('f_claimant', fieldValue('claimant'));
+      return;
+    }
+    if (t.dataset.check !== undefined) {
+      saveLS('c_' + t.dataset.check, t.checked ? '1' : '');
+      renderAll();
+    }
+  }
+
+  /* ============================================================
+     예시 · 초기화
+     ============================================================ */
+  function fillSample() {
+    if (state.tab === 'guide') return;
+    setField('estate', '600000000');
+    setField('debt', '100000000');
+    setCheck('gift.on', true);
+    setField('gift', '50000000');
+    setField('infringe', '500000000');
+    setField('spouse', 'yes');
+    setField('children', '2');
+    setField('parents', '0');
+    setField('siblings', '0');
+    setField('actual', '0');
+    setField('openDate', todayStr());
+    syncConditional();
+    var h = getHeirs();
+    syncClaimantSelect(h.avail);
+    setField('claimant', 'child');
+    renderAll();
+    showToast('예시를 채웠습니다 (적극재산 6억 · 채무 1억 · 증여 5천만 · 배우자+자녀 2명 · 유언 침해 5억)');
+    if (!isWide()) setView('result', { scroll: true });
+  }
+
+  function fillActual() {
+    var m = calcAll();
+    if (m.h.noHeir || !m.hasReserve || !m.claimantRow) {
+      showToast('청구권자의 유류분이 없어 채울 금액이 없습니다');
+      return;
+    }
+    setField('actual', String(m.claimantRow.legalAmount));
+    renderAll();
+    showToast(LABELS[m.claimant] + ' 법정상속분 ' + won(m.claimantRow.legalAmount) + '을 이미 받은 재산에 넣었습니다');
+  }
+
+  var resetTimer = null;
+  function doReset() {
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PFX) === 0) keys.push(k);
+      }
+      keys.forEach(function (key) { localStorage.removeItem(key); });
+    } catch (e) {}
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      var def = fieldDefaults[name];
+      if (def === undefined) return;
+      var list = fieldEls(name);
+      if (list[0].type === 'radio') {
+        list.forEach(function (r) { r.checked = (r.value === def); });
+      } else if (list[0].dataset.amount) {
+        var dd = digitsOnly(def);
+        list[0].value = dd ? fmtInt(Number(dd)) : '';
+      } else {
+        list.forEach(function (x) { x.value = def; });
+      }
+    });
+    allChecks().forEach(function (el) { el.checked = !!checkDefaults[el.dataset.check]; });
+    var h = getHeirs();
+    var sel = $('f-claimant');
+    if (sel) {
+      sel.innerHTML = h.avail.map(function (k) { return '<option value="' + k + '">' + LABELS[k] + '</option>'; }).join('');
+      sel.dataset.sig = h.avail.join(',');
+      sel.value = h.avail.indexOf(fieldDefaults['claimant']) >= 0 ? fieldDefaults['claimant'] : (h.avail[0] || '');
+    }
+    renderAll();
+    showToast('입력값과 체크리스트를 기본값으로 되돌렸습니다');
+  }
+
+  /* ============================================================
+     초기화
+     ============================================================ */
+  function restoreAll() {
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      var saved = loadLS('f_' + name, null);
+      if (saved === null) return;
+      if (el.dataset.amount) {
+        var dd = digitsOnly(saved);
+        setFieldDOM(name, dd ? fmtInt(Number(dd)) : '');
+      } else {
+        setFieldDOM(name, saved);
+      }
+    });
+    allChecks().forEach(function (el) {
+      var saved = loadLS('c_' + el.dataset.check, null);
+      if (saved !== null) el.checked = (saved === '1');
+    });
+  }
+
+  function captureDefaults() {
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      var list = fieldEls(name);
+      if (list[0].type === 'radio') {
+        for (var i = 0; i < list.length; i++) if (list[i].checked) { fieldDefaults[name] = list[i].value; break; }
+      } else if (list[0].dataset.amount) {
+        fieldDefaults[name] = digitsOnly(list[0].value);
+      } else {
+        fieldDefaults[name] = list[0].value;
+      }
+    });
+    allChecks().forEach(function (el) { checkDefaults[el.dataset.check] = !!el.checked; });
+  }
+
+  function init() {
+    state.tab = loadSS('tab', 'calc') === 'guide' ? 'guide' : 'calc';
+    state.view = loadSS('view', 'form') === 'result' ? 'result' : 'form';
+
+    buildDocList('doc-base-list', DOC_BASE);
+    buildDocList('doc-more-list', DOC_MORE);
+    syncConditional();
+    var h0 = getHeirs();
+    syncClaimantSelect(h0.avail);
+    captureDefaults();
+    restoreAll();
+    syncConditional();
+    var h1 = getHeirs();
+    syncClaimantSelect(h1.avail);
+
+    document.addEventListener('input', onFieldEvent);
+    document.addEventListener('change', onFieldEvent);
+
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tab'), function (b) {
+      b.addEventListener('click', function () { setTab(b.dataset.tab, { scroll: false }); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.view-btn'), function (b) {
+      b.addEventListener('click', function () { setView(b.dataset.view, { scroll: false }); });
+    });
+
+    var resetBtn = $('btn-reset');
+    resetBtn.addEventListener('click', function () {
+      if (resetBtn.dataset.armed === '1') {
+        clearTimeout(resetTimer);
+        resetBtn.dataset.armed = '';
+        resetBtn.textContent = '초기화';
+        resetBtn.classList.remove('armed');
+        doReset();
+      } else {
+        resetBtn.dataset.armed = '1';
+        resetBtn.textContent = '초기화할까요?';
+        resetBtn.classList.add('armed');
+        resetTimer = setTimeout(function () {
+          resetBtn.dataset.armed = '';
+          resetBtn.textContent = '초기화';
+          resetBtn.classList.remove('armed');
+        }, 3200);
+      }
+    });
+
+    $('btn-example').addEventListener('click', fillSample);
+    $('btn-copy-calc').addEventListener('click', function () { copyText(calcSummaryText(), $('btn-copy-calc')); });
+    $('btn-print-calc').addEventListener('click', printCalc);
+    $('btn-print-guide').addEventListener('click', printGuide);
+    $('btn-fill-actual').addEventListener('click', fillActual);
+    $('btn-today').addEventListener('click', function () {
+      setField('openDate', todayStr());
+      renderAll();
+      showToast('상속개시일을 오늘(' + fmtDot(todayStr()) + ')로 설정했습니다');
+    });
+
+    $('btn-bottom').addEventListener('click', function () {
+      if (state.tab === 'guide') return;
+      if (state.view === 'form') setView('result', { scroll: true });
+      else copyText(calcSummaryText(), $('btn-bottom'));
+    });
+    $('btn-bottom-back').addEventListener('click', function () { setView('form', { scroll: true }); });
+
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('beforeprint', populatePrintSheet);
+    }
+
+    setTab(state.tab, { scroll: false });
+    setView(state.view, { scroll: false });
+    renderAll();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>

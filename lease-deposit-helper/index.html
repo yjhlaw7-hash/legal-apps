@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>전세·보증금 반환 자가진단</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --track: #C9CFD7;
+    --amber: #8A5A00;
+    --warn-bg: #FFF4DC;
+    --red: #B93327;
+    --bad-bg: #FBEAE8;
+    --ok: #0E7A45;
+    --ok-bg: #E4F3EA;
+    --rule: #E4E7EC;
+    --r-card: 20px;
+    --r-part: 12px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --track: #363A43;
+      --amber: #E7B45C;
+      --warn-bg: #3A2E16;
+      --red: #F08A7E;
+      --bad-bg: #3A1D1A;
+      --ok: #6FD39B;
+      --ok-bg: #143322;
+      --rule: rgb(255 255 255 / .13);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button {
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: transform .12s ease-out, background .15s ease-out, color .15s ease-out, opacity .15s ease-out;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { cursor: default; }
+  button:focus-visible, a:focus-visible, .seg-opt input:focus-visible + span { outline: 2px solid var(--key); outline-offset: 2px; }
+  a { color: inherit; }
+
+  .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 16px 16px 20px; }
+
+  /* ---------- header ---------- */
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin-bottom: 12px; }
+  .brand { flex: 1 1 190px; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
+  .brand .sub { margin: 3px 0 0; font-size: 12.5px; color: var(--quiet); }
+  .top-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+  .btn-quiet { height: 44px; padding: 0 14px; border-radius: var(--r-part); background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .btn-quiet.armed { background: var(--key); color: var(--on-key); }
+  .btn-key-sm { height: 44px; padding: 0 14px; border-radius: var(--r-part); background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+  /* ---------- top tabs ---------- */
+  .doc-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 10px; max-width: 640px; }
+  .doc-tab { height: 46px; min-width: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 800; color: var(--quiet); white-space: nowrap; letter-spacing: -.01em; }
+  .doc-tab[aria-selected="true"] { background: var(--key); color: var(--on-key); }
+  .doc-tab-ico { font-size: 15px; line-height: 1; }
+  @media (min-width: 440px) {
+    .doc-tab { font-size: 14.5px; gap: 6px; }
+  }
+
+  /* ---------- mobile view toggle ---------- */
+  .view-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 12px; max-width: 620px; }
+  .view-btn { height: 44px; border-radius: 999px; font-size: 13.5px; font-weight: 800; color: var(--quiet); }
+  .view-btn[aria-pressed="true"] { background: var(--fill); color: var(--text); }
+
+  /* ---------- layout ---------- */
+  .layout { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .col-form, .col-doc { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  @media (max-width: 999px) {
+    body.view-form .col-doc { display: none; }
+    body.view-doc .col-form { display: none; }
+  }
+  @media (min-width: 1000px) {
+    body { padding-bottom: 24px; }
+    .wrap { padding: 22px 24px 24px; }
+    .brand h1 { font-size: 24px; }
+    .doc-tabs { max-width: 600px; }
+    .doc-tab { font-size: 15px; cursor: pointer; }
+    .view-toggle { display: none; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: 20px; align-items: start; }
+    .col-doc { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 2px; }
+  }
+
+  /* ---------- checklist tab ---------- */
+  body.tab-check { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  body.tab-check .view-toggle, body.tab-check .bottom-bar, body.tab-check .col-doc { display: none !important; }
+  .guide-layout { display: flex; flex-direction: column; gap: 14px; max-width: 820px; min-width: 0; }
+  .guide-progress { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .guide-progress.done { color: var(--text); }
+  .step-item { border-top: 1px solid var(--rule); padding: 12px 2px; }
+  .step-item:first-of-type { border-top: 0; }
+  .step-head { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.4; }
+  .step-no { flex: 0 0 auto; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--key); color: var(--on-key); font-size: 12px; font-weight: 800; line-height: 1; }
+  .step-desc { display: block; margin-top: 4px; font-size: 13px; line-height: 1.6; font-weight: 500; color: var(--quiet); }
+  .step-item input:checked + .check-box + .check-text .step-head { color: var(--quiet); }
+  .step-item input:checked + .check-box + .check-text .step-no { background: var(--fill); color: var(--quiet); }
+
+  details.faq { border-top: 1px solid var(--rule); }
+  details.faq:first-of-type { border-top: 0; }
+  details.faq summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 44px; padding: 12px 2px; cursor: pointer; list-style: none; font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.45; }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after { content: '＋'; flex: 0 0 auto; font-size: 17px; font-weight: 600; color: var(--quiet); line-height: 1.2; }
+  details.faq[open] summary::after { content: '－'; }
+  .faq-body { padding: 0 2px 14px; font-size: 13.5px; line-height: 1.68; }
+  .faq-body p { margin: 0 0 8px; }
+  .faq-body ol, .faq-body ul { margin: 0 0 8px; padding-left: 19px; }
+  .faq-body li { margin-bottom: 5px; }
+  .faq-body strong { font-weight: 800; }
+  .faq-body .law { font-size: 12.5px; color: var(--quiet); }
+  .faq-body .warn-box { margin-top: 10px; }
+
+  /* ---------- cards ---------- */
+  .card { background: var(--card); border-radius: var(--r-card); padding: 16px; min-width: 0; }
+  .card-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; text-wrap: balance; }
+  .card-sub { margin: 4px 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+  .card-sub.small { margin: 2px 0 8px; }
+  .card-title .opt { font-size: 12px; font-weight: 500; color: var(--quiet); }
+  .opt { font-weight: 600; font-size: 12px; color: var(--quiet); }
+  .note { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+  .empty-note { margin: 12px 0 0; font-size: 13px; line-height: 1.6; color: var(--quiet); }
+
+  /* ---------- preset tiles ---------- */
+  .preset-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 560px) {
+    .preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .preset-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-height: 68px; padding: 11px 13px; border-radius: var(--r-part); background: var(--fill); text-align: left; }
+  .preset-tile[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+  .preset-name { font-size: 14px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; }
+  .preset-no { font-weight: 800; margin-right: 3px; }
+  .preset-desc { font-size: 12px; line-height: 1.4; font-weight: 500; color: var(--quiet); }
+  .preset-tile[aria-pressed="true"] .preset-desc { color: var(--on-key); opacity: .78; }
+
+  /* ---------- guide ---------- */
+  .guide-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .guide-list li { position: relative; padding-left: 11px; font-size: 13px; line-height: 1.55; }
+  .guide-list li::before { content: ''; position: absolute; left: 1px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--quiet); }
+  .sub-h { margin: 18px 0 2px; font-size: 14px; font-weight: 800; letter-spacing: -.01em; }
+  .sub-h:first-child { margin-top: 0; }
+
+  /* ---------- checklist ---------- */
+  .checklist { display: flex; flex-direction: column; gap: 2px; }
+  .check-grid { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 560px) {
+    .check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 9px 2px; cursor: pointer; user-select: none; -webkit-user-select: none; transition: transform .12s ease-out; }
+  .check-item:active { transform: scale(.985); }
+  .check-item input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .check-box { flex: 0 0 auto; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px; border: 1.5px solid var(--quiet); display: grid; place-items: center; transition: background .15s ease-out, border-color .15s ease-out; }
+  .check-box::after { content: ''; width: 11px; height: 6px; margin-top: -3px; border-left: 2px solid var(--on-key); border-bottom: 2px solid var(--on-key); transform: rotate(-45deg) scale(0); transition: transform .15s ease-out; }
+  .check-item input:checked + .check-box { background: var(--key); border-color: var(--key); }
+  .check-item input:checked + .check-box::after { transform: rotate(-45deg) scale(1); }
+  .check-item input:focus-visible + .check-box { outline: 2px solid var(--key); outline-offset: 2px; }
+  .check-text { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.5; }
+  .check-desc { display: block; margin-top: 2px; font-size: 12px; line-height: 1.45; font-weight: 500; color: var(--quiet); }
+  .check-item input:checked + .check-box + .check-text { color: var(--quiet); }
+
+  /* ---------- fields ---------- */
+  .fields { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .fields.tight { gap: 10px; }
+  @media (min-width: 620px) {
+    .fields.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field.span-2 { grid-column: 1 / -1; }
+  .field label, .field .field-label { font-size: 13.5px; font-weight: 700; line-height: 1.4; }
+  .field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .link-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; font-size: 12.5px; font-weight: 700; color: var(--quiet); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  .control { display: block; width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; border: 0; border-radius: var(--r-part); background: var(--fill); color: var(--text); font-size: 15px; font-weight: 500; line-height: 1.45; outline: none; -webkit-appearance: none; appearance: none; }
+  .control::placeholder { color: var(--faint); font-weight: 400; }
+  .control:focus { box-shadow: 0 0 0 2px var(--key); }
+  textarea.control { resize: vertical; min-height: 72px; padding: 12px; font-size: 14.5px; line-height: 1.65; }
+  input[type="date"].control { height: 48px; padding: 0 12px; line-height: 1.2; }
+  .inline-row { display: flex; gap: 8px; }
+  .inline-row .control { flex: 1 1 auto; min-width: 0; }
+  .btn-chip { flex: 0 0 auto; height: 48px; padding: 0 14px; border-radius: var(--r-part); background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 800; white-space: nowrap; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .chip { min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--fill); font-size: 13px; font-weight: 700; color: var(--text); }
+  .chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+
+  .amount-words { margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--fill); font-size: 13.5px; font-weight: 800; line-height: 1.45; color: var(--text); }
+  .amount-words.is-empty { color: var(--quiet); font-weight: 500; font-size: 12.5px; }
+
+  .subblock { margin-top: 16px; }
+
+  .warn-box { margin: 10px 0 0; padding: 11px 12px; border-radius: var(--r-part); background: var(--warn-bg); color: var(--amber); font-size: 13px; font-weight: 600; line-height: 1.55; }
+  .warn-box p { margin: 0; }
+  .warn-box p + p { margin-top: 4px; }
+
+  /* ---------- summary tiles & calc list ---------- */
+  .sum-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .sum-tile { padding: 12px 14px; border-radius: var(--r-part); background: var(--fill); min-width: 0; }
+  .sum-tile.wide { grid-column: 1 / -1; }
+  .sum-tile.accent { background: var(--key); color: var(--on-key); }
+  .sum-label { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+  .sum-tile.accent .sum-label { color: var(--on-key); opacity: .82; }
+  .sum-value { display: block; margin-top: 2px; font-size: 17px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; overflow-wrap: anywhere; }
+  .sum-sub { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.45; color: var(--quiet); }
+  .sum-tile.accent .sum-sub { color: var(--on-key); opacity: .82; }
+  .calc-list { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .calc-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; line-height: 1.5; }
+  .calc-list .k { color: var(--quiet); min-width: 0; }
+  .calc-list .v { font-weight: 700; text-align: right; white-space: nowrap; }
+  .calc-list .v.ok { color: var(--ok); }
+  .calc-list .v.bad { color: var(--red); }
+  .calc-list .v.warn { color: var(--amber); }
+  .calc-list li.big .v { font-size: 15px; }
+
+  /* ---------- risk hero ---------- */
+  .hero { padding: 16px; border-radius: var(--r-part); background: var(--fill); }
+  .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .hero-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--quiet); line-height: 1.4; }
+  .hero-value { display: block; margin-top: 2px; font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+  .risk-badge { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 30px; padding: 0 13px; border-radius: 999px; font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+  .risk-badge[data-level="safe"] { background: var(--ok-bg); color: var(--ok); }
+  .risk-badge[data-level="caution"] { background: var(--warn-bg); color: var(--amber); }
+  .risk-badge[data-level="danger"] { background: var(--bad-bg); color: var(--red); }
+  .risk-badge[data-level="none"] { background: var(--card); color: var(--quiet); }
+  .meter { height: 10px; margin-top: 14px; border-radius: 999px; background: var(--track); overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 999px; transition: width .25s ease-out; }
+  .meter-fill[data-level="safe"] { background: var(--ok); }
+  .meter-fill[data-level="caution"] { background: var(--amber); }
+  .meter-fill[data-level="danger"] { background: var(--red); }
+  .meter-scale { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--quiet); }
+  .hero-desc { margin: 12px 0 0; font-size: 13px; line-height: 1.6; font-weight: 500; }
+
+  /* ---------- status rows ---------- */
+  .status-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .status-row { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--r-part); background: var(--fill); }
+  .status-pill { flex: 0 0 auto; display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; line-height: 1.3; }
+  .status-pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .status-pill.warn { background: var(--warn-bg); color: var(--amber); }
+  .status-pill.bad { background: var(--bad-bg); color: var(--red); }
+  .status-main { min-width: 0; }
+  .status-t { display: block; font-size: 14px; font-weight: 800; line-height: 1.4; }
+  .status-d { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.55; color: var(--quiet); font-weight: 500; }
+
+  /* ---------- deadline ---------- */
+  .dl-box { padding: 14px; border-radius: var(--r-part); background: var(--fill); }
+  .dl-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .dl-dday { display: block; margin-top: 2px; font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .dl-dday.before { color: var(--quiet); }
+  .dl-dday.open { color: var(--amber); }
+  .dl-dday.closed, .dl-dday.expired { color: var(--red); }
+  .dl-sub { margin: 6px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--quiet); font-weight: 500; }
+
+  /* ---------- roadmap ---------- */
+  .roadmap { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .road-item { padding: 13px 14px; border-radius: var(--r-part); background: var(--fill); }
+  .road-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; line-height: 1.5; }
+  .road-item[data-level="urgent"] .road-tag { background: var(--bad-bg); color: var(--red); }
+  .road-item[data-level="recommend"] .road-tag { background: var(--warn-bg); color: var(--amber); }
+  .road-item[data-level="info"] .road-tag { background: var(--card); color: var(--quiet); }
+  .road-title { margin: 6px 0 0; font-size: 14px; font-weight: 800; line-height: 1.45; letter-spacing: -.01em; }
+  .road-desc { margin: 4px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--quiet); font-weight: 500; }
+  .road-act { min-height: 44px; margin-top: 8px; padding: 0 14px; border-radius: 10px; background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 800; }
+
+  /* ---------- segmented ---------- */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-part); background: var(--fill); }
+  .seg-opt { position: relative; display: block; cursor: pointer; }
+  .seg-opt input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .seg-opt span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 6px; border-radius: 9px; font-size: 14px; font-weight: 700; color: var(--quiet); text-align: center; line-height: 1.25; transition: background .15s ease-out, color .15s ease-out; }
+  .seg-opt input:checked + span { background: var(--key); color: var(--on-key); }
+  .seg.seg-4 .seg-opt span { font-size: 13px; min-height: 48px; }
+
+  /* ---------- document & actions ---------- */
+  .btn-primary { width: 100%; max-width: 560px; height: 50px; border-radius: 14px; background: var(--key); color: var(--on-key); font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-doc { height: 46px; border-radius: var(--r-part); font-size: 13.5px; font-weight: 800; }
+  .btn-primary.btn-doc { max-width: none; }
+  .btn-secondary { display: flex; align-items: center; justify-content: center; height: 46px; padding: 0 12px; border-radius: var(--r-part); background: var(--fill); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; text-align: center; transition: transform .12s ease-out, background .15s ease-out; }
+  .btn-secondary:active, a.btn-primary:active { transform: scale(.97); }
+  .doc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .print-hint { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--quiet); }
+  .doc-meta { margin: 10px 0 0; font-size: 12px; font-weight: 600; color: var(--quiet); }
+
+  .doc { font-size: 13.5px; line-height: 1.75; color: var(--text); border-top: 1px solid var(--rule); margin-top: 12px; padding-top: 18px; }
+  .doc-title { margin: 0 0 18px; text-align: center; font-size: 21px; font-weight: 800; letter-spacing: .34em; padding-left: .34em; }
+  .doc-parties { margin: 0 0 14px; }
+  .doc-party { margin: 0 0 10px; }
+  .doc-party p { margin: 0; }
+  .doc-role { font-weight: 800; margin-right: 8px; }
+  .doc-pname { font-weight: 700; }
+  .doc-pdetail { font-size: 12.5px; line-height: 1.6; }
+  .doc-subject { margin: 0 0 16px; font-weight: 800; }
+  .doc-subject-l { margin-right: 8px; }
+  .doc-sec { margin: 0 0 14px; }
+  .doc-h { margin: 0 0 4px; font-size: 14px; font-weight: 800; letter-spacing: -.01em; line-height: 1.45; }
+  .doc-line { margin: 0 0 4px; }
+  .doc-closing { margin: 14px 0 0; text-align: center; }
+  .doc-date { margin: 16px 0 12px; text-align: center; letter-spacing: .04em; }
+  .doc-sign { margin: 0 0 6px; text-align: center; }
+  .doc-seal { color: var(--quiet); font-weight: 500; font-size: 12.5px; }
+  .doc-to { margin: 16px 0 0; text-align: center; font-weight: 800; }
+
+  /* ---------- footer ---------- */
+  .foot { margin: 18px 4px 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+  .foot p { margin: 0; }
+
+  /* ---------- bottom bar & toast ---------- */
+  .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: center; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--ground); }
+  .bottom-bar .btn-primary { flex: 1 1 auto; }
+  .btn-bottom-back { flex: 0 0 auto; height: 50px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 800; }
+  .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 50; max-width: calc(100% - 32px); padding: 11px 18px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 14px; font-weight: 600; text-align: center; opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .18s ease-out, transform .18s ease-out; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (min-width: 1000px) {
+    .bottom-bar { display: none; }
+    .toast { bottom: 24px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .001ms !important; }
+  }
+
+  /* ---------- print sheet (PDF 저장 / 인쇄) ---------- */
+  .print-sheet { display: none; }
+
+  @page { size: A4; margin: 15mm 17mm 14mm 17mm; }
+
+  @media print {
+    html { color-scheme: light !important; }
+    html, body { background: #FFFFFF !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; }
+    body {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding-bottom: 0 !important;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    body > *:not(#printSheet) { display: none !important; }
+    #printSheet {
+      display: block !important;
+      font-family: "Batang", "바탕", "Nanum Myeongjo", "Noto Serif KR", "Noto Serif CJK KR", serif;
+      font-size: 10.5pt;
+      font-weight: 400;
+      line-height: 1.5;
+      color: #000000;
+      text-align: left;
+    }
+    #printSheet .doc-title { margin: 0 0 5mm; text-align: center; font-size: 20pt; font-weight: 700; letter-spacing: .5em; padding-left: .5em; line-height: 1.25; }
+    #printSheet .doc-parties { margin: 0 0 3mm; font-size: 10.5pt; }
+    #printSheet .doc-party { margin: 0 0 1.5mm; }
+    #printSheet .doc-party p { margin: 0; }
+    #printSheet .doc-role { font-weight: 700; margin-right: 2.5mm; }
+    #printSheet .doc-pname { font-weight: 700; }
+    #printSheet .doc-pdetail { display: block; }
+    #printSheet .doc-subject { margin: 0 0 3.5mm; font-weight: 700; }
+    #printSheet .doc-subject-l { margin-right: 4mm; }
+    #printSheet .doc-sec { margin: 0 0 2.5mm; break-inside: avoid; page-break-inside: avoid; }
+    #printSheet .doc-h { margin: 0 0 .8mm; font-size: 11pt; font-weight: 700; line-height: 1.4; break-after: avoid; page-break-after: avoid; }
+    #printSheet .doc-line { margin: 0 0 .7mm; text-align: justify; }
+    #printSheet .doc-closing { margin: 2.5mm 0 0; text-align: center; }
+    #printSheet .doc-date { margin: 3mm 0 2mm; text-align: center; letter-spacing: .05em; }
+    #printSheet .doc-sign { margin: 0 0 1.5mm; text-align: center; }
+    #printSheet .doc-seal { font-size: 10pt; color: #000000; }
+    #printSheet .doc-to { margin: 3mm 0 0; text-align: center; font-size: 11pt; font-weight: 700; break-before: avoid; page-break-before: avoid; }
+  }
+</style>
+<style>
+/* hub back link */
+.hub-back{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;padding:5px 11px;border-radius:999px;background:var(--fill,rgba(127,127,127,.1));color:var(--quiet,#5F656D);font-size:12.5px;font-weight:600;text-decoration:none;line-height:1.2}
+.hub-back:hover{opacity:.72}
+.hub-back:focus-visible{outline:2px solid var(--text,#111);outline-offset:2px}
+</style>
+</head>
+<body class="view-form tab-diag">
+<div class="wrap">
+<a href="../" class="hub-back" aria-label="전체 앱 목록으로 돌아가기">← 전체 앱 목록으로 돌아가기</a>
+  <header class="top">
+    <div class="brand">
+      <h1>전세·보증금 반환 자가진단</h1>
+      <p class="sub">깡통전세 위험도 · 대항력 · 해지통지 D-day · 내용증명까지 한 번에</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-key-sm" id="btn-example">예시 자동 채우기</button>
+      <button type="button" class="btn-quiet" id="btn-reset">초기화</button>
+    </div>
+  </header>
+
+  <nav class="doc-tabs" role="tablist" aria-label="화면 선택">
+    <button type="button" class="doc-tab" role="tab" id="tab-diag" data-tab="diag" aria-selected="true" aria-controls="panel-diag"><span class="doc-tab-ico" aria-hidden="true">🏠</span>자가진단</button>
+    <button type="button" class="doc-tab" role="tab" id="tab-letter" data-tab="letter" aria-selected="false" aria-controls="panel-letter"><span class="doc-tab-ico" aria-hidden="true">📬</span>내용증명</button>
+    <button type="button" class="doc-tab" role="tab" id="tab-check" data-tab="check" aria-selected="false" aria-controls="panel-check"><span class="doc-tab-ico" aria-hidden="true">📋</span>체크리스트</button>
+  </nav>
+
+  <!-- ===================== 1. 자가진단 탭 ===================== -->
+  <div class="tab-panel" id="panel-diag" role="tabpanel" aria-labelledby="tab-diag">
+    <div class="view-toggle" role="group" aria-label="입력 화면과 진단 결과 전환">
+      <button type="button" class="view-btn" data-view="form" aria-pressed="true">입력</button>
+      <button type="button" class="view-btn" data-view="doc" aria-pressed="false">진단 결과</button>
+    </div>
+
+    <div class="layout">
+      <div class="col-form">
+
+        <section class="card">
+          <h2 class="card-title">임대차 기본 정보</h2>
+          <p class="card-sub">보증금·매매시세·선순위 채권을 넣으면 깡통전세 위험도를 계산합니다. 금액은 원 단위로 숫자만 입력하세요.</p>
+          <div class="fields two">
+            <div class="field span-2">
+              <label for="f-deposit">전세 보증금</label>
+              <input class="control" id="f-deposit" data-field="deposit" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 300000000">
+              <p class="amount-words is-empty" id="amount-words" aria-live="polite">보증금을 입력하면 한글 금액이 자동으로 표시됩니다.</p>
+            </div>
+            <div class="field">
+              <label for="f-marketPrice">매매시세</label>
+              <input class="control" id="f-marketPrice" data-field="marketPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 420000000">
+              <p class="note" style="margin-top: 0;">KB시세·실거래가 등 실제 시세를 적습니다.</p>
+            </div>
+            <div class="field">
+              <label for="f-officialPrice">공시가격 <span class="opt">(선택)</span></label>
+              <div class="inline-row">
+                <input class="control" id="f-officialPrice" data-field="officialPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 250000000">
+                <button type="button" class="btn-chip" id="btn-apply-official">×1.26 적용</button>
+              </div>
+              <p class="note" style="margin-top: 0;" id="official-hint">공시가만 알면 공시가×1.26을 참고값으로 쓸 수 있습니다(공시가×140% × 담보인정비율 90%).</p>
+            </div>
+            <div class="field span-2">
+              <label for="f-seniorDebt">선순위 근저당 채권최고액</label>
+              <input class="control" id="f-seniorDebt" data-field="seniorDebt" type="text" inputmode="numeric" autocomplete="off" placeholder="없으면 비워두거나 0">
+              <p class="note" style="margin-top: 0;">등기부등본 을구의 근저당 채권최고액 합계입니다. 실제 대출 잔액이 아니라 등기부에 적힌 금액 기준으로 계산합니다.</p>
+            </div>
+            <div class="field">
+              <label for="f-leaseStart">계약 시작일</label>
+              <input class="control" id="f-leaseStart" data-field="leaseStart" type="date">
+            </div>
+            <div class="field">
+              <label for="f-leaseEnd">만기일</label>
+              <input class="control" id="f-leaseEnd" data-field="leaseEnd" type="date">
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">대항력 · 권리 요건</h2>
+          <p class="card-sub">전입신고와 실제 거주(점유)를 마치면 그 다음 날 0시부터 대항력이 생기고, 확정일자를 받으면 우선변제권이 생깁니다.</p>
+          <div class="fields two">
+            <div class="field span-2">
+              <label for="f-moveInDate">전입신고일</label>
+              <input class="control" id="f-moveInDate" data-field="moveInDate" type="date">
+              <p class="note" style="margin-top: 0;">전입신고일과 점유(인도) 중 늦은 날의 다음 날 0시부터 대항력이 생깁니다.</p>
+            </div>
+            <div class="field">
+              <span class="field-label">점유(실제 거주)</span>
+              <div class="seg" role="radiogroup" aria-label="점유 여부">
+                <label class="seg-opt"><input type="radio" name="occupied" data-field="occupied" value="yes" checked><span>거주 중</span></label>
+                <label class="seg-opt"><input type="radio" name="occupied" data-field="occupied" value="no"><span>미거주</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">확정일자</span>
+              <div class="seg" role="radiogroup" aria-label="확정일자 유무">
+                <label class="seg-opt"><input type="radio" name="hasSeal" data-field="hasSeal" value="yes"><span>받음</span></label>
+                <label class="seg-opt"><input type="radio" name="hasSeal" data-field="hasSeal" value="no" checked><span>안 받음</span></label>
+              </div>
+            </div>
+          </div>
+          <label class="check-item" style="margin-top: 10px;">
+            <input type="checkbox" data-check="auction">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">경매·공매가 진행 중입니다
+              <span class="check-desc">등기부등본 갑구에 경매개시결정 등기가 있는 경우 체크하세요. 배당요구종기 확인 항목이 로드맵에 추가됩니다.</span>
+            </span>
+          </label>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">보증보험 · 갱신 상태</h2>
+          <p class="card-sub">가입한 보증보험과 계약 갱신 상태에 따라 남은 절차가 달라집니다.</p>
+          <div class="subblock" style="margin-top: 0;">
+            <p class="field-label" style="margin: 0 0 6px;">보증보험(전세보증금반환보증) 가입</p>
+            <div class="chips" id="guarantee-chips" role="group" aria-label="보증보험 가입 여부">
+              <button type="button" class="chip" data-guarantee="none" aria-pressed="true">미가입</button>
+              <button type="button" class="chip" data-guarantee="hug" aria-pressed="false">HUG</button>
+              <button type="button" class="chip" data-guarantee="sgi" aria-pressed="false">SGI</button>
+              <button type="button" class="chip" data-guarantee="hf" aria-pressed="false">HF</button>
+            </div>
+            <p class="note">HUG(주택도시보증공사) · SGI(서울보증보험) · HF(한국주택금융공사)</p>
+          </div>
+          <div class="subblock">
+            <p class="field-label" style="margin: 0 0 8px;">계약 갱신 상태</p>
+            <div class="seg seg-4" role="radiogroup" aria-label="계약 갱신 상태">
+              <label class="seg-opt"><input type="radio" name="renewal" data-field="renewal" value="new" checked><span>신규 계약</span></label>
+              <label class="seg-opt"><input type="radio" name="renewal" data-field="renewal" value="renewed"><span>갱신청구로 2년 연장</span></label>
+              <label class="seg-opt"><input type="radio" name="renewal" data-field="renewal" value="implicit"><span>묵시적 갱신(자동 2년)</span></label>
+              <label class="seg-opt"><input type="radio" name="renewal" data-field="renewal" value="holdover"><span>만기 후 계속 거주</span></label>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="col-doc">
+        <div class="pane">
+          <section class="card">
+            <div class="field-head" style="margin-bottom: 0;">
+              <h2 class="card-title">깡통전세 위험도</h2>
+              <button type="button" class="link-btn" id="btn-copy-diag">요약 복사</button>
+            </div>
+            <p class="card-sub">(보증금 + 선순위 채권최고액) ÷ 매매시세로 계산합니다.</p>
+            <div id="risk-body" aria-live="polite"></div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">대항력 · 우선변제권</h2>
+            <div id="power-body" aria-live="polite"></div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">만기 통지 데드라인</h2>
+            <p class="card-sub">주택임대차보호법은 만기 6개월 전부터 2개월 전까지 통지하지 않으면 묵시적 갱신으로 봅니다.</p>
+            <div id="deadline-body" aria-live="polite"></div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">맞춤 행동 로드맵</h2>
+            <p class="card-sub">지금 상황에서 해야 할 일을 우선순위대로 정리했습니다.</p>
+            <div id="roadmap-body" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 2. 내용증명 탭 ===================== -->
+  <div class="tab-panel" id="panel-letter" role="tabpanel" aria-labelledby="tab-letter" hidden>
+    <div class="view-toggle" role="group" aria-label="입력 화면과 미리보기 전환">
+      <button type="button" class="view-btn" data-view="form" aria-pressed="true">입력</button>
+      <button type="button" class="view-btn" data-view="doc" aria-pressed="false">미리보기</button>
+    </div>
+
+    <div class="layout">
+      <div class="col-form">
+
+        <section class="card">
+          <h2 class="card-title">어떤 내용증명을 보내나요?</h2>
+          <p class="card-sub">상황에 맞는 프리셋을 고르면 우체국 내용증명 형식의 완성본이 자동으로 만들어집니다. 문구는 입력값에 따라 실시간으로 바뀝니다.</p>
+          <div class="preset-grid" id="letter-presets" role="group" aria-label="내용증명 프리셋"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">발신인 · 수신인</h2>
+          <p class="card-sub">발신인은 임차인(나), 수신인은 임대인입니다. 성명과 주소가 정확해야 합니다.</p>
+          <div class="fields two">
+            <div class="field">
+              <label for="f-senderName">발신인(임차인) 성명</label>
+              <input class="control" id="f-senderName" data-field="senderName" type="text" autocomplete="off" placeholder="예: 홍길동">
+            </div>
+            <div class="field">
+              <label for="f-senderPhone">발신인 연락처 <span class="opt">(선택)</span></label>
+              <input class="control" id="f-senderPhone" data-field="senderPhone" type="text" inputmode="tel" autocomplete="off" placeholder="예: 010-0000-0000">
+            </div>
+            <div class="field span-2">
+              <label for="f-senderAddr">발신인 주소</label>
+              <input class="control" id="f-senderAddr" data-field="senderAddr" type="text" autocomplete="off" placeholder="예: 부산광역시 연제구 중앙대로 1000, 101동 1203호">
+            </div>
+            <div class="field">
+              <label for="f-recipientName">수신인(임대인) 성명</label>
+              <input class="control" id="f-recipientName" data-field="recipientName" type="text" autocomplete="off" placeholder="예: 김철수">
+            </div>
+            <div class="field">
+              <label for="f-propertyAddr">임차목적물 주소</label>
+              <input class="control" id="f-propertyAddr" data-field="propertyAddr" type="text" autocomplete="off" placeholder="예: 부산광역시 연제구 중앙대로 1000, 101동 1203호">
+            </div>
+            <div class="field span-2">
+              <label for="f-recipientAddr">수신인 주소</label>
+              <input class="control" id="f-recipientAddr" data-field="recipientAddr" type="text" autocomplete="off" placeholder="예: 부산광역시 해운대구 센텀로 200, 202동 504호">
+              <p class="note" style="margin-top: 0;">등기부등본상 소유자 주소로 보내세요. 송달되지 않으면 주민등록초본의 주소로 다시 보내면 됩니다.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">임대차 정보 <span class="opt">(자가진단 탭과 연동)</span></h2>
+          <p class="card-sub">자가진단 탭에서 입력한 보증금·계약일이 자동으로 채워집니다. 여기서 고치면 자가진단에도 함께 저장됩니다.</p>
+          <div class="fields two">
+            <div class="field span-2">
+              <label for="f-link-deposit">전세 보증금</label>
+              <input class="control" id="f-link-deposit" data-link="deposit" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 320000000">
+            </div>
+            <div class="field">
+              <label for="f-link-leaseStart">계약 시작일</label>
+              <input class="control" id="f-link-leaseStart" data-link="leaseStart" type="date">
+            </div>
+            <div class="field">
+              <label for="f-link-leaseEnd">만기일</label>
+              <input class="control" id="f-link-leaseEnd" data-link="leaseEnd" type="date">
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">내용증명 세부 설정</h2>
+          <p class="card-sub">프리셋에 따라 추가 입력 항목이 달라집니다.</p>
+          <div class="fields two">
+            <div class="field">
+              <label for="f-date">작성일</label>
+              <input class="control" id="f-date" data-field="date" type="date">
+            </div>
+            <div class="field" id="account-field">
+              <label for="f-account">반환받을 계좌 <span class="opt">(선택)</span></label>
+              <input class="control" id="f-account" data-field="account" type="text" autocomplete="off" placeholder="예: 국민은행 123-456-789012 (예금주 홍길동)">
+            </div>
+          </div>
+          <div id="overdue-only" hidden>
+            <div class="subblock">
+              <p class="field-label" style="margin: 0 0 8px;">현재 임차목적물 상태</p>
+              <div class="seg" role="radiogroup" aria-label="현재 임차목적물 상태">
+                <label class="seg-opt"><input type="radio" name="moveStatus" data-field="moveStatus" value="living" checked><span>아직 거주 중</span></label>
+                <label class="seg-opt"><input type="radio" name="moveStatus" data-field="moveStatus" value="moved"><span>이사 완료(인도)</span></label>
+              </div>
+            </div>
+            <div class="subblock">
+              <p class="field-label" style="margin: 0 0 8px;">지연손해금 이율</p>
+              <div class="seg" role="radiogroup" aria-label="지연손해금 이율">
+                <label class="seg-opt"><input type="radio" name="delayRate" data-field="delayRate" value="civil" checked><span>민법 연 5%</span></label>
+                <label class="seg-opt"><input type="radio" name="delayRate" data-field="delayRate" value="commercial"><span>상법 연 6%</span></label>
+              </div>
+              <p class="note">개인 간 임대차는 민법 연 5%, 임대인이 사업자(법인·임대업자)라면 상법 연 6%를 적용하는 것이 일반적입니다.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="col-doc">
+        <div class="pane">
+          <section class="card doc-card" id="sec-doc">
+            <h2 class="card-title">내용증명 완성본 미리보기</h2>
+            <p class="card-sub">입력 내용이 바뀌면 실시간으로 갱신됩니다. 빈 항목은 ○○○으로 표시됩니다.</p>
+            <div class="doc-actions">
+              <button type="button" class="btn-primary btn-doc" id="btn-copy">전문 복사</button>
+              <a class="btn-secondary btn-doc" id="btn-txt" download>텍스트(.txt)</a>
+              <a class="btn-secondary btn-doc" id="btn-doc" download>Word(.doc)</a>
+              <button type="button" class="btn-secondary btn-doc btn-print" id="btn-print">🖨️ PDF 저장·인쇄</button>
+            </div>
+            <p class="print-hint">‘PDF 저장·인쇄’를 누르고 인쇄 창에서 대상을 ‘PDF로 저장’으로 선택하면 PDF 파일이 됩니다. 우체국 내용증명은 2통을 작성해 1통은 발송하고 1통은 보관합니다.</p>
+            <div class="warn-box" id="doc-warn" role="alert" hidden></div>
+            <p class="doc-meta" id="doc-meta">핵심 항목 0/9 입력됨</p>
+            <article class="doc" id="doc-view" aria-label="생성된 내용증명"></article>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 3. 체크리스트 탭 ===================== -->
+  <div class="tab-panel" id="panel-check" role="tabpanel" aria-labelledby="tab-check" hidden>
+    <div class="guide-layout">
+
+      <section class="card">
+        <div class="warn-box" style="margin-top: 0;">
+          <p>⚠ 이사·전출 전에 반드시 임차권등기 완료를 확인하세요.</p>
+          <p>임차권등명령은 신청만으로 효과가 생기지 않고, 등기부등본에 임차권등기가 실제로 기재되어야 대항력·우선변제권이 유지됩니다. 신청 직후 이사하면 등기 완료 전까지 권리를 잃을 수 있습니다.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">전자소송 임차권등기명령 진행 순서</h2>
+        <p class="card-sub">접수부터 등기 완료까지 순서대로 해 보세요. 체크한 내용은 이 기기에 저장됩니다. 실제 화면 구성은 전자소송 개편에 따라 달라질 수 있습니다.</p>
+        <p class="guide-progress" id="guide-progress">0 / 5 완료</p>
+        <div class="checklist">
+          <label class="check-item step-item">
+            <input type="checkbox" data-check="guide.s1">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">
+              <span class="step-head"><span class="step-no" aria-hidden="true">1</span>임대차 종료 확인</span>
+              <span class="step-desc">만기 만료, 묵시적 갱신 해지 통고 후 3개월 경과, 합의 해지 등으로 임대차가 종료되었고 보증금 전액 또는 일부를 반환받지 못한 상태여야 합니다(주택임대차보호법 제3조의3 제1항).</span>
+            </span>
+          </label>
+          <label class="check-item step-item">
+            <input type="checkbox" data-check="guide.s2">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">
+              <span class="step-head"><span class="step-no" aria-hidden="true">2</span>필수 서류 준비</span>
+              <span class="step-desc">아래 체크리스트의 서류를 모읍니다. 임대차계약서, 등기사항전부증명서, 주민등록초본, 임차 부분 도면, 계약 종료를 증명하는 해지·만기 통지 증빙이 핵심입니다.</span>
+            </span>
+          </label>
+          <label class="check-item step-item">
+            <input type="checkbox" data-check="guide.s3">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">
+              <span class="step-head"><span class="step-no" aria-hidden="true">3</span>전자소송에서 임차권등기명령 신청</span>
+              <span class="step-desc">대법원 전자소송에 공동인증서 등으로 로그인해 [서류제출 → 민사서류 → 임차권등기명령 신청]에서 임차주택 소재지 관할 법원을 고르고, 신청서와 첨부서류를 제출한 뒤 인지대·송달료를 냅니다.</span>
+            </span>
+          </label>
+          <label class="check-item step-item">
+            <input type="checkbox" data-check="guide.s4">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">
+              <span class="step-head"><span class="step-no" aria-hidden="true">4</span>법원 결정 · 등기 완료 확인</span>
+              <span class="step-desc">법원은 변론 없이 서류로 심사해 임차권등기명령을 내리고 등기소에 등기를 촉탁합니다. 등기사항전부증명서(등기부등본)를 다시 발급받아 임차권등기가 기재되었는지 반드시 확인하세요.</span>
+            </span>
+          </label>
+          <label class="check-item step-item">
+            <input type="checkbox" data-check="guide.s5">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">
+              <span class="step-head"><span class="step-no" aria-hidden="true">5</span>등기 완료 후 이사 · 보증금 회수</span>
+              <span class="step-desc">등기를 확인한 뒤 이사·전출합니다. 등기가 끝나면 대항력·우선변제권이 유지됩니다. 보증금은 보증보험 이행청구, 경매 배당요구, 보증금 반환 소송 등으로 회수합니다.</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">임차권등기명령 필수 서류 체크리스트</h2>
+        <p class="card-sub">신청서에는 당사자, 임차목적물, 반환받지 못한 보증금, 임대차 종료 원인, 전입·점유·확정일자 날짜를 적습니다. 체크 내용은 이 기기에 저장됩니다.</p>
+        <p class="guide-progress" id="ck-progress">0 / 12 준비</p>
+        <div class="checklist check-grid" id="ck-list">
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.contract">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">임대차계약서 (원본·사본)
+              <span class="check-desc">보증금·기간·당사자 확인. 갱신했다면 최초·갱신 계약서를 모두 챙깁니다.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.registry">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">등기사항전부증명서(등기부등본)
+              <span class="check-desc">임대인 소유·근저당·압류·경매개시결정 확인. 최근 발급분(전자등기 PDF).</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.jumin">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">주민등록초본
+              <span class="check-desc">전입신고일·주소 변동사항·점유 시작일을 소명합니다.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.seal">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">확정일자 증빙
+              <span class="check-desc">확정일자부여현황 또는 확정일자 도장이 찍힌 계약서(우선변제권이 있는 경우).</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.plan">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">임차 부분 도면
+              <span class="check-desc">다가구·단독주택 등 건물 일부를 임차한 경우 임차 부분을 표시한 도면(등기부 첨부 도면·건축물현황도면).</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.notice">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">해지·만기 통지 증빙
+              <span class="check-desc">해지 통지 내용증명 사본, 우체국 발송 기록, 등기번호·배달증명. 계약 종료를 소명합니다.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.payment">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">보증금 지급 증빙
+              <span class="check-desc">계좌이체 내역·영수증 등 보증금 전액을 지급한 사실을 보여 주는 자료.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.insurance">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">보증보험 증권 사본
+              <span class="check-desc">보증보험에 가입한 경우(보증금액·보증기간·피보험자 확인).</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.id">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">신분증 · 공동인증서
+              <span class="check-desc">신청인 본인 확인과 전자소송 로그인에 필요합니다.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.fee">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">인지대 · 송달료 납부
+              <span class="check-desc">전자소송 화면에 안내된 금액을 냅니다. 신청·등기 비용은 임대인에게 청구할 수 있습니다(같은 법 제3조의3 제8항).</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.form">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">임차권등기명령 신청서
+              <span class="check-desc">당사자, 임차목적물, 미반환 보증금, 종료 원인, 전입·점유·확정일자 날짜를 기재합니다.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.done">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">임차권등기 기재 확인
+              <span class="check-desc">등기부등본에 임차권등기가 기재된 것을 확인한 뒤 이사·전출하세요.</span></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">보증보험 이행청구 체크리스트</h2>
+        <p class="card-sub">HUG(주택도시보증공사) · SGI(서울보증보험) · HF(한국주택금융공사). 임대차가 끝나고 보증금을 돌려받지 못하면 보증사고를 통지하고 이행청구를 합니다.</p>
+        <p class="guide-progress" id="ins-progress">0 / 7 진행</p>
+        <div class="checklist" id="ins-list">
+          <label class="check-item">
+            <input type="checkbox" data-check="ins.policy">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">보증증권 확인
+              <span class="check-desc">보증금액·보증기간·보증조건·피보험자(임차인)가 맞는지 확인합니다.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ins.event">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">보증사고 통지
+              <span class="check-desc">임대차 종료 후 보증금 미반환 등 보증사고가 생기면 지체 없이 보증사에 통지합니다(약관상 통지 기한 확인).</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ins.end">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">임대차 종료 소명
+              <span class="check-desc">만기 만료, 묵시적 갱신 해지 통고 후 3개월 경과 등 임대차가 끝났다는 사실을 증빙합니다.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ins.deliver">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">인도 · 전출 완료
+              <span class="check-desc">임차목적물 인도(이사) 완료 확인서·전출 자료를 챙깁니다. 임차권등기 완료 후에 이사하세요.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ins.req">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">보증금 반환 이행청구서 제출
+              <span class="check-desc">보증사가 정한 양식의 이행청구서를 작성해 제출합니다.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ins.docs">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">증빙서류 첨부
+              <span class="check-desc">임대차계약서, 등기부등본, 주민등록초본, 해지 통지 내용증명, 통장 사본 등.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ins.follow">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">처리 경과 · 지급 확인
+              <span class="check-desc">보증사 심사·지급 일정을 확인하고, 거절되면 사유를 서면으로 요청합니다.</span></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">꼭 알아둘 점</h2>
+        <ul class="guide-list">
+          <li>임차권등기명령은 <strong>임대차가 종료된 뒤</strong> 보증금을 전액 또는 일부라도 돌려받지 못한 임차인이 임차주택 소재지 관할 지방법원(지원·시·군 법원 포함)에 신청합니다. 등기가 없는 무허가 건물은 원칙적으로 신청할 수 없습니다.</li>
+          <li>임차권등기가 완료되면 이사·전출로 대항요건을 잃더라도 이미 취득한 대항력과 우선변제권이 유지됩니다(주택임대차보호법 제3조의3 제5항). <strong>다만 등기 완료 전에 이사하면 효력이 없습니다.</strong></li>
+          <li>임대인이 여러 명이면 모든 임대인에게 해지·갱신거절 통지를 보내야 합니다.</li>
+          <li>확정일자는 대항요건(전입신고·점유)을 갖춘 뒤 받는 것이 안전하고, 먼저 받았더라도 우선순위는 대항요건을 갖춘 다음 날 0시부터입니다.</li>
+          <li>우체국 내용증명은 우체국 방문 또는 인터넷우체국 ‘전자내용증명’으로 보낼 수 있습니다. 등기번호와 배달증명을 보관하세요.</li>
+          <li>소액임차인 최우선변제(보증금 일부를 가장 먼저 회수)는 지역·보증금 요건에 따라 다르므로 관할 주민센터 등에서 확인하세요.</li>
+        </ul>
+
+        <h2 class="card-title" style="margin-top: 20px;">자주 묻는 질문</h2>
+        <p class="card-sub">제목을 누르면 자세한 내용이 열립니다.</p>
+
+        <details class="faq">
+          <summary>① 임차권등기명령이란 무엇인가요?</summary>
+          <div class="faq-body">
+            <p>임대차가 끝났는데 보증금을 돌려받지 못한 임차인이 이사 때문에 대항력·우선변제권을 잃지 않도록, 법원의 명령으로 임차권을 등기하는 제도입니다(주택임대차보호법 제3조의3).</p>
+            <p>등기가 완료되면 이사·전출한 뒤에도 이미 취득한 대항력과 우선변제권이 유지됩니다(같은 법 제3조의3 제5항). 반대로 <strong>등기 완료 전에 이사하면 종전 대항력·우선변제권이 그대로 유지되지 않습니다.</strong></p>
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>② 언제, 어디에 신청하나요?</summary>
+          <div class="faq-body">
+            <p><strong>① 임대차가 종료되었고(만기 만료·해지 통고 후 기간 경과·합의 해지 등) ② 보증금이 전액 또는 일부 반환되지 않았을 때</strong> 임차주택 소재지 관할 지방법원(지원·시·군 법원 포함)에 신청합니다. 대법원 전자소송으로도 접수할 수 있습니다.</p>
+            <p>법원은 변론 없이 서류로 심사해 결정으로 임차권등기명령을 내리거나 기각합니다. 기각 결정에는 항고할 수 있습니다.</p>
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>③ 비용과 기간은 얼마나 걸리나요?</summary>
+          <div class="faq-body">
+            <p>인지대·송달료·등기촉탁수수료 등이 들며, 신청과 등기에 든 비용은 임대인에게 청구할 수 있습니다(주택임대차보호법 제3조의3 제8항). 금액은 전자소송 접수 화면에서 최종 확인하세요.</p>
+            <p>법원 사정에 따라 기간이 달라지므로, 법원의 결정을 받고 등기부등본에 임차권등기가 <strong>실제로 기재된 것</strong>을 확인한 뒤 이사하세요.</p>
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>④ 보증보험은 언제 청구하나요?</summary>
+          <div class="faq-body">
+            <p>임대차가 종료되고 보증금을 반환받지 못하면 보증사에 <strong>보증사고를 통지</strong>하고, 임차목적물을 인도한 뒤 이행청구서와 증빙을 제출합니다. 보증기간·보증조건과 약관상 통지·청구 기한을 먼저 확인하세요.</p>
+            <p>HUG 기준 가입 숫자 요건은 (보증금 + 선순위 채권) ≤ 주택가격 × 90%, 선순위 채권 ≤ 주택가격 × 60% 등이고, 보증금 한도는 수도권 7억 원·그 외 5억 원 이하입니다. 기관별 기준이 다를 수 있고 최종 가입 여부는 심사로 정해집니다.</p>
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>⑤ 경매가 진행 중인데 배당요구종기는 무엇인가요?</summary>
+          <div class="faq-body">
+            <p>경매개시결정 등기가 있으면 법원이 정한 <strong>배당요구종기일 전까지 배당요구서</strong>를 제출해야 배당에서 빠지지 않습니다.</p>
+            <p>우선변제권(대항요건 + 확정일자)이 있으면 배당요구 없이도 배당받지만, 배당요구서를 내 권리를 명확히 하는 것이 안전합니다. 대항력만 있고 우선변제권이 없으면 배당요구를 해야 배당받을 수 있습니다. 종기를 놓치면 배당에서 제외될 수 있습니다.</p>
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>⑥ 묵시적 갱신 상태에서 나가려면?</summary>
+          <div class="faq-body">
+            <p>임차인은 언제든지 임대인에게 해지 통고를 할 수 있고, 임대인이 그 통고를 <strong>받은 날부터 3개월이 지나면</strong> 해지의 효력이 발생합니다(주택임대차보호법 제6조의2).</p>
+            <p>내용증명으로 통고하고 도달 증빙을 남기세요. ‘내용증명’ 탭의 ② 프리셋으로 바로 작성할 수 있습니다. 계약갱신요구권으로 갱신된 경우에도 같은 규정이 준용됩니다(제6조의3 제4항).</p>
+          </div>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <p>본 도구는 입력된 내용을 바탕으로 위험도와 통지 데드라인을 참고용으로 계산하고 표준 내용증명 형식으로 정리해 주는 문서 작성 도구이며, 개별 사건에 대한 법률 자문이나 결과를 보장하지 않습니다.</p>
+    <p>표시된 기준·금액은 2026년 주택임대차보호법 등 관계 법령과 보증기관 안내를 참고한 내용이며, 실제 사안의 판단과 보증보험 가입 여부는 관계 기관 확인이 필요합니다.</p>
+    <p>입력한 정보는 이 기기(브라우저)에만 저장되며 외부로 전송되지 않습니다. 발송 전에 내용을 다시 확인하시기 바랍니다.</p>
+  </footer>
+</div>
+
+<div class="bottom-bar">
+  <button type="button" class="btn-secondary btn-bottom-back" id="btn-bottom-back" hidden>← 입력</button>
+  <button type="button" class="btn-primary" id="btn-bottom">진단 결과 보기</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="print-sheet" id="printSheet" aria-hidden="true"></div>
+
+<script>
+/* ======================================================
+   Core : data, dates, diagnosis, letter model & rendering
+   ====================================================== */
+(function () {
+  'use strict';
+
+  var KO_DIG = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+  var KO_UNIT = ['', '십', '백', '천'];
+  var KO_BIG = ['', '만', '억', '조'];
+
+  function escapeHTML(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function trimStr(x) { return String(x == null ? '' : x).replace(/^\s+|\s+$/g, ''); }
+  function digitsOnly(x) { return String(x == null ? '' : x).replace(/[^0-9]/g, ''); }
+  function fmtNumber(n) {
+    var s = String(Math.floor(Math.abs(Number(n) || 0)));
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function toAmount(v) {
+    var d = digitsOnly(v).replace(/^0+(?=\d)/, '');
+    if (!d) return 0;
+    if (d.length > 15) d = d.slice(0, 15);
+    var n = Number(d);
+    return isFinite(n) ? n : 0;
+  }
+  function koGroup(n) {
+    var s = '';
+    for (var i = 3; i >= 0; i--) {
+      var d = Math.floor(n / Math.pow(10, i)) % 10;
+      if (d) s += KO_DIG[d] + KO_UNIT[i];
+    }
+    return s;
+  }
+  function koAmount(n) {
+    n = Math.floor(Math.abs(Number(n) || 0));
+    if (!n) return '';
+    var parts = [];
+    var idx = 0;
+    while (n > 0 && idx < KO_BIG.length) {
+      var g = n % 10000;
+      if (g) parts.unshift(koGroup(g) + KO_BIG[idx]);
+      n = Math.floor(n / 10000);
+      idx += 1;
+    }
+    return parts.join(' ');
+  }
+  function amountWords(val) {
+    var n = toAmount(val);
+    if (!n) return '';
+    return '일금 ' + koAmount(n) + ' 원정 (₩ ' + fmtNumber(n) + '원)';
+  }
+  function depositText(n) {
+    if (!n) return '금 ○○○원';
+    return '금 ' + fmtNumber(n) + '원 (금 ' + koAmount(n) + ' 원정)';
+  }
+  function fmtPct(x) {
+    if (x == null || !isFinite(x)) return '—';
+    return (Math.round(x * 10) / 10).toFixed(1) + '%';
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function isoOf(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function parseISO(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimStr(iso));
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  }
+  function addDays(iso, days) {
+    var d = parseISO(iso);
+    if (!d) return '';
+    d.setDate(d.getDate() + days);
+    return isoOf(d);
+  }
+  function addMonthsClamped(iso, months) {
+    var d = parseISO(iso);
+    if (!d) return '';
+    var first = new Date(d.getFullYear(), d.getMonth() + months, 1);
+    var lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    return isoOf(new Date(first.getFullYear(), first.getMonth(), Math.min(d.getDate(), lastDay)));
+  }
+  function diffDays(a, b) {
+    var da = parseISO(a), db = parseISO(b);
+    if (!da || !db) return 0;
+    return Math.round((db - da) / 86400000);
+  }
+  function fmtDot(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimStr(iso));
+    if (!m) return '20○○. ○. ○.';
+    return m[1] + '. ' + Number(m[2]) + '. ' + Number(m[3]) + '.';
+  }
+
+  /* ---------- constants ---------- */
+  var RENEWAL = [
+    { id: 'new', label: '신규 계약' },
+    { id: 'renewed', label: '갱신청구권으로 2년 연장' },
+    { id: 'implicit', label: '묵시적 갱신(자동 2년)' },
+    { id: 'holdover', label: '만기 후 계속 거주' }
+  ];
+  var RENEWAL_BY_ID = {};
+  RENEWAL.forEach(function (r) { RENEWAL_BY_ID[r.id] = r; });
+
+  var GUARANTEES = {
+    none: { label: '미가입', short: '미가입' },
+    hug: { label: 'HUG(주택도시보증공사)', short: 'HUG' },
+    sgi: { label: 'SGI(서울보증보험)', short: 'SGI' },
+    hf: { label: 'HF(한국주택금융공사)', short: 'HF' }
+  };
+
+  var LETTER_PRESETS = [
+    { id: 'end', no: '①', label: '만기 해지·보증금 반환 통보', desc: '만기 6~2개월 전 발송 — 갱신거절·반환 청구' },
+    { id: 'implicit', no: '②', label: '묵시적 갱신 해지 통보', desc: '통고 도달 후 3개월 경과 시 효력 발생' },
+    { id: 'overdue', no: '③', label: '만기 경과 후 미반환 독촉', desc: '임차권등기명령·지연손해금 고지 포함' }
+  ];
+  var LETTER_BY_ID = {};
+  LETTER_PRESETS.forEach(function (p) { LETTER_BY_ID[p.id] = p; });
+
+  var RISK_CUTS = { safe: 70, caution: 80 };
+
+  /* ---------- diagnosis ---------- */
+  function buildDiag(input) {
+    var v = (input && input.v) || {}, c = (input && input.c) || {};
+    var today = (input && input.today) || todayStr();
+    var deposit = toAmount(v.deposit);
+    var marketPrice = toAmount(v.marketPrice);
+    var officialPrice = toAmount(v.officialPrice);
+    var senior = toAmount(v.seniorDebt);
+    var leaseStart = trimStr(v.leaseStart), leaseEnd = trimStr(v.leaseEnd);
+    var moveIn = trimStr(v.moveInDate);
+    var hasSeal = v.hasSeal === 'yes';
+    var occupied = v.occupied !== 'no';
+    var guarantee = GUARANTEES[input && input.guarantee] ? input.guarantee : 'none';
+    var renewal = RENEWAL_BY_ID[v.renewal] ? v.renewal : 'new';
+    var auction = !!c.auction;
+    var warnings = [];
+
+    var ratio = null, depositRatio = null, seniorRatio = null, headroom = null, level = '', levelLabel = '', riskDesc = '';
+    if (deposit > 0 && marketPrice > 0) {
+      var sum = deposit + senior;
+      ratio = sum / marketPrice * 100;
+      depositRatio = deposit / marketPrice * 100;
+      seniorRatio = senior / marketPrice * 100;
+      headroom = marketPrice - sum;
+      if (ratio < RISK_CUTS.safe) { level = 'safe'; levelLabel = '안전'; }
+      else if (ratio < RISK_CUTS.caution) { level = 'caution'; levelLabel = '주의'; }
+      else { level = 'danger'; levelLabel = '고위험'; }
+      if (level === 'safe') {
+        riskDesc = '선순위 채권최고액까지 합쳐도 매매시세의 ' + fmtPct(ratio) + '로 여유가 있습니다. 경매로 넘어가도 보증금을 회수할 가능성이 높은 편입니다.';
+      } else if (level === 'caution') {
+        riskDesc = '선순위 채권최고액까지 합치면 매매시세의 ' + fmtPct(ratio) + '로 여유가 크지 않습니다. 집값이 조금만 내려도 보증금 일부를 회수하지 못할 수 있으니 보증보험 가입 여부와 시세 흐름을 확인하세요.';
+      } else {
+        riskDesc = (ratio >= 100
+          ? '보증금과 선순위 채권최고액을 합치면 매매시세를 넘어섭니다. '
+          : '보증금과 선순위 채권최고액을 합치면 매매시세의 ' + fmtPct(ratio) + '입니다. ')
+          + '이른바 "깡통전세" 위험 구간으로, 경매·공매 시 배당에서 보증금 전액을 회수하지 못할 수 있습니다. 보증보험 가입·전입신고·확정일자·임차권등기 등 권리 보전을 서두르세요.';
+      }
+    } else if (deposit > 0 && marketPrice <= 0) {
+      warnings.push('매매시세를 입력하면 깡통전세 위험도를 계산합니다.');
+    }
+
+    var officialRef = officialPrice > 0 ? Math.floor(officialPrice * 1.26) : 0;
+
+    var hug = null;
+    if (ratio != null) {
+      var shareOk = ratio <= 90;
+      var seniorOk = seniorRatio <= 60;
+      var limitOk = deposit <= 700000000;
+      var limitLabel = deposit <= 500000000
+        ? '한도 이내 (5억 원 이하)'
+        : (deposit <= 700000000 ? '지역 확인 (수도권 7억 / 그 외 5억)' : '한도 초과 (수도권 7억)');
+      var verdict;
+      if (!shareOk || !seniorOk) verdict = '숫자 요건 미달 가능';
+      else if (!limitOk) verdict = '보증금 한도 초과';
+      else if (deposit <= 500000000) verdict = '숫자 요건 충족';
+      else verdict = '지역 한도 확인 필요';
+      hug = { shareOk: shareOk, seniorOk: seniorOk, limitOk: limitOk, limitLabel: limitLabel, verdict: verdict };
+    }
+
+    var nextDay = (moveIn && occupied) ? addDays(moveIn, 1) : '';
+    var hasPower = !!(moveIn && occupied);
+    var acquired = hasPower && !!nextDay && today >= nextDay;
+    var powerState = !hasPower ? 'none' : (acquired ? 'ok' : 'pending');
+    var hasPriority = hasPower && hasSeal;
+    var priorityState = !hasPriority ? 'none' : (acquired ? 'ok' : 'pending');
+
+    var dd = null;
+    if (leaseEnd) {
+      var noticeStart = addMonthsClamped(leaseEnd, -6);
+      var noticeDeadline = addMonthsClamped(leaseEnd, -2);
+      var phase;
+      if (today < noticeStart) phase = 'before';
+      else if (today <= noticeDeadline) phase = 'open';
+      else if (today < leaseEnd) phase = 'closed';
+      else phase = 'expired';
+      var daysToDeadline = diffDays(today, noticeDeadline);
+      var daysToEnd = diffDays(today, leaseEnd);
+      dd = {
+        start: noticeStart, deadline: noticeDeadline, end: leaseEnd, phase: phase,
+        daysToStart: diffDays(today, noticeStart),
+        daysToDeadline: daysToDeadline,
+        daysToEnd: daysToEnd,
+        overdueDays: Math.max(0, diffDays(leaseEnd, today))
+      };
+    }
+
+    var renewalNote = '';
+    if (renewal === 'new') {
+      renewalNote = '신규 계약 기준입니다. 만기 6개월 전부터 2개월 전까지 통지하지 않으면 만기에 2년 자동 갱신(묵시적 갱신)됩니다.';
+    } else if (renewal === 'renewed') {
+      renewalNote = '갱신청구권으로 2년 연장된 계약입니다. 갱신청구권은 1회만 행사할 수 있으므로 이번 만기에는 기간 안에 해지 통지를 해야 자동 갱신을 막을 수 있습니다.';
+    } else if (renewal === 'implicit') {
+      renewalNote = '묵시적 갱신 상태입니다. 임차인은 언제든지 해지 통고할 수 있고, 임대인이 통고를 받은 날부터 3개월이 지나면 효력이 생깁니다(주택임대차보호법 제6조의2). 오늘 통고하면 약 ' + fmtDot(addMonthsClamped(today, 3)) + '에 효력이 발생합니다.';
+    } else if (renewal === 'holdover') {
+      var od = (leaseEnd && today > leaseEnd) ? diffDays(leaseEnd, today) : 0;
+      var odAmt = (deposit > 0 && od > 0) ? Math.floor(deposit * 0.05 * od / 365 + 1e-6) : 0;
+      renewalNote = '만기일이 지나 계속 거주 중입니다.' + (od > 0 ? ' 만기 다음 날부터 오늘까지 ' + od + '일이 지났고, 지연손해금(민법 연 5%)은 약 ' + fmtNumber(odAmt) + '원입니다.' : '') + ' 이사·전출 전에는 반드시 임차권등기명령 등기 완료를 확인하세요.';
+    }
+
+    var m = {
+      today: today, deposit: deposit, marketPrice: marketPrice, officialPrice: officialPrice,
+      officialRef: officialRef, senior: senior, leaseStart: leaseStart, leaseEnd: leaseEnd,
+      moveIn: moveIn, hasSeal: hasSeal, occupied: occupied, guarantee: guarantee,
+      guaranteeShort: GUARANTEES[guarantee].short, guaranteeLabel: GUARANTEES[guarantee].label,
+      renewal: renewal, renewalLabel: RENEWAL_BY_ID[renewal].label, auction: auction,
+      ratio: ratio, depositRatio: depositRatio, seniorRatio: seniorRatio, headroom: headroom,
+      level: level, levelLabel: levelLabel, riskDesc: riskDesc,
+      hug: hug, hasPower: hasPower, acquired: acquired, hasPriority: hasPriority,
+      powerState: powerState, priorityState: priorityState, nextDay: nextDay,
+      dd: dd, renewalNote: renewalNote,
+      hasAny: deposit > 0 || marketPrice > 0 || senior > 0 || !!leaseEnd || !!moveIn,
+      warnings: warnings
+    };
+    m.roadmap = buildRoadmap(m);
+    return m;
+  }
+
+  function buildRoadmap(m) {
+    var items = [];
+    function add(level, title, desc, act) { items.push({ level: level, title: title, desc: desc, act: act || '' }); }
+    var dd = m.dd, r = m.renewal;
+
+    if (!m.occupied) add('urgent', '실제 거주(점유) 요건 확인', '대항력은 전입신고만으로 생기지 않습니다. 임차목적물에 실제로 입주해 거주해야 합니다.', '');
+    if (!m.moveIn) add('urgent', '전입신고 하기', '전입신고와 점유(인도)를 마치면 그 다음 날 0시부터 대항력이 생깁니다. 주민센터 또는 정부24에서 신고하세요.', '');
+    if (m.hasPower && !m.hasSeal) add('urgent', '확정일자 지금 받기', '대항요건을 갖춘 뒤 임대차계약서를 들고 주민센터·법원·공증인에서 확정일자를 받으면 우선변제권이 생깁니다. 수수료는 소액(통상 1,000원)입니다.', '');
+
+    if (r === 'holdover') {
+      add('urgent', '보증금 반환 독촉 내용증명 + 임차권등기명령 준비', '만기가 지났는데 보증금을 받지 못했습니다. 내용증명으로 반환을 독촉하고, 이사·전출 전에 반드시 임차권등기명령을 신청해 등기 완료를 확인하세요.', 'letter-3');
+    } else if (r === 'implicit') {
+      add('urgent', '묵시적 갱신 해지 통보 — 도달 후 3개월', '묵시적으로 갱신된 계약은 임차인이 언제든지 해지 통고할 수 있고, 임대인이 통고를 받은 날부터 3개월이 지나면 효력이 생깁니다(주택임대차보호법 제6조의2). 내용증명으로 지금 통보하세요.', 'letter-2');
+    } else if (dd) {
+      if (dd.phase === 'open') {
+        add('urgent', '만기 통지 마감 D-' + dd.daysToDeadline + ' — 내용증명 발송', '통지 마감일 ' + fmtDot(dd.deadline) + '까지 해지·갱신거절 통지를 하지 않으면 만기에 2년 자동 갱신됩니다. 지금 내용증명으로 통지하세요.', 'letter-1');
+      } else if (dd.phase === 'before') {
+        add('recommend', '통지 기간은 ' + fmtDot(dd.start) + '부터 — 내용증명 미리 준비', '만기 2개월 전(' + fmtDot(dd.deadline) + ')까지 통지해야 묵시적 갱신을 막을 수 있습니다. 마감까지 D-' + dd.daysToDeadline + '일입니다.', 'letter-1');
+      } else if (dd.phase === 'closed') {
+        add('urgent', '통지 기간 경과 — 묵시적 갱신 위험', '만기 2개월 전 통지 마감일(' + fmtDot(dd.deadline) + ')이 ' + (-dd.daysToDeadline) + '일 지났습니다. 임대인도 통지하지 않았다면 2년 자동 갱신 상태입니다. 임차인은 묵시적 갱신 해지 통보(도달 후 3개월)로 종료할 수 있습니다.', 'letter-2');
+      } else if (dd.phase === 'expired') {
+        add('urgent', '만기 경과 — 보증금 반환 독촉 · 임차권등기명령 준비', '만기일(' + fmtDot(dd.end) + ')이 ' + (dd.overdueDays > 0 ? dd.overdueDays + '일 지났습니다.' : '오늘입니다.') + ' 보증금 반환이 지체되면 내용증명으로 독촉하고, 이사 전에는 반드시 임차권등기명령 등기 완료를 확인하세요.', 'letter-3');
+      }
+    }
+    if (r === 'renewed') {
+      add('info', '이번 만기에는 다시 갱신청구를 할 수 없습니다', '계약갱신요구권은 1회에 한해 행사할 수 있습니다(주택임대차보호법 제6조의3 제2항). 이번 만기에는 만기 6~2개월 전까지 해지 통지를 해야 자동 갱신을 막을 수 있습니다.', 'letter-1');
+    }
+
+    if (m.level === 'danger') {
+      add('urgent', '깡통전세 고위험 — 보증보험·권리 보전 서두르기', '선순위 포함 전세가율이 ' + fmtPct(m.ratio) + '입니다. 보증보험(HUG·SGI·HF) 가입 가능 여부를 즉시 확인하고, 이미 가입했다면 보증기간과 이행청구 요건을 확인하세요.', m.guarantee === 'none' ? '' : 'check');
+    } else if (m.level === 'caution') {
+      add('recommend', '보증보험 가입 가능 여부 확인', '선순위 포함 전세가율이 ' + fmtPct(m.ratio) + '로 여유가 크지 않습니다. HUG는 (보증금+선순위)가 주택가격의 90% 이내, 선순위가 60% 이내일 때 가입할 수 있습니다.', m.guarantee === 'none' ? '' : 'check');
+    }
+
+    if (m.guarantee !== 'none') {
+      add('info', m.guaranteeShort + ' 보증보험 — 이행청구 요건 확인', '임대차가 종료되고 보증금을 돌려받지 못하면 보증사고를 통지하고 이행청구를 합니다. 필요 서류와 절차는 체크리스트 탭에 정리되어 있습니다.', 'check');
+    } else if (m.level === 'safe' || m.level === '') {
+      add('info', '보증보험(HUG·SGI·HF) 가입 검토', '전세가율이 낮아도 보증보험에 가입해 두면 임대인의 반환 여력이 떨어졌을 때 보호받을 수 있습니다. 신청 기한은 계약기간의 1/2 경과 전입니다.', 'check');
+    }
+
+    if (m.auction) {
+      add('urgent', '배당요구종기 확인 — 배당요구서 제출', '경매·공매가 진행 중입니다. 법원이 정한 배당요구종기일을 확인하고 그 전에 배당요구서와 권리신고를 제출하세요. 우선변제권이 있으면 요구 없이도 배당되지만, 요구해 권리를 명확히 하는 것이 안전합니다.', '');
+    }
+
+    if (dd && (dd.phase === 'open' || dd.phase === 'before') && dd.daysToEnd <= 90) {
+      add('info', '임차권등기명령 제도 미리 보기', '만기까지 D-' + dd.daysToEnd + '일입니다. 보증금을 못 받은 채 이사해야 할 상황에 대비해 신청 서류를 체크리스트 탭에서 준비해 두세요.', 'check');
+    }
+
+    var order = { urgent: 0, recommend: 1, info: 2 };
+    items.sort(function (a, b) { return order[a.level] - order[b.level]; });
+    return items;
+  }
+
+  function buildDiagText(m) {
+    var L = [];
+    L.push('[전세·보증금 반환 자가진단]');
+    L.push('· 보증금 ' + (m.deposit ? fmtNumber(m.deposit) + '원' : '—') + ' / 선순위 채권최고액 ' + (m.senior ? fmtNumber(m.senior) + '원' : '0원') + ' / 매매시세 ' + (m.marketPrice ? fmtNumber(m.marketPrice) + '원' : '—'));
+    if (m.ratio != null) {
+      L.push('· 선순위 포함 전세가율 ' + fmtPct(m.ratio) + ' → ' + m.levelLabel);
+      L.push('· 전세가율(보증금만) ' + fmtPct(m.depositRatio) + ' / 선순위 비율 ' + fmtPct(m.seniorRatio) + ' / 시세-보증금-선순위 ' + fmtNumber(m.headroom) + '원');
+    } else {
+      L.push('· 위험도: 보증금·매매시세 입력 필요');
+    }
+    var ps = m.powerState === 'ok' ? '취득' : (m.powerState === 'pending' ? '취득 예정' : '미취득');
+    var qs = m.priorityState === 'ok' ? '확보' : (m.priorityState === 'pending' ? '확보 예정' : '미확보');
+    L.push('· 대항력: ' + ps + (m.nextDay ? ' (' + fmtDot(m.nextDay) + ' 0시부터)' : '') + ' / 우선변제권: ' + qs + ' / 확정일자: ' + (m.hasSeal ? '있음' : '없음') + ' / 점유: ' + (m.occupied ? '거주 중' : '미거주'));
+    if (m.dd) {
+      var d = m.dd;
+      var ph = d.phase === 'before' ? '통지 기간 전 (통지 가능 시작 ' + fmtDot(d.start) + ')'
+        : d.phase === 'open' ? '지금이 통지 기간 (통지 마감 D-' + d.daysToDeadline + ')'
+        : d.phase === 'closed' ? '통지 기간 경과 (' + (-d.daysToDeadline) + '일 지남 — 묵시적 갱신 위험)'
+        : '만기 경과 ' + (d.overdueDays > 0 ? 'D+' + d.overdueDays : '당일');
+      L.push('· 만기일 ' + fmtDot(d.end) + ' / 통지 마감일 ' + fmtDot(d.deadline) + ' / ' + ph);
+    }
+    L.push('· 갱신 상태: ' + m.renewalLabel + ' / 보증보험: ' + m.guaranteeLabel);
+    if (m.hug) L.push('· HUG 보증보험 참고: ' + m.hug.verdict + ' ((보증금+선순위) 90% ' + (m.hug.shareOk ? '충족' : '초과') + ', 선순위 60% ' + (m.hug.seniorOk ? '충족' : '초과') + ', ' + m.hug.limitLabel + ')');
+    if (m.roadmap.length) {
+      L.push('');
+      L.push('[지금 해야 할 일]');
+      var tag = { urgent: '긴급', recommend: '권장', info: '확인' };
+      m.roadmap.forEach(function (it, i) { L.push((i + 1) + '. [' + tag[it.level] + '] ' + it.title + ' — ' + it.desc); });
+    }
+    return L.join('\n');
+  }
+
+  /* ---------- letter (내용증명) ---------- */
+  function buildLetter(input) {
+    var v = (input && input.v) || {};
+    var today = (input && input.today) || todayStr();
+    var preset = LETTER_BY_ID[input && input.preset] ? input.preset : 'end';
+    var guarantee = GUARANTEES[input && input.guarantee] ? input.guarantee : 'none';
+    var guaranteeShort = GUARANTEES[guarantee].short;
+    var deposit = toAmount(v.deposit);
+    var leaseStart = trimStr(v.leaseStart), leaseEnd = trimStr(v.leaseEnd);
+    var moveIn = trimStr(v.moveInDate);
+    var hasSeal = v.hasSeal === 'yes';
+    var occupied = v.occupied !== 'no';
+    var sender = { name: trimStr(v.senderName), addr: trimStr(v.senderAddr), phone: trimStr(v.senderPhone) };
+    var recipient = { name: trimStr(v.recipientName), addr: trimStr(v.recipientAddr) };
+    var propertyAddr = trimStr(v.propertyAddr);
+    var account = trimStr(v.account);
+    var dateRaw = trimStr(v.date) || today;
+    var delayRate = v.delayRate === 'commercial' ? 6 : 5;
+    var rateName = delayRate === 6 ? '상법' : '민법';
+    var moveStatus = v.moveStatus === 'moved' ? 'moved' : 'living';
+    var depTxt = depositText(deposit);
+    var warnings = [];
+    var subject = '', sections = [];
+
+    var accountLine = account ? '반환 계좌: ' + account : '';
+    var guaranteeLine = guarantee !== 'none' ? '또한 발신인은 ' + guaranteeShort + ' 보증보험에 대하여 보증금 반환 이행청구 절차를 진행할 것임을 알려드립니다.' : '';
+
+    var basics = [];
+    basics.push('발신인은 ' + fmtDot(leaseStart) + ' 수신인과 ' + (propertyAddr || '○○○ 소재 주택') + '(이하 "임차목적물")에 관하여 임대차보증금 ' + depTxt + ', 월차임 없음, 임대차기간 ' + fmtDot(leaseStart) + '부터 ' + fmtDot(leaseEnd) + '까지로 정하는 임대차계약(이하 "이 사건 임대차계약")을 체결하고, 같은 날 수신인에게 위 보증금 전액을 지급하였습니다.');
+    if (moveIn) {
+      if (occupied) {
+        basics.push('발신인은 ' + fmtDot(moveIn) + ' 전입신고를 마치고 임차목적물에 거주하여 대항요건을 갖추고 있습니다.' + (hasSeal ? ' 발신인은 확정일자도 부여받아 우선변제권을 갖추었습니다.' : ''));
+      } else {
+        basics.push('발신인은 ' + fmtDot(moveIn) + ' 전입신고를 마쳤으나 현재 임차목적물에 거주하고 있지 않습니다.');
+      }
+    }
+
+    var overdueDays = 0, delayAmt = 0;
+    if (leaseEnd && today > leaseEnd) overdueDays = diffDays(leaseEnd, today);
+    if (deposit > 0 && overdueDays > 0) delayAmt = Math.floor(deposit * delayRate / 100 * overdueDays / 365 + 1e-6);
+
+    if (preset === 'end') {
+      subject = '임대차계약 만료에 따른 해지 통보 및 보증금 반환 청구';
+      var s1 = [
+        '이 사건 임대차계약은 ' + fmtDot(leaseEnd) + ' 임대차기간이 만료되므로, 발신인은 주택임대차보호법 제6조에 따라 갱신을 거절하고 이 사건 임대차계약을 해지하여 종료할 것을 통지합니다.',
+        '발신인은 위 만료일에 임차목적물을 원상 복구하여 수신인에게 인도할 예정입니다.'
+      ];
+      var s2 = [
+        '수신인은 ' + fmtDot(leaseEnd) + '까지 발신인에게 위 임대차보증금 ' + depTxt + '을 반환하여 주시기 바랍니다.'
+      ];
+      if (accountLine) s2.push(accountLine);
+      s2.push('수신인이 위 기한까지 보증금을 반환하지 아니할 경우, 발신인은 위 보증금에 대하여 반환기한 다음 날부터 다 갚는 날까지 민법이 정한 연 5%의 비율로 계산한 지연손해금의 지급을 청구할 것입니다.');
+      var s3 = [
+        '수신인이 위 기한까지 보증금을 반환하지 아니하는 경우, 발신인은 주택임대차보호법 제3조의3에 따른 임차권등기명령을 법원에 신청하고, 임대차보증금 반환청구의 소를 제기하여 강제집행을 신청하는 등 필요한 모든 법적 절차를 진행할 것임을 미리 알려드립니다.'
+      ];
+      if (guaranteeLine) s3.push(guaranteeLine);
+      s3.push('이 경우 발생하는 소송비용과 지연손해금 등 일체의 비용은 수신인이 부담하게 됨을 유의하시기 바랍니다.');
+      sections = [
+        { heading: '1. 임대차계약의 내용', lines: basics },
+        { heading: '2. 임대차계약의 해지 통보', lines: s1 },
+        { heading: '3. 임대차보증금의 반환 청구', lines: s2 },
+        { heading: '4. 미이행 시 법적 조치', lines: s3 }
+      ];
+      if (leaseEnd) {
+        var dl = addMonthsClamped(leaseEnd, -2), st = addMonthsClamped(leaseEnd, -6);
+        if (today > leaseEnd) warnings.push('만기일이 이미 지났습니다. 만기 후에는 ③ 만기 경과 후 미반환 독촉을 사용하세요.');
+        else if (today > dl) warnings.push('만기 2개월 전 통지 기한(' + fmtDot(dl) + ')이 지났습니다. 임대인도 통지하지 않았다면 2년 자동 갱신 상태일 수 있으니 ② 묵시적 갱신 해지 통보를 검토하세요.');
+        else if (today < st) warnings.push('아직 만기 6개월 전(' + fmtDot(st) + ')보다 이릅니다. 법정 통지 기간(만기 6개월 전부터 2개월 전까지)에 다시 발송하는 것이 안전합니다.');
+      }
+    } else if (preset === 'implicit') {
+      subject = '묵시적 갱신 임대차계약 해지 통고';
+      var m1 = [
+        '이 사건 임대차계약은 임대차기간이 ' + fmtDot(leaseEnd) + ' 만료되었으나, 발신인과 수신인이 주택임대차보호법 제6조 제1항에서 정한 기간(만료 6개월 전부터 2개월 전까지) 안에 갱신거절 또는 계약조건을 변경하지 아니하면 갱신하지 아니한다는 취지의 통지를 하지 아니하였으므로, 같은 조항에 따라 종전과 같은 조건으로 다시 임대차한 것으로 보아 발신인이 계속 거주하고 있습니다.',
+        '갱신된 임대차의 존속기간은 같은 법 제6조 제2항에 따라 ' + fmtDot(leaseEnd) + ' 만료일 다음 날부터 2년입니다.'
+      ];
+      var m2 = [
+        '발신인은 주택임대차보호법 제6조의2에 따라 이 사건 임대차계약을 해지한다는 뜻을 통고합니다.',
+        '같은 조 제2항에 따라 이 해지는 수신인이 이 통고를 받은 날부터 3개월이 지나면 효력이 발생하며, 그 때 이 사건 임대차계약은 종료됩니다.'
+      ];
+      var m3 = [
+        '수신인은 위 해지의 효력이 발생하는 날(이 통고를 받은 날부터 3개월이 지난 날)까지 발신인에게 위 임대차보증금 ' + depTxt + '을 반환하여 주시기 바랍니다.'
+      ];
+      if (accountLine) m3.push(accountLine);
+      m3.push('수신인이 위 기한까지 보증금을 반환하지 아니할 경우, 발신인은 위 보증금에 대하여 해지일 다음 날부터 다 갚는 날까지 민법이 정한 연 5%의 비율로 계산한 지연손해금의 지급을 청구할 것입니다.');
+      var m4 = [
+        '수신인이 위 기한까지 보증금을 반환하지 아니하는 경우, 발신인은 주택임대차보호법 제3조의3에 따른 임차권등기명령을 법원에 신청하고, 임대차보증금 반환청구의 소를 제기하여 강제집행을 신청하는 등 필요한 모든 법적 절차를 진행할 것임을 미리 알려드립니다.'
+      ];
+      if (guaranteeLine) m4.push(guaranteeLine);
+      m4.push('이 경우 발생하는 소송비용과 지연손해금 등 일체의 비용은 수신인이 부담하게 됨을 유의하시기 바랍니다.');
+      sections = [
+        { heading: '1. 임대차계약의 내용', lines: basics },
+        { heading: '2. 묵시적 갱신 현황', lines: m1 },
+        { heading: '3. 임대차계약의 해지 통고', lines: m2 },
+        { heading: '4. 임대차보증금의 반환 청구', lines: m3 },
+        { heading: '5. 미이행 시 법적 조치', lines: m4 }
+      ];
+      if (leaseEnd && today < leaseEnd) warnings.push('만기일이 아직 지나지 않았습니다. 만기 6~2개월 전 통지가 없을 때 만기에 묵시적 갱신이 되므로, 만기 전에는 ① 만기 해지·보증금 반환 통보를 사용하세요.');
+      if (trimStr(v.renewal) && v.renewal !== 'implicit' && v.renewal !== 'holdover') warnings.push('자가진단의 갱신 상태가 "묵시적 갱신"이 아닙니다. 실제 계약 상태를 확인한 뒤 발송하세요.');
+    } else {
+      subject = '임대차보증금 반환 독촉 및 임차권등기명령 예고';
+      var o1 = [
+        '이 사건 임대차계약은 임대차기간이 ' + fmtDot(leaseEnd) + ' 만료되어 종료되었습니다.',
+        moveStatus === 'moved'
+          ? '발신인은 임차목적물을 원상 복구하여 수신인에게 인도하였으나, 수신인은 현재까지 위 임대차보증금을 반환하지 아니하고 있습니다.'
+          : '발신인은 보증금을 반환받지 못한 채 현재까지 임차목적물에 거주하며 대항력을 유지하고 있으나, 수신인은 아직까지 위 임대차보증금을 반환하지 아니하고 있습니다.'
+      ];
+      if (overdueDays > 0) {
+        o1.push('위 만료일 다음 날부터 ' + fmtDot(today) + '까지 ' + overdueDays + '일이 지났으며, 이 기간 동안의 지연손해금은 ' + rateName + '이 정한 연 ' + delayRate + '%의 비율로 계산하면 ' + fmtNumber(delayAmt) + '원입니다(보증금 × 연 ' + delayRate + '% × ' + overdueDays + '일 ÷ 365, 원 미만 절사).');
+      }
+      var o2 = [
+        '수신인은 발신인에게 위 임대차보증금 ' + depTxt + (delayAmt > 0 ? ' 및 ' + fmtDot(today) + ' 기준 지연손해금 금 ' + fmtNumber(delayAmt) + '원' : '') + '을 즉시 반환하여 주시기 바랍니다.',
+        '이 내용증명을 받은 후에도 반환이 지체되는 경우, ' + fmtDot(leaseEnd) + ' 다음 날부터 다 갚는 날까지 ' + rateName + '이 정한 연 ' + delayRate + '%의 비율로 계산한 지연손해금을 함께 지급하여 주시기 바랍니다.'
+      ];
+      if (accountLine) o2.push(accountLine);
+      var o3 = [
+        '수신인이 이 내용증명을 받은 날부터 7일 이내에 위 보증금을 반환하지 아니하는 경우, 발신인은 주택임대차보호법 제3조의3에 따른 임차권등기명령을 법원에 신청할 예정임을 알려드립니다.',
+        '또한 발신인은 임대차보증금 반환청구의 소를 제기하여 강제집행을 신청하는 등 필요한 모든 법적 절차를 진행할 것이며, 소장 부본이 수신인에게 송달된 다음 날부터 다 갚는 날까지는 소송촉진 등에 관한 특례법이 정한 연 12%의 비율로 계산한 지연손해금이 가산됩니다.'
+      ];
+      if (guaranteeLine) o3.push(guaranteeLine);
+      o3.push('이 경우 발생하는 소송비용과 지연손해금 등 일체의 비용은 수신인이 부담하게 됨을 유의하시기 바랍니다.');
+      sections = [
+        { heading: '1. 임대차계약의 내용', lines: basics },
+        { heading: '2. 임대차계약의 만료 및 보증금 미반환', lines: o1 },
+        { heading: '3. 보증금 및 지연손해금의 반환 청구', lines: o2 },
+        { heading: '4. 임차권등기명령 신청 및 법적 조치 예고', lines: o3 }
+      ];
+      if (leaseEnd && today <= leaseEnd) warnings.push('만기일이 아직 지나지 않았습니다. 만기 전이라면 ① 만기 해지·보증금 반환 통보 또는 ② 묵시적 갱신 해지 통보를 사용하세요.');
+    }
+
+    if (!sender.name) warnings.push('발신인(임차인) 성명을 입력해 주세요.');
+    if (!sender.addr) warnings.push('발신인 주소를 입력해 주세요.');
+    if (!recipient.name) warnings.push('수신인(임대인) 성명을 입력해 주세요.');
+    if (!recipient.addr) warnings.push('수신인 주소를 입력해 주세요. 등기부등본상 소유자 주소로 보내세요.');
+    if (!propertyAddr) warnings.push('임차목적물 주소를 입력해 주세요.');
+    if (!(deposit > 0)) warnings.push('보증금을 입력해 주세요(자가진단 탭과 연동됩니다).');
+    if (!leaseStart) warnings.push('계약 시작일을 입력해 주세요.');
+    if (!leaseEnd) warnings.push('만기일을 입력해 주세요.');
+    if (!trimStr(v.date)) warnings.push('작성일을 입력해 주세요.');
+
+    var flags = [!!sender.name, !!sender.addr, !!recipient.name, !!recipient.addr, !!propertyAddr, deposit > 0, !!leaseStart, !!leaseEnd, !!trimStr(v.date)];
+    var done = 0;
+    flags.forEach(function (x) { if (x) done += 1; });
+
+    return {
+      preset: preset, docTitle: '내용증명', subject: subject,
+      sender: sender, recipient: recipient, sections: sections,
+      dateText: fmtDot(dateRaw), warnings: warnings,
+      complete: { done: done, total: flags.length },
+      deposit: deposit, overdueDays: overdueDays, delayAmt: delayAmt,
+      delayRate: delayRate, rateName: rateName, moveStatus: moveStatus
+    };
+  }
+
+  function partyHTML(role, p) {
+    var h = '<div class="doc-party">';
+    h += '<p><span class="doc-role">' + role + '</span><span class="doc-pname">' + escapeHTML(p.name || '○○○') + '</span></p>';
+    h += '<p class="doc-pdetail">' + escapeHTML(p.addr || '○○○') + '</p>';
+    if (p.phone) h += '<p class="doc-pdetail">연락처: ' + escapeHTML(p.phone) + '</p>';
+    h += '</div>';
+    return h;
+  }
+
+  function renderPaperHTML(m) {
+    var h = '';
+    h += '<h1 class="doc-title">내용증명</h1>';
+    h += '<div class="doc-parties">' + partyHTML('발신인', m.sender) + partyHTML('수신인', m.recipient) + '</div>';
+    h += '<p class="doc-subject"><span class="doc-subject-l">제목</span>' + escapeHTML(m.subject) + '</p>';
+    m.sections.forEach(function (sec) {
+      h += '<div class="doc-sec"><p class="doc-h">' + escapeHTML(sec.heading) + '</p>';
+      sec.lines.forEach(function (ln) {
+        h += '<p class="doc-line">' + escapeHTML(ln) + '</p>';
+      });
+      h += '</div>';
+    });
+    h += '<p class="doc-closing">위와 같이 통지합니다.</p>';
+    h += '<p class="doc-date">' + escapeHTML(m.dateText) + '</p>';
+    h += '<p class="doc-sign">발신인  <span class="doc-pname">' + escapeHTML(m.sender.name || '○○○') + '</span>  <span class="doc-seal">(서명 또는 날인)</span></p>';
+    h += '<p class="doc-to">수신인 ' + escapeHTML(m.recipient.name || '○○○') + ' 귀하</p>';
+    return h;
+  }
+
+  function buildText(m) {
+    var L = [];
+    L.push('내용증명');
+    L.push('');
+    L.push('발신인  ' + (m.sender.name || '○○○'));
+    L.push('        ' + (m.sender.addr || '○○○'));
+    if (m.sender.phone) L.push('        연락처: ' + m.sender.phone);
+    L.push('수신인  ' + (m.recipient.name || '○○○'));
+    L.push('        ' + (m.recipient.addr || '○○○'));
+    L.push('');
+    L.push('제목  ' + m.subject);
+    L.push('');
+    m.sections.forEach(function (sec) {
+      L.push(sec.heading);
+      sec.lines.forEach(function (ln) { L.push('  ' + ln); });
+      L.push('');
+    });
+    L.push('위와 같이 통지합니다.');
+    L.push('');
+    L.push(m.dateText);
+    L.push('발신인  ' + (m.sender.name || '○○○') + '  (서명 또는 날인)');
+    L.push('');
+    L.push('수신인 ' + (m.recipient.name || '○○○') + ' 귀하');
+    return L.join('\n');
+  }
+
+  function buildWordHTML(m) {
+    var body = '';
+    body += '<p class="w-title">내용증명</p>';
+    body += '<p class="w-party"><span class="w-role">발신인</span><b>' + escapeHTML(m.sender.name || '○○○') + '</b></p>';
+    body += '<p class="w-detail">' + escapeHTML(m.sender.addr || '○○○') + '</p>';
+    if (m.sender.phone) body += '<p class="w-detail">연락처: ' + escapeHTML(m.sender.phone) + '</p>';
+    body += '<p class="w-party"><span class="w-role">수신인</span><b>' + escapeHTML(m.recipient.name || '○○○') + '</b></p>';
+    body += '<p class="w-detail">' + escapeHTML(m.recipient.addr || '○○○') + '</p>';
+    body += '<p class="w-subject"><b>제목</b>  ' + escapeHTML(m.subject) + '</p>';
+    m.sections.forEach(function (sec) {
+      body += '<p class="w-h">' + escapeHTML(sec.heading) + '</p>';
+      sec.lines.forEach(function (ln) { body += '<p>' + escapeHTML(ln) + '</p>'; });
+    });
+    body += '<p class="w-closing">위와 같이 통지합니다.</p>';
+    body += '<p class="w-date">' + escapeHTML(m.dateText) + '</p>';
+    body += '<p class="w-sign">발신인  <b>' + escapeHTML(m.sender.name || '○○○') + '</b>  (서명 또는 날인)</p>';
+    body += '<p class="w-to">수신인 ' + escapeHTML(m.recipient.name || '○○○') + ' 귀하</p>';
+    return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + escapeHTML('내용증명') + '</title>' +
+      '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+      '<style>' +
+      '@page WordSection1 { size: 210mm 297mm; margin: 20mm 20mm 20mm 20mm; } div.WordSection1 { page: WordSection1; }' +
+      ' body { font-family: "바탕", Batang, serif; font-size: 11pt; line-height: 185%; color: #000000; }' +
+      ' .w-title { text-align: center; font-size: 22pt; letter-spacing: 12pt; margin: 0 0 18pt 0; font-weight: bold; }' +
+      ' p { margin: 0 0 4pt 0; } .w-detail { margin: 0 0 3pt 0; } .w-party { margin: 0 0 2pt 0; } .w-role { font-weight: bold; margin-right: 8pt; }' +
+      ' .w-subject { margin: 10pt 0 12pt 0; } .w-h { font-size: 11.5pt; font-weight: bold; margin: 10pt 0 3pt 0; }' +
+      ' .w-closing { text-align: center; margin: 12pt 0 0 0; } .w-date { text-align: center; margin: 14pt 0 8pt 0; }' +
+      ' .w-sign { text-align: center; margin: 0 0 4pt 0; } .w-to { text-align: center; font-weight: bold; margin: 12pt 0 0 0; }' +
+      '</style></head><body><div class="WordSection1">' + body + '</div></body></html>';
+  }
+
+  window.LDH = {
+    RENEWAL: RENEWAL, RENEWAL_BY_ID: RENEWAL_BY_ID, GUARANTEES: GUARANTEES,
+    LETTER_PRESETS: LETTER_PRESETS, LETTER_BY_ID: LETTER_BY_ID,
+    escapeHTML: escapeHTML, trimStr: trimStr, digitsOnly: digitsOnly,
+    fmtNumber: fmtNumber, toAmount: toAmount, koAmount: koAmount, amountWords: amountWords,
+    depositText: depositText, fmtPct: fmtPct, todayStr: todayStr, addDays: addDays,
+    addMonthsClamped: addMonthsClamped, diffDays: diffDays, fmtDot: fmtDot,
+    buildDiag: buildDiag, buildDiagText: buildDiagText, buildLetter: buildLetter,
+    renderPaperHTML: renderPaperHTML, buildText: buildText, buildWordHTML: buildWordHTML
+  };
+})();
+</script>
+<script>
+/* ======================================================
+   UI : tabs, fields, live diagnosis, letter preview, copy/download/print
+   ====================================================== */
+(function () {
+  'use strict';
+
+  var LDH = window.LDH;
+  if (!LDH) return;
+
+  var PFX = 'ldh_';
+  var state = { tab: 'diag', view: 'form', guarantee: 'none', preset: 'end' };
+  var checkDefaults = {};
+
+  function $(id) { return document.getElementById(id); }
+  function escapeHTML(s) { return LDH.escapeHTML(s); }
+
+  function saveLS(key, val) {
+    try {
+      if (val === '' || val == null) localStorage.removeItem(PFX + key);
+      else localStorage.setItem(PFX + key, String(val));
+    } catch (e) {}
+  }
+  function loadLS(key, def) {
+    try {
+      var v = localStorage.getItem(PFX + key);
+      return v === null ? def : v;
+    } catch (e) { return def; }
+  }
+  function saveSS(key, val) {
+    try {
+      if (val === '' || val == null) sessionStorage.removeItem(PFX + key);
+      else sessionStorage.setItem(PFX + key, String(val));
+    } catch (e) {}
+  }
+  function loadSS(key, def) {
+    try {
+      var v = sessionStorage.getItem(PFX + key);
+      return v === null ? def : v;
+    } catch (e) { return def; }
+  }
+
+  function allFields() { return Array.prototype.slice.call(document.querySelectorAll('[data-field]')); }
+  function allChecks() { return Array.prototype.slice.call(document.querySelectorAll('[data-check]')); }
+  function fieldEls(name) { return Array.prototype.slice.call(document.querySelectorAll('[data-field="' + name + '"]')); }
+  function fieldValue(name) {
+    var els = fieldEls(name);
+    if (!els.length) return '';
+    if (els[0].type === 'radio') {
+      for (var i = 0; i < els.length; i++) if (els[i].checked) return els[i].value;
+      return '';
+    }
+    return els[0].value;
+  }
+  function checkEl(name) { return document.querySelector('[data-check="' + name + '"]'); }
+  function setFieldDOM(name, val) {
+    var els = fieldEls(name);
+    if (!els.length) return;
+    if (els[0].type === 'radio') {
+      els.forEach(function (r) { r.checked = (r.value === val); });
+    } else {
+      els[0].value = val == null ? '' : val;
+    }
+  }
+  function setField(name, val) {
+    var v = val == null ? '' : String(val);
+    setFieldDOM(name, v);
+    saveLS('f_' + name, v);
+  }
+  function isWide() {
+    return !!(window.matchMedia && window.matchMedia('(min-width: 1000px)').matches);
+  }
+
+  function syncLinked() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-link]'), function (el) {
+      var src = fieldValue(el.dataset.link);
+      if (el.value !== src) el.value = src;
+    });
+  }
+
+  /* ---------- dynamic lists ---------- */
+  function buildLetterTiles() {
+    var box = $('letter-presets');
+    if (!box) return;
+    box.innerHTML = LDH.LETTER_PRESETS.map(function (p) {
+      return '<button type="button" class="preset-tile" data-preset="' + p.id + '" aria-pressed="false">' +
+        '<span class="preset-name"><span class="preset-no">' + p.no + '</span>' + escapeHTML(p.label) + '</span>' +
+        '<span class="preset-desc">' + escapeHTML(p.desc) + '</span></button>';
+    }).join('');
+  }
+
+  /* ---------- conditional UI ---------- */
+  function syncConditionalUI() {
+    Array.prototype.forEach.call(document.querySelectorAll('#guarantee-chips [data-guarantee]'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.guarantee === state.guarantee ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#letter-presets [data-preset]'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.preset === state.preset ? 'true' : 'false');
+    });
+    var acc = $('account-field');
+    if (acc) acc.hidden = (state.preset === 'implicit');
+    var od = $('overdue-only');
+    if (od) od.hidden = (state.preset !== 'overdue');
+    var hint = $('official-hint');
+    if (hint) {
+      var op = LDH.toAmount(fieldValue('officialPrice'));
+      if (op > 0) hint.textContent = '공시가 × 1.26 = ' + LDH.fmtNumber(Math.floor(op * 1.26)) + '원. 실제 매매시세는 KB시세·실거래가로 확인하세요.';
+      else hint.textContent = '공시가만 알면 공시가×1.26을 참고값으로 쓸 수 있습니다(공시가×140% × 담보인정비율 90%).';
+    }
+  }
+
+  /* ---------- collect ---------- */
+  function collectInput() {
+    var v = {}, c = {};
+    allFields().forEach(function (el) {
+      if (el.type === 'radio') { if (el.checked) v[el.dataset.field] = el.value; }
+      else v[el.dataset.field] = el.value;
+    });
+    allChecks().forEach(function (el) { c[el.dataset.check] = !!el.checked; });
+    return { v: v, c: c, guarantee: state.guarantee, preset: state.preset, today: LDH.todayStr() };
+  }
+
+  /* ---------- diagnosis rendering ---------- */
+  var LEVEL_TAG = { urgent: '긴급', recommend: '권장', info: '확인' };
+
+  function riskBodyHTML(m) {
+    if (m.ratio == null) {
+      return '<p class="empty-note">보증금과 매매시세를 입력하면 깡통전세 위험도를 진단합니다. 매매시세를 모르면 공시가격 × 1.26을 참고값으로 넣어 보세요.</p>';
+    }
+    var pct = Math.min(100, Math.max(0, m.ratio));
+    var h = '';
+    h += '<div class="hero">';
+    h += '<div class="hero-top"><div><span class="hero-label">선순위 포함 전세가율</span><strong class="hero-value">' + LDH.fmtPct(m.ratio) + '</strong></div>';
+    h += '<span class="risk-badge" data-level="' + m.level + '">' + escapeHTML(m.levelLabel) + '</span></div>';
+    h += '<div class="meter" role="img" aria-label="선순위 포함 전세가율 ' + LDH.fmtPct(m.ratio) + '"><div class="meter-fill" style="width:' + pct.toFixed(1) + '%" data-level="' + m.level + '"></div></div>';
+    h += '<div class="meter-scale"><span>0%</span><span>안전 &lt; 70%</span><span>주의 70~80%</span><span>고위험 ≥ 80%</span></div>';
+    h += '<p class="hero-desc">' + escapeHTML(m.riskDesc) + '</p>';
+    h += '</div>';
+
+    h += '<div class="sum-grid">';
+    h += '<div class="sum-tile"><span class="sum-label">전세 보증금</span><span class="sum-value">' + LDH.fmtNumber(m.deposit) + '원</span></div>';
+    h += '<div class="sum-tile"><span class="sum-label">선순위 채권최고액</span><span class="sum-value">' + LDH.fmtNumber(m.senior) + '원</span></div>';
+    h += '<div class="sum-tile"><span class="sum-label">매매시세</span><span class="sum-value">' + LDH.fmtNumber(m.marketPrice) + '원</span></div>';
+    h += '<div class="sum-tile"><span class="sum-label">시세 － 보증금 － 선순위</span><span class="sum-value">' + (m.headroom >= 0 ? '' : '－') + LDH.fmtNumber(Math.abs(m.headroom)) + '원</span></div>';
+    h += '<div class="sum-tile"><span class="sum-label">전세가율 (보증금만)</span><span class="sum-value">' + LDH.fmtPct(m.depositRatio) + '</span></div>';
+    h += '<div class="sum-tile"><span class="sum-label">선순위 비율</span><span class="sum-value">' + LDH.fmtPct(m.seniorRatio) + '</span></div>';
+    h += '</div>';
+
+    h += '<ul class="calc-list">';
+    h += '<li><span class="k">보증금 + 선순위 채권최고액</span><span class="v">' + LDH.fmtNumber(m.deposit + m.senior) + '원</span></li>';
+    h += '<li><span class="k">÷ 매매시세 ' + LDH.fmtNumber(m.marketPrice) + '원 × 100</span><span class="v">' + LDH.fmtPct(m.ratio) + '</span></li>';
+    h += '<li class="big"><span class="k">위험도 (70% 미만 안전 · 70~80% 주의 · 80% 이상 고위험)</span><span class="v">' + escapeHTML(m.levelLabel) + '</span></li>';
+    if (m.officialRef > 0) h += '<li><span class="k">공시가 × 1.26 참고값</span><span class="v">' + LDH.fmtNumber(m.officialRef) + '원</span></li>';
+    h += '</ul>';
+
+    if (m.hug) {
+      h += '<ul class="calc-list">';
+      h += '<li><span class="k">HUG 참고: (보증금+선순위) ≤ 주택가격 90%</span><span class="v ' + (m.hug.shareOk ? 'ok' : 'bad') + '">' + (m.hug.shareOk ? '충족' : '초과') + ' (' + LDH.fmtPct(m.ratio) + ')</span></li>';
+      h += '<li><span class="k">HUG 참고: 선순위 ≤ 주택가격 60%</span><span class="v ' + (m.hug.seniorOk ? 'ok' : 'bad') + '">' + (m.hug.seniorOk ? '충족' : '초과') + ' (' + LDH.fmtPct(m.seniorRatio) + ')</span></li>';
+      h += '<li><span class="k">보증금 한도 (수도권 7억 · 그 외 5억)</span><span class="v ' + (m.hug.limitOk ? (m.deposit <= 500000000 ? 'ok' : 'warn') : 'bad') + '">' + escapeHTML(m.hug.limitLabel) + '</span></li>';
+      h += '<li class="big"><span class="k">보증보험 가입 가능성 (참고)</span><span class="v" style="white-space:normal">' + escapeHTML(m.guarantee !== 'none' ? '이미 가입 — 이행청구 요건 확인' : m.hug.verdict) + '</span></li>';
+      h += '</ul>';
+      h += '<p class="note">HUG 기준이며 최종 가입 여부는 심사로 정해집니다. 주택가격은 아파트 KB시세, 그 밖의 주택은 공시가격×140% 등으로 산정합니다. SGI·HF는 기준이 다를 수 있습니다.</p>';
+    }
+    if (m.warnings.length) {
+      h += '<div class="warn-box" role="alert">' + m.warnings.map(function (w) { return '<p>⚠ ' + escapeHTML(w) + '</p>'; }).join('') + '</div>';
+    }
+    return h;
+  }
+
+  function powerBodyHTML(m) {
+    var h = '';
+    var p1, t1, d1;
+    if (!m.moveIn && m.occupied) {
+      p1 = 'bad'; t1 = '전입신고 전'; d1 = '전입신고일을 입력하면 대항력 취득일을 계산합니다.';
+    } else if (!m.occupied) {
+      p1 = 'bad'; t1 = '점유(거주) 요건 미충족'; d1 = '전입신고만으로는 대항력이 생기지 않습니다. 실제로 입주해 거주해야 합니다.';
+    } else if (!m.acquired) {
+      p1 = 'warn'; t1 = LDH.fmtDot(m.nextDay) + ' 0시부터 대항력'; d1 = '전입신고·점유를 마친 다음 날 0시부터 효력이 생깁니다. 아직 발효 전입니다.';
+    } else {
+      p1 = 'ok'; t1 = '대항력 취득 — ' + LDH.fmtDot(m.nextDay) + ' 0시부터'; d1 = '전입신고와 점유(인도)를 마친 다음 날 0시부터 임대인이나 뒤에 권리를 취득한 제3자에게 대항할 수 있습니다.';
+    }
+    var p2, t2, d2;
+    if (m.priorityState === 'ok') {
+      p2 = 'ok'; t2 = '우선변제권 확보'; d2 = '대항요건과 확정일자를 갖추었습니다. 경매·공매 시 후순위 권리자보다 우선하여 보증금을 변제받을 수 있습니다. 확정일자를 대항요건보다 먼저 받았다면 우선순위는 대항요건을 갖춘 다음 날 0시 기준입니다.';
+    } else if (m.priorityState === 'pending') {
+      p2 = 'warn'; t2 = '우선변제권 취득 예정'; d2 = '대항요건을 갖춘 다음 날 0시부터 우선변제권이 생깁니다.';
+    } else if (m.hasPower && !m.hasSeal) {
+      p2 = 'bad'; t2 = '우선변제권 미확보 — 확정일자 없음'; d2 = '확정일자를 받으면 우선변제권이 생깁니다. 확정일자가 없으면 대항력만으로는 배당요구를 해야 배당에서 빠지지 않습니다. 지금 주민센터에서 받으세요.';
+    } else {
+      p2 = 'bad'; t2 = '우선변제권 미확보 — 대항요건 미비'; d2 = '전입신고·점유(대항요건)와 확정일자를 모두 갖춰야 우선변제권이 생깁니다.';
+    }
+    var pill1 = m.powerState === 'ok' ? '취득' : (m.powerState === 'pending' ? '취득 예정' : '미취득');
+    var pill2 = m.priorityState === 'ok' ? '확보' : (m.priorityState === 'pending' ? '확보 예정' : '미확보');
+    h += '<div class="status-list">';
+    h += '<div class="status-row"><span class="status-pill ' + p1 + '">대항력 ' + pill1 + '</span><div class="status-main"><span class="status-t">' + escapeHTML(t1) + '</span><span class="status-d">' + escapeHTML(d1) + '</span></div></div>';
+    h += '<div class="status-row"><span class="status-pill ' + p2 + '">우선변제권 ' + pill2 + '</span><div class="status-main"><span class="status-t">' + escapeHTML(t2) + '</span><span class="status-d">' + escapeHTML(d2) + '</span></div></div>';
+    h += '</div>';
+    h += '<ul class="calc-list">';
+    h += '<li><span class="k">전입신고일 · 점유</span><span class="v">' + (m.moveIn ? LDH.fmtDot(m.moveIn) : '—') + ' · ' + (m.occupied ? '거주 중' : '미거주') + '</span></li>';
+    h += '<li><span class="k">대항력 취득일 (다음 날 0시)</span><span class="v">' + (m.nextDay ? LDH.fmtDot(m.nextDay) + ' 0시' : '—') + '</span></li>';
+    h += '<li><span class="k">확정일자</span><span class="v ' + (m.hasSeal ? 'ok' : 'bad') + '">' + (m.hasSeal ? '받음' : '안 받음') + '</span></li>';
+    h += '</ul>';
+    return h;
+  }
+
+  function deadlineBodyHTML(m) {
+    var d = m.dd;
+    if (!d) return '<p class="empty-note">만기일을 입력하면 해지 통지 가능 기간과 마감일 D-day를 계산합니다.</p>';
+    var badge = '', dday = '', heroLabel = '', pill = '', sub = '', dlCls = d.phase;
+    if (d.phase === 'before') {
+      badge = '통지 기간 전'; pill = 'warn'; heroLabel = '통지 마감까지'; dday = 'D-' + d.daysToDeadline;
+      sub = '통지 가능 기간은 ' + LDH.fmtDot(d.start) + '부터입니다. 시작까지 D-' + d.daysToStart + '일, 마감까지 D-' + d.daysToDeadline + '일, 만기까지 D-' + d.daysToEnd + '일.';
+    } else if (d.phase === 'open') {
+      badge = '지금이 통지 기간'; pill = 'ok'; heroLabel = '통지 마감까지'; dday = 'D-' + Math.max(0, d.daysToDeadline);
+      sub = (d.daysToDeadline === 0 ? '오늘이 통지 마감일입니다. ' : '마감일까지 D-' + d.daysToDeadline + '일 남았습니다. ') + '만기까지 D-' + d.daysToEnd + '일. 지금 내용증명으로 통지하세요.';
+    } else if (d.phase === 'closed') {
+      badge = '통지 기간 경과'; pill = 'bad'; heroLabel = '통지 마감 경과'; dday = 'D+' + (-d.daysToDeadline);
+      sub = '만기 2개월 전 마감일이 ' + (-d.daysToDeadline) + '일 지났습니다. 임대인도 통지하지 않았다면 만기에 2년 자동 갱신됩니다. 묵시적 갱신 해지 통보(도달 후 3개월)를 검토하세요.';
+    } else {
+      badge = '만기 경과'; pill = 'bad'; heroLabel = '만기 경과'; dday = d.overdueDays > 0 ? 'D+' + d.overdueDays : 'D-DAY';
+      sub = d.overdueDays > 0 ? '만기일이 ' + d.overdueDays + '일 지났습니다. 보증금 반환 독촉과 임차권등기명령 단계입니다.' : '오늘이 만기일입니다. 내일부터 만기 경과가 계산됩니다.';
+    }
+    var h = '';
+    h += '<div class="dl-box"><div class="dl-top"><div><span class="hero-label">' + heroLabel + '</span><strong class="dl-dday ' + dlCls + '">' + dday + '</strong></div><span class="status-pill ' + pill + '">' + badge + '</span></div>';
+    h += '<p class="dl-sub">' + escapeHTML(sub) + '</p></div>';
+    h += '<ul class="calc-list">';
+    h += '<li><span class="k">통지 가능 시작일 (만기 6개월 전)</span><span class="v">' + LDH.fmtDot(d.start) + '</span></li>';
+    h += '<li class="big"><span class="k">통지 마감일 (만기 2개월 전)</span><span class="v">' + LDH.fmtDot(d.deadline) + '</span></li>';
+    h += '<li><span class="k">만기일</span><span class="v">' + LDH.fmtDot(d.end) + '</span></li>';
+    h += '<li><span class="k">만기까지</span><span class="v">' + (d.daysToEnd >= 0 ? 'D-' + d.daysToEnd : 'D+' + (-d.daysToEnd)) + '</span></li>';
+    h += '</ul>';
+    h += '<div class="warn-box" style="background: var(--fill); color: var(--text);"><p>' + escapeHTML(m.renewalNote) + '</p></div>';
+    return h;
+  }
+
+  function roadmapBodyHTML(m) {
+    if (!m.hasAny) return '<p class="empty-note">보증금·만기일·전입신고일 등을 입력하면 지금 해야 할 일을 우선순위대로 정리해 드립니다.</p>';
+    if (!m.roadmap.length) return '<p class="empty-note">지금 바로 해야 할 일은 없습니다. 만기 6개월 전부터 다시 확인하세요.</p>';
+    var h = '<ol class="roadmap">';
+    m.roadmap.forEach(function (it) {
+      h += '<li class="road-item" data-level="' + it.level + '">';
+      h += '<span class="road-tag">' + LEVEL_TAG[it.level] + '</span>';
+      h += '<p class="road-title">' + escapeHTML(it.title) + '</p>';
+      h += '<p class="road-desc">' + escapeHTML(it.desc) + '</p>';
+      if (it.act) {
+        var label = it.act === 'check' ? '체크리스트 보기 →' : (it.act === 'letter-2' ? '② 해지 통보 작성 →' : (it.act === 'letter-3' ? '③ 독촉 내용증명 작성 →' : '① 내용증명 작성 →'));
+        h += '<button type="button" class="road-act" data-act="' + it.act + '">' + label + '</button>';
+      }
+      h += '</li>';
+    });
+    h += '</ol>';
+    return h;
+  }
+
+  function updateAmountWords() {
+    var el = $('amount-words');
+    if (!el) return;
+    var w = LDH.amountWords(fieldValue('deposit'));
+    if (w) { el.textContent = w; el.classList.remove('is-empty'); }
+    else { el.textContent = '보증금을 입력하면 한글 금액이 자동으로 표시됩니다.'; el.classList.add('is-empty'); }
+  }
+
+  function renderDiag() {
+    var m = LDH.buildDiag(collectInput());
+    var rb = $('risk-body'); if (rb) rb.innerHTML = riskBodyHTML(m);
+    var pb = $('power-body'); if (pb) pb.innerHTML = powerBodyHTML(m);
+    var db = $('deadline-body'); if (db) db.innerHTML = deadlineBodyHTML(m);
+    var mb = $('roadmap-body'); if (mb) mb.innerHTML = roadmapBodyHTML(m);
+    updateAmountWords();
+    return m;
+  }
+
+  /* ---------- letter rendering ---------- */
+  var lastTxtUrl = null, lastDocUrl = null;
+  function localStamp() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function updateDownloads(m) {
+    try {
+      if (lastTxtUrl) { URL.revokeObjectURL(lastTxtUrl); lastTxtUrl = null; }
+      var a = $('btn-txt');
+      if (a) {
+        lastTxtUrl = URL.createObjectURL(new Blob([LDH.buildText(m)], { type: 'text/plain;charset=utf-8' }));
+        a.href = lastTxtUrl;
+        a.download = '전세보증금_내용증명_' + localStamp() + '.txt';
+      }
+      if (lastDocUrl) { URL.revokeObjectURL(lastDocUrl); lastDocUrl = null; }
+      var b = $('btn-doc');
+      if (b) {
+        lastDocUrl = URL.createObjectURL(new Blob(['\ufeff' + LDH.buildWordHTML(m)], { type: 'application/msword;charset=utf-8' }));
+        b.href = lastDocUrl;
+        b.download = '전세보증금_내용증명_' + localStamp() + '.doc';
+      }
+    } catch (e) {}
+  }
+  function setWarnBox(box, list) {
+    if (!box) return;
+    if (list && list.length) {
+      box.innerHTML = list.map(function (w) { return '<p>⚠ ' + escapeHTML(w) + '</p>'; }).join('');
+      box.hidden = false;
+    } else {
+      box.innerHTML = '';
+      box.hidden = true;
+    }
+  }
+  function renderLetter() {
+    var m = LDH.buildLetter(collectInput());
+    var view = $('doc-view');
+    if (view) view.innerHTML = LDH.renderPaperHTML(m);
+    var meta = $('doc-meta');
+    if (meta) {
+      var t = m.complete.total, d = m.complete.done;
+      meta.textContent = d === t ? '핵심 항목 ' + t + '/' + t + ' 입력 완료' : '핵심 항목 ' + d + '/' + t + ' 입력됨';
+    }
+    setWarnBox($('doc-warn'), m.warnings);
+    updateDownloads(m);
+    return m;
+  }
+
+  function renderAll() { renderDiag(); renderLetter(); }
+
+  /* ---------- presets, chips ---------- */
+  function applyPreset(id, opts) {
+    if (!LDH.LETTER_BY_ID[id]) return;
+    state.preset = id;
+    saveLS('preset', id);
+    syncConditionalUI();
+    renderAll();
+    if (!opts || opts.toast !== false) showToast(LDH.LETTER_BY_ID[id].no + ' ' + LDH.LETTER_BY_ID[id].label + ' 프리셋을 적용했습니다');
+  }
+  function setGuarantee(id) {
+    state.guarantee = LDH.GUARANTEES[id] ? id : 'none';
+    saveLS('guarantee', state.guarantee);
+    syncConditionalUI();
+    renderAll();
+  }
+
+  /* ---------- events ---------- */
+  function onFieldEvent(e) {
+    var t = e.target;
+    if (!t || !t.dataset) return;
+    if (t.dataset.link) {
+      var ln = t.dataset.link;
+      var lv = t.value;
+      if (ln === 'deposit') {
+        var lclean = LDH.digitsOnly(lv).slice(0, 15);
+        if (lclean !== lv) { t.value = lclean; lv = lclean; }
+      }
+      setField(ln, lv);
+      syncLinked();
+      syncConditionalUI();
+      renderAll();
+      return;
+    }
+    if (t.dataset.field) {
+      var name = t.dataset.field;
+      if (t.type === 'radio') {
+        if (!t.checked) return;
+        saveLS('f_' + name, t.value);
+      } else {
+        var v = t.value;
+        if (name === 'deposit' || name === 'marketPrice' || name === 'officialPrice' || name === 'seniorDebt') {
+          var clean = LDH.digitsOnly(v).slice(0, 15);
+          if (clean !== v) { t.value = clean; v = clean; }
+        }
+        saveLS('f_' + name, v);
+      }
+      syncLinked();
+      syncConditionalUI();
+      renderAll();
+      return;
+    }
+    if (t.dataset.check) {
+      saveLS('c_' + t.dataset.check, t.checked ? '1' : '');
+      if (t.dataset.check.indexOf('guide.') === 0) { updateProgress('guide.', 'guide-progress', '완료'); return; }
+      if (t.dataset.check.indexOf('ck.') === 0) { updateProgress('ck.', 'ck-progress', '준비'); return; }
+      if (t.dataset.check.indexOf('ins.') === 0) { updateProgress('ins.', 'ins-progress', '진행'); return; }
+      renderAll();
+    }
+  }
+
+  /* ---------- checklist progress ---------- */
+  function updateProgress(prefix, elId, unit) {
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('[data-check^="' + prefix + '"]'));
+    var done = 0;
+    boxes.forEach(function (b) { if (b.checked) done += 1; });
+    var el = $(elId);
+    if (!el) return;
+    var all = boxes.length > 0 && done === boxes.length;
+    el.textContent = done + ' / ' + boxes.length + ' ' + unit + (all ? (prefix === 'guide.' ? ' · 접수 준비가 끝났습니다' : ' · 모두 완료되었습니다') : '');
+    el.classList.toggle('done', all);
+  }
+
+  /* ---------- sample ---------- */
+  function applySample() {
+    var today = LDH.todayStr();
+    var leaseEnd = LDH.addMonthsClamped(today, 3);
+    var leaseStart = LDH.addMonthsClamped(leaseEnd, -24);
+    state.guarantee = 'none';
+    saveLS('guarantee', 'none');
+    state.preset = 'end';
+    saveLS('preset', 'end');
+    var addr = '부산광역시 연제구 중앙대로 1000, 101동 1203호';
+    var s = {
+      'deposit': '320000000',
+      'marketPrice': '420000000',
+      'officialPrice': '',
+      'seniorDebt': '30000000',
+      'leaseStart': leaseStart,
+      'leaseEnd': leaseEnd,
+      'moveInDate': leaseStart,
+      'occupied': 'yes',
+      'hasSeal': 'yes',
+      'renewal': 'new',
+      'senderName': '홍길동',
+      'senderPhone': '010-0000-0000',
+      'senderAddr': addr,
+      'recipientName': '김철수',
+      'recipientAddr': '부산광역시 해운대구 센텀로 200, 202동 504호',
+      'propertyAddr': addr,
+      'account': '국민은행 123-456-789012 (예금주 홍길동)',
+      'date': today,
+      'moveStatus': 'living',
+      'delayRate': 'civil'
+    };
+    Object.keys(s).forEach(function (k) { setField(k, s[k]); });
+    var ac = checkEl('auction'); if (ac) { ac.checked = false; saveLS('c_auction', ''); }
+    syncLinked();
+    syncConditionalUI();
+    renderAll();
+    if (!isWide()) {
+      setTab('diag', { scroll: false });
+      setView('doc', { scroll: true });
+      showToast('예시를 채웠습니다. 진단 결과를 확인하세요');
+    } else {
+      showToast('예시를 채웠습니다. 진단 결과를 확인하세요');
+    }
+  }
+
+  /* ---------- reset (two-tap) ---------- */
+  var resetTimer = null;
+  function doReset() {
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PFX) === 0) keys.push(k);
+      }
+      keys.forEach(function (key) { localStorage.removeItem(key); });
+    } catch (e) {}
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      if (el.type === 'radio') {
+        fieldEls(name).forEach(function (r) { r.checked = r.defaultChecked; });
+      } else {
+        el.value = '';
+      }
+    });
+    allChecks().forEach(function (el) { el.checked = !!checkDefaults[el.dataset.check]; });
+    state.guarantee = 'none';
+    state.preset = 'end';
+    setField('date', LDH.todayStr());
+    syncLinked();
+    syncConditionalUI();
+    renderAll();
+    updateProgress('guide.', 'guide-progress', '완료');
+    updateProgress('ck.', 'ck-progress', '준비');
+    updateProgress('ins.', 'ins-progress', '진행');
+    setTab('diag', { scroll: false });
+    setView('form', { scroll: false });
+    if (!isWide() && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+    showToast('입력 내용을 초기화했습니다');
+  }
+
+  /* ---------- toast, copy, print ---------- */
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  var copyTimer = null;
+  function flashCopied() {
+    var btn = $('btn-copy');
+    if (btn) btn.textContent = '복사 완료';
+    var bottom = $('btn-bottom');
+    if (bottom && state.view === 'doc' && state.tab === 'letter') bottom.textContent = '복사 완료';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () {
+      if (btn) btn.textContent = '전문 복사';
+      updateBottomBar();
+    }, 1800);
+  }
+  function copyDocument() {
+    var text = LDH.buildText(LDH.buildLetter(collectInput()));
+    if (legacyCopy(text)) { flashCopied(); showToast('전문이 복사되었습니다. 문서 프로그램에 붙여 넣어 보세요'); }
+    else showToast('문서를 길게 눌러 복사하거나 텍스트(.txt) 저장을 이용해 주세요');
+  }
+  function copyDiagSummary() {
+    var text = LDH.buildDiagText(LDH.buildDiag(collectInput()));
+    if (legacyCopy(text)) showToast('진단 요약이 복사되었습니다');
+    else showToast('요약을 복사하지 못했습니다. 화면의 내용을 길게 눌러 복사해 주세요');
+  }
+
+  function populatePrintSheet() {
+    var sheet = $('printSheet');
+    if (!sheet) return;
+    sheet.innerHTML = LDH.renderPaperHTML(LDH.buildLetter(collectInput()));
+  }
+  function printDocument() {
+    populatePrintSheet();
+    showToast("인쇄 창에서 대상을 'PDF로 저장'으로 선택하세요");
+    if (typeof window.print === 'function') window.print();
+  }
+
+  /* ---------- tabs & view ---------- */
+  var TABS = ['diag', 'letter', 'check'];
+  function goLetter(presetId) {
+    if (presetId && LDH.LETTER_BY_ID[presetId]) applyPreset(presetId, { toast: false });
+    setTab('letter', { scroll: true });
+    if (!isWide()) setView('form', { scroll: false });
+    if (presetId && LDH.LETTER_BY_ID[presetId]) {
+      showToast(LDH.LETTER_BY_ID[presetId].no + ' ' + LDH.LETTER_BY_ID[presetId].label + ' 프리셋을 적용했습니다');
+    }
+  }
+  function setTab(tab, opts) {
+    opts = opts || {};
+    state.tab = TABS.indexOf(tab) >= 0 ? tab : 'diag';
+    document.body.classList.remove('tab-diag', 'tab-letter', 'tab-check');
+    document.body.classList.add('tab-' + state.tab);
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tab'), function (b) {
+      b.setAttribute('aria-selected', b.dataset.tab === state.tab ? 'true' : 'false');
+    });
+    var pd = $('panel-diag'), pl = $('panel-letter'), pc = $('panel-check');
+    if (pd) pd.hidden = state.tab !== 'diag';
+    if (pl) pl.hidden = state.tab !== 'letter';
+    if (pc) pc.hidden = state.tab !== 'check';
+    saveSS('tab', state.tab);
+    if (state.tab === 'check') { updateBottomBar(); }
+    else {
+      state.view = loadSS('view_' + state.tab, 'form') === 'doc' ? 'doc' : 'form';
+      applyViewClasses();
+      updateBottomBar();
+    }
+    if (opts.scroll !== false && !isWide() && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }
+
+  function updateBottomBar() {
+    var main = $('btn-bottom'), back = $('btn-bottom-back');
+    if (!main || !back) return;
+    if (state.tab === 'diag') {
+      if (state.view === 'doc') { main.textContent = '내용증명 작성하기 →'; back.hidden = false; }
+      else { main.textContent = '진단 결과 보기'; back.hidden = true; }
+    } else if (state.tab === 'letter') {
+      if (state.view === 'doc') { main.textContent = '전문 복사'; back.hidden = false; }
+      else { main.textContent = '완성본 미리보기'; back.hidden = true; }
+    }
+  }
+
+  function applyViewClasses() {
+    document.body.classList.toggle('view-doc', state.view === 'doc');
+    document.body.classList.toggle('view-form', state.view === 'form');
+    Array.prototype.forEach.call(document.querySelectorAll('.view-btn'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.view === state.view ? 'true' : 'false');
+    });
+  }
+  function setView(view, opts) {
+    opts = opts || {};
+    state.view = view === 'doc' ? 'doc' : 'form';
+    applyViewClasses();
+    if (state.tab !== 'check') saveSS('view_' + state.tab, state.view);
+    updateBottomBar();
+    if (opts.scroll !== false && !isWide() && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }
+
+  /* ---------- init ---------- */
+  function init() {
+    var g = loadLS('guarantee', 'none');
+    state.guarantee = LDH.GUARANTEES[g] ? g : 'none';
+    var p = loadLS('preset', 'end');
+    state.preset = LDH.LETTER_BY_ID[p] ? p : 'end';
+
+    buildLetterTiles();
+    allChecks().forEach(function (el) { checkDefaults[el.dataset.check] = !!el.checked; });
+
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      var saved = loadLS('f_' + name, null);
+      if (saved !== null) setFieldDOM(name, saved);
+    });
+    allChecks().forEach(function (el) {
+      var saved = loadLS('c_' + el.dataset.check, null);
+      if (saved !== null) el.checked = saved === '1';
+    });
+    if (!LDH.trimStr(fieldValue('date'))) setField('date', LDH.todayStr());
+
+    syncLinked();
+    document.addEventListener('input', onFieldEvent);
+    document.addEventListener('change', onFieldEvent);
+
+    var cbox = $('letter-presets');
+    if (cbox) cbox.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-preset]') : null;
+      if (b) applyPreset(b.dataset.preset);
+    });
+    var gbox = $('guarantee-chips');
+    if (gbox) gbox.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-guarantee]') : null;
+      if (b) setGuarantee(b.dataset.guarantee);
+    });
+    var rbox = $('roadmap-body');
+    if (rbox) rbox.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!b) return;
+      var act = b.dataset.act;
+      if (act === 'check') { setTab('check', { scroll: true }); return; }
+      var map = { 'letter-1': 'end', 'letter-2': 'implicit', 'letter-3': 'overdue' };
+      if (!map[act]) return;
+      goLetter(map[act]);
+    });
+
+    var applyOfficial = $('btn-apply-official');
+    if (applyOfficial) applyOfficial.addEventListener('click', function () {
+      var op = LDH.toAmount(fieldValue('officialPrice'));
+      if (!(op > 0)) { showToast('공시가격을 먼저 입력해 주세요'); var of = $('f-officialPrice'); if (of) of.focus(); return; }
+      var ref = Math.floor(op * 1.26);
+      setField('marketPrice', String(ref));
+      syncConditionalUI();
+      renderAll();
+      showToast('공시가 × 1.26 = ' + LDH.fmtNumber(ref) + '원을 매매시세에 적용했습니다');
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tab'), function (b) {
+      b.addEventListener('click', function () { setTab(b.dataset.tab, { scroll: true }); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.view-btn'), function (b) {
+      b.addEventListener('click', function () { setView(b.dataset.view, { scroll: false }); });
+    });
+
+    var resetBtn = $('btn-reset');
+    if (resetBtn) resetBtn.addEventListener('click', function () {
+      if (resetBtn.dataset.armed === '1') {
+        clearTimeout(resetTimer);
+        resetBtn.dataset.armed = '';
+        resetBtn.textContent = '초기화';
+        resetBtn.classList.remove('armed');
+        doReset();
+      } else {
+        resetBtn.dataset.armed = '1';
+        resetBtn.textContent = '초기화할까요?';
+        resetBtn.classList.add('armed');
+        resetTimer = setTimeout(function () {
+          resetBtn.dataset.armed = '';
+          resetBtn.textContent = '초기화';
+          resetBtn.classList.remove('armed');
+        }, 3200);
+      }
+    });
+
+    var ex = $('btn-example'); if (ex) ex.addEventListener('click', applySample);
+    var cp = $('btn-copy'); if (cp) cp.addEventListener('click', copyDocument);
+    var cpd = $('btn-copy-diag'); if (cpd) cpd.addEventListener('click', copyDiagSummary);
+    var pr = $('btn-print'); if (pr) pr.addEventListener('click', printDocument);
+    var txtBtn = $('btn-txt');
+    if (txtBtn) txtBtn.addEventListener('click', function () { showToast('텍스트(.txt) 파일 저장을 시작했습니다'); });
+    var docBtn = $('btn-doc');
+    if (docBtn) docBtn.addEventListener('click', function () { showToast('Word(.doc) 문서 저장을 시작했습니다'); });
+
+    var bottom = $('btn-bottom');
+    if (bottom) bottom.addEventListener('click', function () {
+      if (state.tab === 'diag') {
+        if (state.view === 'form') setView('doc', { scroll: true });
+        else { goLetter(); }
+      } else if (state.tab === 'letter') {
+        if (state.view === 'form') setView('doc', { scroll: true });
+        else copyDocument();
+      }
+    });
+    var backBtn = $('btn-bottom-back');
+    if (backBtn) backBtn.addEventListener('click', function () { setView('form', { scroll: true }); });
+
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('beforeprint', populatePrintSheet);
+    }
+
+    var savedTab = loadSS('tab', 'diag');
+    state.tab = TABS.indexOf(savedTab) >= 0 ? savedTab : 'diag';
+    if (state.tab === 'check') state.view = 'form';
+    else state.view = loadSS('view_' + state.tab, 'form') === 'doc' ? 'doc' : 'form';
+    setTab(state.tab, { scroll: false });
+    syncConditionalUI();
+    renderAll();
+    updateProgress('guide.', 'guide-progress', '완료');
+    updateProgress('ck.', 'ck-progress', '준비');
+    updateProgress('ins.', 'ins-progress', '진행');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

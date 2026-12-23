@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="악플·모욕·명예훼손 고소 가능성 자가진단, 모욕죄 6개월 고소기간 D-day, 고소장 자동 작성, 경찰 인정 증거 채증 체크리스트.">
+<title>악플·모욕·명예훼손 고소 진단기</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --track: #C9CFD7;
+    --amber: #8A5A00;
+    --warn-bg: #FFF4DC;
+    --red: #B93327;
+    --bad-bg: #FBEAE8;
+    --ok: #0E7A45;
+    --ok-bg: #E4F3EA;
+    --rule: #E4E7EC;
+    --r-card: 20px;
+    --r-part: 12px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --track: #363A43;
+      --amber: #E7B45C;
+      --warn-bg: #3A2E16;
+      --red: #F08A7E;
+      --bad-bg: #3A1D1A;
+      --ok: #6FD39B;
+      --ok-bg: #143322;
+      --rule: rgb(255 255 255 / .13);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button {
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: transform .12s ease-out, background .15s ease-out, color .15s ease-out, opacity .15s ease-out;
+  }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { cursor: default; }
+  button:focus-visible, a:focus-visible, .seg-opt input:focus-visible + span { outline: 2px solid var(--key); outline-offset: 2px; }
+  a { color: inherit; }
+
+  .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 16px 16px 20px; }
+
+  /* ---------- header ---------- */
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin-bottom: 12px; }
+  .brand { flex: 1 1 190px; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
+  .brand .sub { margin: 3px 0 0; font-size: 12.5px; color: var(--quiet); }
+  .top-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+  .btn-quiet { height: 44px; padding: 0 14px; border-radius: var(--r-part); background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .btn-quiet.armed { background: var(--key); color: var(--on-key); }
+  .btn-key-sm { height: 44px; padding: 0 14px; border-radius: var(--r-part); background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+  /* ---------- top tabs ---------- */
+  .doc-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 10px; max-width: 640px; }
+  .doc-tab { height: 46px; min-width: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 800; color: var(--quiet); white-space: nowrap; letter-spacing: -.01em; }
+  .doc-tab[aria-selected="true"] { background: var(--key); color: var(--on-key); }
+  .doc-tab-ico { font-size: 15px; line-height: 1; }
+  @media (min-width: 440px) {
+    .doc-tab { font-size: 14.5px; gap: 6px; }
+  }
+
+  /* ---------- mobile view toggle ---------- */
+  .view-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); margin-bottom: 12px; max-width: 620px; }
+  .view-btn { height: 44px; border-radius: 999px; font-size: 13.5px; font-weight: 800; color: var(--quiet); }
+  .view-btn[aria-pressed="true"] { background: var(--fill); color: var(--text); }
+
+  /* ---------- layout ---------- */
+  .layout { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .col-form, .col-doc { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  @media (max-width: 999px) {
+    body.view-form .col-doc { display: none; }
+    body.view-doc .col-form { display: none; }
+  }
+  @media (min-width: 1000px) {
+    body { padding-bottom: 24px; }
+    .wrap { padding: 22px 24px 24px; }
+    .brand h1 { font-size: 24px; }
+    .doc-tabs { max-width: 600px; }
+    .doc-tab { font-size: 15px; cursor: pointer; }
+    .view-toggle { display: none; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: 20px; align-items: start; }
+    .col-doc { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 2px; }
+  }
+
+  /* ---------- checklist tab ---------- */
+  body.tab-check { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  body.tab-check .view-toggle, body.tab-check .bottom-bar, body.tab-check .col-doc { display: none !important; }
+  .guide-layout { display: flex; flex-direction: column; gap: 14px; max-width: 820px; min-width: 0; }
+  .guide-progress { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .guide-progress.done { color: var(--text); }
+  .step-item { border-top: 1px solid var(--rule); padding: 12px 2px; }
+  .step-item:first-of-type { border-top: 0; }
+  .step-head { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.4; }
+  .step-no { flex: 0 0 auto; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--key); color: var(--on-key); font-size: 12px; font-weight: 800; line-height: 1; }
+  .step-desc { display: block; margin-top: 4px; font-size: 13px; line-height: 1.6; font-weight: 500; color: var(--quiet); }
+  .step-item input:checked + .check-box + .check-text .step-head { color: var(--quiet); }
+  .step-item input:checked + .check-box + .check-text .step-no { background: var(--fill); color: var(--quiet); }
+
+  details.faq { border-top: 1px solid var(--rule); }
+  details.faq:first-of-type { border-top: 0; }
+  details.faq summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 44px; padding: 12px 2px; cursor: pointer; list-style: none; font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.45; }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after { content: '＋'; flex: 0 0 auto; font-size: 17px; font-weight: 600; color: var(--quiet); line-height: 1.2; }
+  details.faq[open] summary::after { content: '－'; }
+  .faq-body { padding: 0 2px 14px; font-size: 13.5px; line-height: 1.68; }
+  .faq-body p { margin: 0 0 8px; }
+  .faq-body ol, .faq-body ul { margin: 0 0 8px; padding-left: 19px; }
+  .faq-body li { margin-bottom: 5px; }
+  .faq-body strong { font-weight: 800; }
+  .faq-body .law { font-size: 12.5px; color: var(--quiet); }
+  .faq-body .warn-box { margin-top: 10px; }
+
+  /* ---------- cards ---------- */
+  .card { background: var(--card); border-radius: var(--r-card); padding: 16px; min-width: 0; }
+  .card-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; text-wrap: balance; }
+  .card-sub { margin: 4px 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+  .card-sub.small { margin: 2px 0 8px; }
+  .card-title .opt { font-size: 12px; font-weight: 500; color: var(--quiet); }
+  .opt { font-weight: 600; font-size: 12px; color: var(--quiet); }
+  .note { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+  .empty-note { margin: 12px 0 0; font-size: 13px; line-height: 1.6; color: var(--quiet); }
+
+  /* ---------- preset tiles ---------- */
+  .preset-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 560px) {
+    .preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .preset-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-height: 68px; padding: 11px 13px; border-radius: var(--r-part); background: var(--fill); text-align: left; }
+  .preset-tile[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+  .preset-name { font-size: 14px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; }
+  .preset-no { font-weight: 800; margin-right: 3px; }
+  .preset-desc { font-size: 12px; line-height: 1.4; font-weight: 500; color: var(--quiet); }
+  .preset-tile[aria-pressed="true"] .preset-desc { color: var(--on-key); opacity: .78; }
+
+  /* ---------- guide ---------- */
+  .guide-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .guide-list li { position: relative; padding-left: 11px; font-size: 13px; line-height: 1.55; }
+  .guide-list li::before { content: ''; position: absolute; left: 1px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--quiet); }
+  .sub-h { margin: 18px 0 2px; font-size: 14px; font-weight: 800; letter-spacing: -.01em; }
+  .sub-h:first-child { margin-top: 0; }
+
+  /* ---------- checklist ---------- */
+  .checklist { display: flex; flex-direction: column; gap: 2px; }
+  .check-grid { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 560px) {
+    .check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 9px 2px; cursor: pointer; user-select: none; -webkit-user-select: none; transition: transform .12s ease-out; }
+  .check-item:active { transform: scale(.985); }
+  .check-item input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .check-box { flex: 0 0 auto; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px; border: 1.5px solid var(--quiet); display: grid; place-items: center; transition: background .15s ease-out, border-color .15s ease-out; }
+  .check-box::after { content: ''; width: 11px; height: 6px; margin-top: -3px; border-left: 2px solid var(--on-key); border-bottom: 2px solid var(--on-key); transform: rotate(-45deg) scale(0); transition: transform .15s ease-out; }
+  .check-item input:checked + .check-box { background: var(--key); border-color: var(--key); }
+  .check-item input:checked + .check-box::after { transform: rotate(-45deg) scale(1); }
+  .check-item input:focus-visible + .check-box { outline: 2px solid var(--key); outline-offset: 2px; }
+  .check-text { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.5; }
+  .check-desc { display: block; margin-top: 2px; font-size: 12px; line-height: 1.45; font-weight: 500; color: var(--quiet); }
+  .check-item input:checked + .check-box + .check-text { color: var(--quiet); }
+
+  /* ---------- fields ---------- */
+  .fields { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .fields.tight { gap: 10px; }
+  @media (min-width: 620px) {
+    .fields.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field.span-2 { grid-column: 1 / -1; }
+  .field label, .field .field-label { font-size: 13.5px; font-weight: 700; line-height: 1.4; }
+  .field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .link-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; font-size: 12.5px; font-weight: 700; color: var(--quiet); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  .control { display: block; width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; border: 0; border-radius: var(--r-part); background: var(--fill); color: var(--text); font-size: 15px; font-weight: 500; line-height: 1.45; outline: none; -webkit-appearance: none; appearance: none; }
+  .control::placeholder { color: var(--faint); font-weight: 400; }
+  .control:focus { box-shadow: 0 0 0 2px var(--key); }
+  textarea.control { resize: vertical; min-height: 72px; padding: 12px; font-size: 14.5px; line-height: 1.65; }
+  input[type="date"].control { height: 48px; padding: 0 12px; line-height: 1.2; }
+  .inline-row { display: flex; gap: 8px; }
+  .inline-row .control { flex: 1 1 auto; min-width: 0; }
+  .btn-chip { flex: 0 0 auto; height: 48px; padding: 0 14px; border-radius: var(--r-part); background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 800; white-space: nowrap; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .chip { min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--fill); font-size: 13px; font-weight: 700; color: var(--text); }
+  .chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+
+  .amount-words { margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--fill); font-size: 13.5px; font-weight: 800; line-height: 1.45; color: var(--text); }
+  .amount-words.is-empty { color: var(--quiet); font-weight: 500; font-size: 12.5px; }
+
+  .subblock { margin-top: 16px; }
+
+  .warn-box { margin: 10px 0 0; padding: 11px 12px; border-radius: var(--r-part); background: var(--warn-bg); color: var(--amber); font-size: 13px; font-weight: 600; line-height: 1.55; }
+  .warn-box p { margin: 0; }
+  .warn-box p + p { margin-top: 4px; }
+
+  /* ---------- summary tiles & calc list ---------- */
+  .sum-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .sum-tile { padding: 12px 14px; border-radius: var(--r-part); background: var(--fill); min-width: 0; }
+  .sum-tile.wide { grid-column: 1 / -1; }
+  .sum-tile.accent { background: var(--key); color: var(--on-key); }
+  .sum-label { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+  .sum-tile.accent .sum-label { color: var(--on-key); opacity: .82; }
+  .sum-value { display: block; margin-top: 2px; font-size: 17px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; overflow-wrap: anywhere; }
+  .sum-sub { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.45; color: var(--quiet); }
+  .sum-tile.accent .sum-sub { color: var(--on-key); opacity: .82; }
+  .calc-list { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .calc-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; line-height: 1.5; }
+  .calc-list .k { color: var(--quiet); min-width: 0; }
+  .calc-list .v { font-weight: 700; text-align: right; white-space: nowrap; }
+  .calc-list .v.ok { color: var(--ok); }
+  .calc-list .v.bad { color: var(--red); }
+  .calc-list .v.warn { color: var(--amber); }
+  .calc-list li.big .v { font-size: 15px; }
+
+  /* ---------- risk hero ---------- */
+  .hero { padding: 16px; border-radius: var(--r-part); background: var(--fill); }
+  .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .hero-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--quiet); line-height: 1.4; }
+  .hero-value { display: block; margin-top: 2px; font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+  .risk-badge { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 30px; padding: 0 13px; border-radius: 999px; font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+  .risk-badge[data-level="safe"] { background: var(--ok-bg); color: var(--ok); }
+  .risk-badge[data-level="caution"] { background: var(--warn-bg); color: var(--amber); }
+  .risk-badge[data-level="danger"] { background: var(--bad-bg); color: var(--red); }
+  .risk-badge[data-level="none"] { background: var(--card); color: var(--quiet); }
+  .meter { height: 10px; margin-top: 14px; border-radius: 999px; background: var(--track); overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 999px; transition: width .25s ease-out; }
+  .meter-fill[data-level="safe"] { background: var(--ok); }
+  .meter-fill[data-level="caution"] { background: var(--amber); }
+  .meter-fill[data-level="danger"] { background: var(--red); }
+  .meter-scale { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--quiet); }
+  .hero-desc { margin: 12px 0 0; font-size: 13px; line-height: 1.6; font-weight: 500; }
+
+  /* ---------- status rows ---------- */
+  .status-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .status-row { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--r-part); background: var(--fill); }
+  .status-pill { flex: 0 0 auto; display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; line-height: 1.3; }
+  .status-pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .status-pill.warn { background: var(--warn-bg); color: var(--amber); }
+  .status-pill.bad { background: var(--bad-bg); color: var(--red); }
+  .status-main { min-width: 0; }
+  .status-t { display: block; font-size: 14px; font-weight: 800; line-height: 1.4; }
+  .status-d { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.55; color: var(--quiet); font-weight: 500; }
+
+  /* ---------- deadline ---------- */
+  .dl-box { padding: 14px; border-radius: var(--r-part); background: var(--fill); }
+  .dl-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .dl-dday { display: block; margin-top: 2px; font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .dl-dday.before { color: var(--quiet); }
+  .dl-dday.open { color: var(--amber); }
+  .dl-dday.closed, .dl-dday.expired { color: var(--red); }
+  .dl-sub { margin: 6px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--quiet); font-weight: 500; }
+
+  /* ---------- roadmap ---------- */
+  .roadmap { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .road-item { padding: 13px 14px; border-radius: var(--r-part); background: var(--fill); }
+  .road-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; line-height: 1.5; }
+  .road-item[data-level="urgent"] .road-tag { background: var(--bad-bg); color: var(--red); }
+  .road-item[data-level="recommend"] .road-tag { background: var(--warn-bg); color: var(--amber); }
+  .road-item[data-level="info"] .road-tag { background: var(--card); color: var(--quiet); }
+  .road-title { margin: 6px 0 0; font-size: 14px; font-weight: 800; line-height: 1.45; letter-spacing: -.01em; }
+  .road-desc { margin: 4px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--quiet); font-weight: 500; }
+  .road-act { min-height: 44px; margin-top: 8px; padding: 0 14px; border-radius: 10px; background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 800; }
+
+  /* ---------- segmented ---------- */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-part); background: var(--fill); }
+  .seg-opt { position: relative; display: block; cursor: pointer; }
+  .seg-opt input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .seg-opt span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 6px; border-radius: 9px; font-size: 14px; font-weight: 700; color: var(--quiet); text-align: center; line-height: 1.25; transition: background .15s ease-out, color .15s ease-out; }
+  .seg-opt input:checked + span { background: var(--key); color: var(--on-key); }
+  .seg.seg-4 .seg-opt span { font-size: 13px; min-height: 48px; }
+
+  /* ---------- document & actions ---------- */
+  .btn-primary { width: 100%; max-width: 560px; height: 50px; border-radius: 14px; background: var(--key); color: var(--on-key); font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-doc { height: 46px; border-radius: var(--r-part); font-size: 13.5px; font-weight: 800; }
+  .btn-primary.btn-doc { max-width: none; }
+  .btn-secondary { display: flex; align-items: center; justify-content: center; height: 46px; padding: 0 12px; border-radius: var(--r-part); background: var(--fill); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; text-align: center; transition: transform .12s ease-out, background .15s ease-out; }
+  .btn-secondary:active, a.btn-primary:active { transform: scale(.97); }
+  .doc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .print-hint { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--quiet); }
+  .doc-meta { margin: 10px 0 0; font-size: 12px; font-weight: 600; color: var(--quiet); }
+
+  .doc { font-size: 13.5px; line-height: 1.75; color: var(--text); border-top: 1px solid var(--rule); margin-top: 12px; padding-top: 18px; }
+  .doc-title { margin: 0 0 18px; text-align: center; font-size: 21px; font-weight: 800; letter-spacing: .34em; padding-left: .34em; }
+  .doc-parties { margin: 0 0 14px; }
+  .doc-party { margin: 0 0 10px; }
+  .doc-party p { margin: 0; }
+  .doc-role { font-weight: 800; margin-right: 8px; }
+  .doc-pname { font-weight: 700; }
+  .doc-pdetail { font-size: 12.5px; line-height: 1.6; }
+  .doc-subject { margin: 0 0 16px; font-weight: 800; }
+  .doc-subject-l { margin-right: 8px; }
+  .doc-sec { margin: 0 0 14px; }
+  .doc-h { margin: 0 0 4px; font-size: 14px; font-weight: 800; letter-spacing: -.01em; line-height: 1.45; }
+  .doc-line { margin: 0 0 4px; }
+  .doc-closing { margin: 14px 0 0; text-align: center; }
+  .doc-date { margin: 16px 0 12px; text-align: center; letter-spacing: .04em; }
+  .doc-sign { margin: 0 0 6px; text-align: center; }
+  .doc-seal { color: var(--quiet); font-weight: 500; font-size: 12.5px; }
+  .doc-to { margin: 16px 0 0; text-align: center; font-weight: 800; }
+
+  /* ---------- footer ---------- */
+  .foot { margin: 18px 4px 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+  .foot p { margin: 0; }
+
+  /* ---------- bottom bar & toast ---------- */
+  .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: center; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--ground); }
+  .bottom-bar .btn-primary { flex: 1 1 auto; }
+  .btn-bottom-back { flex: 0 0 auto; height: 50px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 800; }
+  .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 50; max-width: calc(100% - 32px); padding: 11px 18px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 14px; font-weight: 600; text-align: center; opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .18s ease-out, transform .18s ease-out; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (min-width: 1000px) {
+    .bottom-bar { display: none; }
+    .toast { bottom: 24px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .001ms !important; }
+  }
+
+  /* ---------- print sheet (PDF 저장 / 인쇄) ---------- */
+  .print-sheet { display: none; }
+
+  @page { size: A4; margin: 15mm 17mm 14mm 17mm; }
+
+  @media print {
+    html { color-scheme: light !important; }
+    html, body { background: #FFFFFF !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; }
+    body {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding-bottom: 0 !important;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    body > *:not(#printSheet) { display: none !important; }
+    #printSheet {
+      display: block !important;
+      font-family: "Batang", "바탕", "Nanum Myeongjo", "Noto Serif KR", "Noto Serif CJK KR", serif;
+      font-size: 10.5pt;
+      font-weight: 400;
+      line-height: 1.5;
+      color: #000000;
+      text-align: left;
+    }
+    #printSheet .doc-title { margin: 0 0 5mm; text-align: center; font-size: 20pt; font-weight: 700; letter-spacing: .5em; padding-left: .5em; line-height: 1.25; }
+    #printSheet .doc-parties { margin: 0 0 3mm; font-size: 10.5pt; }
+    #printSheet .doc-party { margin: 0 0 1.5mm; }
+    #printSheet .doc-party p { margin: 0; }
+    #printSheet .doc-role { font-weight: 700; margin-right: 2.5mm; }
+    #printSheet .doc-pname { font-weight: 700; }
+    #printSheet .doc-pdetail { display: block; }
+    #printSheet .doc-subject { margin: 0 0 3.5mm; font-weight: 700; }
+    #printSheet .doc-subject-l { margin-right: 4mm; }
+    #printSheet .doc-sec { margin: 0 0 2.5mm; break-inside: avoid; page-break-inside: avoid; }
+    #printSheet .doc-h { margin: 0 0 .8mm; font-size: 11pt; font-weight: 700; line-height: 1.4; break-after: avoid; page-break-after: avoid; }
+    #printSheet .doc-line { margin: 0 0 .7mm; text-align: justify; }
+    #printSheet .doc-closing { margin: 2.5mm 0 0; text-align: center; }
+    #printSheet .doc-date { margin: 3mm 0 2mm; text-align: center; letter-spacing: .05em; }
+    #printSheet .doc-sign { margin: 0 0 1.5mm; text-align: center; }
+    #printSheet .doc-seal { font-size: 10pt; color: #000000; }
+    #printSheet .doc-to { margin: 3mm 0 0; text-align: center; font-size: 11pt; font-weight: 700; break-before: avoid; page-break-before: avoid; }
+  }
+</style><style>
+  /* ---------- additions for cyber-defamation helper ---------- */
+  .seg.seg-col { grid-template-columns: 1fr; }
+  .seg.seg-col .seg-opt span { justify-content: flex-start; text-align: left; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; min-height: 50px; font-size: 14px; line-height: 1.35; }
+  .seg-opt span small { display: block; font-weight: 500; font-size: 11.5px; line-height: 1.4; color: var(--quiet); }
+  .seg-opt input:checked + span small { color: var(--on-key); opacity: .82; }
+  .status-pill.none { background: var(--card); color: var(--quiet); }
+  .calc-list .v.wrap { white-space: normal; text-align: right; overflow-wrap: anywhere; }
+  .hero [style*="font-size:17px"] { color: var(--text); }
+  .doc-card .doc-h { margin-top: 10px; }
+  .doc-card .doc-sec .doc-h:first-child { margin-top: 0; }
+  .calc-list li.row-wrap { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .calc-list li.row-wrap .v { text-align: left; white-space: normal; font-weight: 700; }
+  .calc-list li.row-wrap .k { font-weight: 600; }
+  #printSheet .doc-line.ev { text-align: left; overflow-wrap: anywhere; word-break: break-all; }
+</style>
+<style>
+/* hub back link */
+.hub-back{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;padding:5px 11px;border-radius:999px;background:var(--fill,rgba(127,127,127,.1));color:var(--quiet,#5F656D);font-size:12.5px;font-weight:600;text-decoration:none;line-height:1.2}
+.hub-back:hover{opacity:.72}
+.hub-back:focus-visible{outline:2px solid var(--text,#111);outline-offset:2px}
+</style>
+</head>
+<body class="view-form tab-diag">
+<div class="wrap">
+<a href="../" class="hub-back" aria-label="전체 앱 목록으로 돌아가기">← 전체 앱 목록으로 돌아가기</a>
+  <header class="top">
+    <div class="brand">
+      <h1>악플 고소 가능성 진단기</h1>
+      <p class="sub">특정성·공연성 자가진단 · 모욕 6개월 D-day · 고소장 · 경찰 인정 채증까지 한 번에</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-key-sm" id="btn-example">예시 자동 채우기</button>
+      <button type="button" class="btn-quiet" id="btn-reset">초기화</button>
+    </div>
+  </header>
+
+  <nav class="doc-tabs" role="tablist" aria-label="화면 선택">
+    <button type="button" class="doc-tab" role="tab" id="tab-diag" data-tab="diag" aria-selected="true" aria-controls="panel-diag"><span class="doc-tab-ico" aria-hidden="true">🔍</span>고소 진단</button>
+    <button type="button" class="doc-tab" role="tab" id="tab-complaint" data-tab="complaint" aria-selected="false" aria-controls="panel-complaint"><span class="doc-tab-ico" aria-hidden="true">📝</span>고소장</button>
+    <button type="button" class="doc-tab" role="tab" id="tab-check" data-tab="check" aria-selected="false" aria-controls="panel-check"><span class="doc-tab-ico" aria-hidden="true">📸</span>채증</button>
+  </nav>
+
+  <!-- ===================== 1. 고소 가능성 자가진단 ===================== -->
+  <div class="tab-panel" id="panel-diag" role="tabpanel" aria-labelledby="tab-diag">
+    <div class="view-toggle" role="group" aria-label="입력 화면과 진단 결과 전환">
+      <button type="button" class="view-btn" data-view="form" aria-pressed="true">입력</button>
+      <button type="button" class="view-btn" data-view="doc" aria-pressed="false">진단 결과</button>
+    </div>
+
+    <div class="layout">
+      <div class="col-form">
+
+        <section class="card">
+          <h2 class="card-title">발생 플랫폼 · 발언 날짜</h2>
+          <p class="card-sub">어디서, 언제 있었던 일인지 고르세요. 모욕죄는 범인을 알게 된 날부터 6개월 안에 고소해야 합니다.</p>
+          <p class="field-label" style="margin: 0 0 6px;">발생 플랫폼</p>
+          <div class="chips" id="platform-chips" role="group" aria-label="발생 플랫폼">
+            <button type="button" class="chip" data-platform="youtube" aria-pressed="true">유튜브</button>
+            <button type="button" class="chip" data-platform="sns" aria-pressed="false">인스타·SNS</button>
+            <button type="button" class="chip" data-platform="news" aria-pressed="false">네이버·뉴스 댓글</button>
+            <button type="button" class="chip" data-platform="comm" aria-pressed="false">커뮤니티</button>
+            <button type="button" class="chip" data-platform="chat" aria-pressed="false">단톡방·오픈채팅</button>
+            <button type="button" class="chip" data-platform="game" aria-pressed="false">온라인게임</button>
+          </div>
+          <div class="fields two" style="margin-top: 14px;">
+            <div class="field">
+              <label for="f-postedAt">발언 날짜</label>
+              <input class="control" id="f-postedAt" data-field="postedAt" type="date">
+            </div>
+            <div class="field">
+              <label for="f-knownAt">범인(작성자)을 알게 된 날 <span class="opt">(선택)</span></label>
+              <input class="control" id="f-knownAt" data-field="knownAt" type="date">
+              <p class="note" style="margin-top: 0;">익명 게시물은 게시일이 아니라 작성자가 누구인지 안 날부터 6개월을 셉니다. 모르면 비워 두세요.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">표현 유형</h2>
+          <p class="card-sub">문제가 된 글이 사실을 말한 것인지, 욕설·비하인지에 따라 적용되는 죄명이 달라집니다.</p>
+          <div class="seg seg-col" role="radiogroup" aria-label="표현 유형">
+            <label class="seg-opt"><input type="radio" name="expression" data-field="expression" value="insult"><span>단순 욕설·비하 <small>사실 적시 없이 경멸적 표현만 → 모욕죄(형법 제311조)</small></span></label>
+            <label class="seg-opt"><input type="radio" name="expression" data-field="expression" value="fact"><span>구체적 사실 적시 <small>“횡령했다”처럼 특정 사실을 드러냄 → 정보통신망법 제70조 제1항</small></span></label>
+            <label class="seg-opt"><input type="radio" name="expression" data-field="expression" value="false"><span>허위 사실 적시 <small>거짓인 줄 알면서 퍼뜨림 → 정보통신망법 제70조 제2항</small></span></label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">특정성 — 나를 알아볼 수 있었나요?</h2>
+          <p class="card-sub">그 표현만 보고 주위 사정을 합쳐 봤을 때 ‘누구를 가리키는지’ 알아볼 수 있어야 합니다.</p>
+          <div class="seg seg-col" role="radiogroup" aria-label="특정성">
+            <label class="seg-opt"><input type="radio" name="spec" data-field="spec" value="direct"><span>실명·얼굴·연락처·직장 등이 함께 노출됨 <small>직접 지목 → 특정성 충족</small></span></label>
+            <label class="seg-opt"><input type="radio" name="spec" data-field="spec" value="context"><span>닉네임이지만 지인이 알아볼 수 있는 정황이 있음 <small>프로필 사진·자기소개·같은 닉네임의 다른 글·특정 사건 언급 등</small></span></label>
+            <label class="seg-opt"><input type="radio" name="spec" data-field="spec" value="anon"><span>익명 닉네임만 있고 알아볼 정황이 없음 <small>주위 사정으로도 누구인지 알 수 없으면 특정성 부족</small></span></label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">공연성 — 누가 볼 수 있었나요?</h2>
+          <p class="card-sub">불특정 또는 다수인이 인식할 수 있는 상태여야 합니다. 단톡방은 ‘전파가능성’으로 다툽니다.</p>
+          <div class="seg seg-col" role="radiogroup" aria-label="공연성">
+            <label class="seg-opt"><input type="radio" name="pub" data-field="pub" value="public"><span>불특정 다수가 열람 가능 <small>공개 게시판·SNS·뉴스 댓글·오픈채팅 → 공연성 충족</small></span></label>
+            <label class="seg-opt"><input type="radio" name="pub" data-field="pub" value="group"><span>제3자가 있는 단톡방·단체채팅 <small>상대가 퍼뜨릴 가능성이 인정되면 공연성 인정(전파가능성)</small></span></label>
+            <label class="seg-opt"><input type="radio" name="pub" data-field="pub" value="secret"><span>비밀댓글·1:1 DM·본인에게만 전달 <small>제3자가 볼 수 없어 원칙적으로 공연성 부족</small></span></label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">그 밖에 확인할 정황</h2>
+          <label class="check-item">
+            <input type="checkbox" data-check="provoked">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">내가 먼저 도발·욕설했거나, 상대의 도발에 반박·유도하는 과정에서 나온 발언이다
+              <span class="check-desc">서로 욕설을 주고받았거나 도발에 대한 반응이라면 위법성 조각(형법 제20조)이나 상호모욕이 다퉈질 수 있습니다.</span>
+            </span>
+          </label>
+        </section>
+
+      </div>
+
+      <div class="col-doc">
+        <div class="pane">
+          <section class="card">
+            <div class="field-head" style="margin-bottom: 0;">
+              <h2 class="card-title">고소 성립 가능성</h2>
+              <button type="button" class="link-btn" id="btn-copy-diag">요약 복사</button>
+            </div>
+            <p class="card-sub">특정성 · 공연성 · 표현 유형 세 가지를 종합한 결과입니다.</p>
+            <div id="verdict-body" aria-live="polite"></div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">적용 죄명 · 법정형</h2>
+            <div id="offense-body" aria-live="polite"></div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">모욕죄 고소기간(6개월) D-day</h2>
+            <p class="card-sub">친고죄인 모욕죄는 범인을 알게 된 날부터 6개월이 지나면 고소할 수 없습니다(형사소송법 제230조 제1항).</p>
+            <div id="deadline-body" aria-live="polite"></div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">보완 팁 · 지금 할 일</h2>
+            <p class="card-sub">부족한 요건을 채우고 기한 안에 움직이기 위한 순서입니다.</p>
+            <div id="tip-body" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 2. 고소장 작성기 ===================== -->
+  <div class="tab-panel" id="panel-complaint" role="tabpanel" aria-labelledby="tab-complaint" hidden>
+    <div class="view-toggle" role="group" aria-label="입력 화면과 고소장 미리보기 전환">
+      <button type="button" class="view-btn" data-view="form" aria-pressed="true">입력</button>
+      <button type="button" class="view-btn" data-view="doc" aria-pressed="false">고소장</button>
+    </div>
+
+    <div class="layout">
+      <div class="col-form">
+
+        <section class="card">
+          <h2 class="card-title">고소장 문구 프리셋</h2>
+          <p class="card-sub">진단 탭에서 고른 표현 유형에 맞춰 프리셋이 자동으로 선택됩니다. 여기서 바꾸면 진단 탭에도 함께 반영됩니다.</p>
+          <div class="preset-grid" id="complaint-presets" role="group" aria-label="고소장 프리셋"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">고소인 (피해자)</h2>
+          <p class="card-sub">고소장에 기재될 고소인의 인적 사항입니다. 제출할 때 신분증을 함께 내야 합니다.</p>
+          <div class="fields two">
+            <div class="field">
+              <label for="f-complainantName">성명</label>
+              <input class="control" id="f-complainantName" data-field="complainantName" type="text" autocomplete="off" placeholder="예: 홍길동">
+            </div>
+            <div class="field">
+              <label for="f-complainantPhone">연락처</label>
+              <input class="control" id="f-complainantPhone" data-field="complainantPhone" type="tel" autocomplete="off" placeholder="예: 010-0000-0000">
+            </div>
+            <div class="field span-2">
+              <label for="f-complainantAddr">주소</label>
+              <input class="control" id="f-complainantAddr" data-field="complainantAddr" type="text" autocomplete="off" placeholder="예: 부산광역시 연제구 중앙대로 1000, 101동 1203호">
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">피고소인 (작성자)</h2>
+          <p class="card-sub">성명을 모르면 비워 두세요. 고소장에는 ‘성명불상’으로 기재되고, 닉네임·계정ID·프로필 URL로 특정합니다.</p>
+          <div class="fields two">
+            <div class="field">
+              <label for="f-defName">성명 <span class="opt">(알면 입력)</span></label>
+              <input class="control" id="f-defName" data-field="defName" type="text" autocomplete="off" placeholder="모르면 비워 두세요">
+            </div>
+            <div class="field">
+              <label for="f-defNick">닉네임 · 계정ID</label>
+              <input class="control" id="f-defNick" data-field="defNick" type="text" autocomplete="off" placeholder="예: @truth_teller_77">
+            </div>
+            <div class="field span-2">
+              <label for="f-defUrl">프로필 URL <span class="opt">(선택)</span></label>
+              <input class="control" id="f-defUrl" data-field="defUrl" type="text" inputmode="url" autocomplete="off" placeholder="예: https://www.youtube.com/@truth_teller_77">
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">진단 탭 연동 정보 <span class="opt">(자동)</span></h2>
+          <p class="card-sub">진단 탭에서 고른 플랫폼·발언일·적용 죄명이 자동으로 채워집니다. 여기서 바꾸면 진단 탭에도 함께 저장됩니다.</p>
+          <div class="fields two">
+            <div class="field">
+              <label for="f-link-platform">플랫폼</label>
+              <select class="control" id="f-link-platform" data-link="platform">
+                <option value="youtube">유튜브</option>
+                <option value="sns">인스타·SNS</option>
+                <option value="news">네이버·뉴스 댓글</option>
+                <option value="comm">커뮤니티</option>
+                <option value="chat">단톡방·오픈채팅</option>
+                <option value="game">온라인게임</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-link-postedAt">발언 날짜</label>
+              <input class="control" id="f-link-postedAt" data-link="postedAt" type="date">
+            </div>
+            <div class="field span-2">
+              <span class="field-label">적용 죄명</span>
+              <p class="amount-words" id="link-offense">진단 탭에서 표현 유형을 고르면 표시됩니다.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">문제가 된 발언</h2>
+          <div class="fields two">
+            <div class="field span-2">
+              <label for="f-speech">발언 원문</label>
+              <textarea class="control" id="f-speech" data-field="speech" rows="4" placeholder='예: "홍길동은 회삿돈을 횡령했다. 사기꾼이다."'></textarea>
+              <p class="note" style="margin-top: 0;">삭제·수정된 글은 이미 캡처해 둔 원문 그대로 적으세요. 따옴표 없이 적어도 고소장에서 인용 처리됩니다.</p>
+            </div>
+            <div class="field span-2">
+              <label for="f-postUrl">게시물 URL <span class="opt">(선택)</span></label>
+              <input class="control" id="f-postUrl" data-field="postUrl" type="text" inputmode="url" autocomplete="off" placeholder="예: https://www.youtube.com/watch?v=...">
+            </div>
+            <div class="field span-2">
+              <label for="f-postWhere">게시 위치 · 제목 <span class="opt">(선택)</span></label>
+              <input class="control" id="f-postWhere" data-field="postWhere" type="text" autocomplete="off" placeholder="예: ○○뉴스 ‘지역 인사’ 영상 댓글 3번째">
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="field-head">
+            <h2 class="card-title">범죄사실 및 고소이유</h2>
+            <button type="button" class="link-btn" id="btn-regen">자동 문구로 되돌리기</button>
+          </div>
+          <p class="card-sub">진단 결과와 발언 원문으로 자동 작성됩니다. 자유롭게 고쳐도 되고, 고친 내용은 그대로 저장됩니다.</p>
+          <div class="field">
+            <textarea class="control" id="f-reason" data-field="reason" rows="14" aria-label="범죄사실 및 고소이유" placeholder="진단 탭의 내용을 입력하면 이곳에 범죄사실과 고소이유가 자동으로 작성됩니다."></textarea>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">제출 정보</h2>
+          <div class="fields two">
+            <div class="field">
+              <label for="f-writeDate">작성일</label>
+              <input class="control" id="f-writeDate" data-field="writeDate" type="date">
+            </div>
+            <div class="field">
+              <label for="f-station">관할 경찰서</label>
+              <select class="control" id="f-station" data-field="station">
+                <option value="">경찰서를 선택하세요</option>
+                <option value="부산연제경찰서">부산연제경찰서</option>
+                <option value="부산해운대경찰서">부산해운대경찰서</option>
+                <option value="부산남부경찰서">부산남부경찰서</option>
+                <option value="부산동래경찰서">부산동래경찰서</option>
+                <option value="부산진경찰서">부산진경찰서</option>
+                <option value="부산동부경찰서">부산동부경찰서</option>
+                <option value="부산중부경찰서">부산중부경찰서</option>
+                <option value="부산서부경찰서">부산서부경찰서</option>
+                <option value="부산영도경찰서">부산영도경찰서</option>
+                <option value="부산사상경찰서">부산사상경찰서</option>
+                <option value="부산사하경찰서">부산사하경찰서</option>
+                <option value="부산금정경찰서">부산금정경찰서</option>
+                <option value="부산북부경찰서">부산북부경찰서</option>
+                <option value="부산강서경찰서">부산강서경찰서</option>
+                <option value="부산기장경찰서">부산기장경찰서</option>
+                <option value="기타">기타 (직접 입력)</option>
+              </select>
+            </div>
+            <div class="field span-2" id="station-etc-field" hidden>
+              <label for="f-stationEtc">경찰서 이름</label>
+              <input class="control" id="f-stationEtc" data-field="stationEtc" type="text" autocomplete="off" placeholder="예: 서울강남경찰서">
+            </div>
+          </div>
+          <p class="note">피고소인의 주소지, 범죄가 일어난 곳, 고소인의 주거지 중 한 곳을 관할하는 경찰서에 제출할 수 있습니다. 경찰서를 고르지 않으면 ‘○○경찰서장’으로 표시됩니다.</p>
+        </section>
+
+      </div>
+
+      <div class="col-doc">
+        <div class="pane">
+          <section class="card doc-card" id="sec-doc">
+            <h2 class="card-title">고소장 완성본 미리보기</h2>
+            <p class="card-sub">빈 항목은 ○○○으로 표시됩니다. 입력 내용이 바뀌면 실시간으로 갱신됩니다.</p>
+            <div class="doc-actions">
+              <button type="button" class="btn-primary btn-doc" id="btn-copy">전문 복사</button>
+              <a class="btn-secondary btn-doc" id="btn-txt" download>텍스트(.txt)</a>
+              <a class="btn-secondary btn-doc" id="btn-doc" download>Word(.doc)</a>
+              <button type="button" class="btn-secondary btn-doc btn-print" id="btn-print">🖨️ PDF 저장·인쇄</button>
+            </div>
+            <p class="print-hint">‘PDF 저장·인쇄’를 누르고 인쇄 창에서 대상을 ‘PDF로 저장’으로 선택하면 A4 PDF가 됩니다. 제출 전에 채증 탭에서 증거를 먼저 확보하세요.</p>
+            <div class="warn-box" id="doc-warn" role="alert" hidden></div>
+            <p class="doc-meta" id="doc-meta">핵심 항목 0/8 입력됨</p>
+            <article class="doc" id="doc-view" aria-label="생성된 고소장"></article>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 3. 채증 체크리스트 ===================== -->
+  <div class="tab-panel" id="panel-check" role="tabpanel" aria-labelledby="tab-check" hidden>
+    <div class="guide-layout">
+
+      <section class="card">
+        <div class="warn-box" style="margin-top: 0;">
+          <p>⚠ 삭제·차단·닉네임 변경 전에 증거부터 확보하세요.</p>
+          <p>게시물이 삭제되어도 캡처와 PDF가 있으면 고소할 수 있고, 수사기관은 플랫폼에 작성자 정보를 요청할 수 있습니다. 다만 원본이 사라지면 작성자를 특정하기 훨씬 어려워집니다.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">경찰이 인정하는 채증 순서</h2>
+        <p class="card-sub">순서대로 해 보세요. 체크한 내용은 이 기기에 저장됩니다.</p>
+        <p class="guide-progress" id="ev-progress">0 / 6 완료</p>
+        <div class="checklist">
+          <label class="check-item step-item">
+            <input type="checkbox" data-check="ev.s1">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">
+              <span class="step-head"><span class="step-no" aria-hidden="true">1</span>URL·작성자·시각이 함께 보이는 전체화면 캡처</span>
+              <span class="step-desc">브라우저 주소창(URL)과 닉네임·작성 일시·본문이 한 화면에 들어오도록 캡처합니다. 화면 일부만 잘라 낸 캡처는 원본과 다르다는 의심을 받을 수 있습니다.</span>
+            </span>
+          </label>
+          <label class="check-item step-item">
+            <input type="checkbox" data-check="ev.s2">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">
+              <span class="step-head"><span class="step-no" aria-hidden="true">2</span>전체 화면 PDF로 원본 형태 보존</span>
+              <span class="step-desc">브라우저 인쇄( Ctrl+P )에서 대상 ‘PDF로 저장’을 고르면 URL·날짜·페이지 전체가 그대로 남습니다. 스크롤이 긴 댓글·대화도 한 번에 보존됩니다.</span>
+            </span>
+          </label>
+          <label class="check-item step-item">
+            <input type="checkbox" data-check="ev.s3">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">
+              <span class="step-head"><span class="step-no" aria-hidden="true">3</span>작성자 프로필·계정 ID 캡처</span>
+              <span class="step-desc">닉네임, 계정 ID(@…), 프로필 사진, 자기소개, 가입일, 구독자·팔로워 수를 캡처합니다. 같은 계정의 다른 게시물·댓글도 함께 모으면 특정성과 악의를 뒷받침합니다.</span>
+            </span>
+          </label>
+          <label class="check-item step-item">
+            <input type="checkbox" data-check="ev.s4">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">
+              <span class="step-head"><span class="step-no" aria-hidden="true">4</span>시간·맥락이 이어지게 (앞뒤 댓글·대화 흐름)</span>
+              <span class="step-desc">댓글은 위아래 문맥이 보이게, 대화는 처음부터 끝까지 이어서 캡처합니다. 앞뒤를 잘라내면 조작 의심을 받고, 도발·반박 여부도 함께 드러나야 합니다.</span>
+            </span>
+          </label>
+          <label class="check-item step-item">
+            <input type="checkbox" data-check="ev.s5">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">
+              <span class="step-head"><span class="step-no" aria-hidden="true">5</span>원본 파일 백업 · 2차 유포 화면도</span>
+              <span class="step-desc">캡처 원본(압축 전)·영상·음성 원본을 지우지 말고 클라우드나 USB에 따로 보관합니다. 누군가 인용·리포스트·캡처 유포한 화면도 함께 캡처하세요.</span>
+            </span>
+          </label>
+          <label class="check-item step-item">
+            <input type="checkbox" data-check="ev.s6">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">
+              <span class="step-head"><span class="step-no" aria-hidden="true">6</span>제3자 열람·전파 증빙 확보</span>
+              <span class="step-desc">조회수·좋아요·공유 수, 단톡방 인원수와 방 이름, 지인이 봤다는 목격 진술(카톡 캡처)을 모읍니다. 공연성과 전파가능성을 뒷받침하는 자료입니다.</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">채증 항목 체크리스트</h2>
+        <p class="card-sub">하나씩 확인하며 캡처해 두세요. 체크 내용은 이 기기에 저장됩니다.</p>
+        <p class="guide-progress" id="ck-progress">0 / 13 준비</p>
+        <div class="checklist check-grid" id="ck-list">
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.full">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">전체화면 캡처 (URL·닉네임·일시·본문 포함)
+              <span class="check-desc">주소창이 보이게, 화면 전체를 캡처합니다.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.pdf">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">전체 화면 PDF 저장본
+              <span class="check-desc">브라우저 인쇄 → ‘PDF로 저장’. 원본 형태 보존용.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.profile">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">작성자 프로필 화면 캡처
+              <span class="check-desc">닉네임·계정ID·사진·자기소개·가입일·팔로워 수.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.otherPosts">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">같은 계정의 다른 게시물·댓글 캡처
+              <span class="check-desc">같은 닉네임이 쓰인 맥락, 반복적 적대 표현.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.context">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">전후 맥락(앞뒤 댓글·대화 처음부터) 캡처
+              <span class="check-desc">도발·반박이 있었는지까지 드러나게 이어서 캡처.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.url">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">게시물 원본 URL 메모
+              <span class="check-desc">고소장과 증거자료에 적을 정확한 주소.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.backup">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">캡처 원본 파일 백업 (클라우드·USB)
+              <span class="check-desc">압축 전 원본·영상·음성 원본을 따로 보관.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.views">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">조회수·좋아요·공유 수 화면 캡처
+              <span class="check-desc">다수인이 열람했다는 정황(공연성).</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.spread">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">2차 유포·인용 화면 캡처
+              <span class="check-desc">리포스트·캡처 유포·기사 인용 등.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.witness">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">지인 목격·제3자 열람 정황 확보
+              <span class="check-desc">“나인 줄 알았다”는 목격 진술·카톡 캡처.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.room">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">단톡방·대화방 이름·참여 인원 캡처 (해당 시)
+              <span class="check-desc">전파가능성을 보여 주는 근거.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.identity">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">나를 특정할 수 있는 정황 캡처
+              <span class="check-desc">프로필 사진·소속·직장·특정 사건 언급 등.</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check="ck.idcard">
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">고소인 신분증 사본 준비
+              <span class="check-desc">경찰서 제출 시 신분증 제시·사본 제출.</span></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">실무 FAQ</h2>
+
+        <details class="faq">
+          <summary>① 성명불상자(익명)도 고소할 수 있나요? 영장·IP 추적은 어떻게 되나요?</summary>
+          <div class="faq-body">
+            <p>네. 닉네임·계정ID·게시물 URL만 있어도 고소장을 접수할 수 있습니다. 경찰은 플랫폼 사업자에게 게시물의 접속 기록·가입자 정보 등 자료를 요청해 작성자를 특정하고, 사업자가 자료를 내지 않거나 추가 확인이 필요하면 압수·수색영장을 발부받아 확보합니다.</p>
+            <p>고소기간은 게시일이 아니라 <strong>그 사람이 범인이라는 사실을 알게 된 날</strong>부터 셉니다(형사소송법 제230조 제1항). 다만 작성자가 늦게 특정될수록 증거가 사라지기 쉬우니, 닉네임·프로필·URL 캡처를 지금 해 두고 고소를 미루지 마세요.</p>
+            <p class="law">근거: 형사소송법 제230조, 정보통신망법(플랫폼 자료 제공 요청), 대법원 2024. 1. 4. 선고 2022도14571 판결(공연성).</p>
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>② 합의금과 형사처벌 수위는 어느 정도인가요?</summary>
+          <div class="faq-body">
+            <p>법정형은 모욕죄가 1년 이하의 징역·금고 또는 200만원 이하의 벌금, 정보통신망법 제70조 제1항(사실 적시)이 3년 이하의 징역 또는 3천만원 이하의 벌금, 같은 조 제2항(허위 사실)이 7년 이하의 징역 등입니다.</p>
+            <p>실제로는 초범·단순 욕설 사안에서 벌금형(약식명령)이 내려지는 경우가 많고, 합의하면 처벌불원 또는 고소취소로 사건이 종결될 수 있습니다. 합의금은 정해진 기준이 없어 피해 정도·당사자 관계·가해자의 경제력에 따라 달라집니다. 합의하더라도 <strong>고소취소·처벌불원 의사를 수사기관에 제출</strong>해야 효력이 생깁니다.</p>
+            <p class="law">근거: 형법 제311조, 정보통신망법 제70조(2026. 1. 6. 개정), 형사소송법 제232조.</p>
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>③ 모욕은 6개월이라는데 명예훼손도 6개월 안에 고소해야 하나요?</summary>
+          <div class="faq-body">
+            <p>아닙니다. <strong>모욕죄만 친고죄</strong>라서 범인을 알게 된 날부터 6개월(형사소송법 제230조 제1항)이 지나면 고소할 수 없습니다.</p>
+            <p>명예훼손(형법 제307조)과 정보통신망법 제70조 명예훼손은 반의사불벌죄라 6개월 고소기간이 적용되지 않고, 공소시효(사실 적시 5년, 허위 사실 7년) 안이면 고소할 수 있습니다. 다만 한 게시물에 욕설과 사실 적시가 섞여 있으면 모욕 부분은 6개월 안에 함께 고소하세요.</p>
+            <p class="law">근거: 형법 제312조, 정보통신망법 제70조 제3항, 형사소송법 제249조.</p>
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>④ 내가 먼저 도발했거나 서로 욕설을 주고받았으면 어떻게 되나요?</summary>
+          <div class="faq-body">
+            <p>위법성 조각(형법 제20조 사회상규)이나 상호모욕이 다퉈질 수 있어 전체 대화 맥락이 중요합니다. 상대의 도발에 대한 반응으로 볼 수 있는지, 표현의 수준이 사회적 통념상 수인할 만한 범위를 넘었는지가 쟁점입니다.</p>
+            <p>대화 전체를 시간 순서대로 캡처하고, 내가 먼저 시작한 것인지 반박 과정에서 나온 것인지 확인하세요. ‘내가 먼저 도발’ 항목을 체크하면 진단 결과에도 반영됩니다.</p>
+            <p class="law">근거: 형법 제20조, 제311조.</p>
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>⑤ 1:1 DM이나 비밀댓글도 고소되나요?</summary>
+          <div class="faq-body">
+            <p>제3자가 볼 수 없어 원칙적으로 공연성이 부정됩니다. 대법원은 단체 대표에게 1:1 카카오톡으로 보낸 메시지에 대해 공연성을 인정하기 어렵다고 보았습니다(대법원 2024. 1. 4. 선고 2022도14571 판결).</p>
+            <p>상대가 캡처해 제3자에게 전달할 가능성이 객관적으로 인정될 때에만 예외적으로 공연성이 인정될 수 있습니다. 다만 협박·스토킹 등 다른 죄나 민사상 손해배상 청구는 별도로 검토할 수 있습니다.</p>
+            <p class="law">근거: 대법원 2020. 11. 19. 선고 2020도5813 전원합의체 판결(전파가능성), 2024. 1. 4. 선고 2022도14571 판결.</p>
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>⑥ 글이 삭제됐는데도 고소할 수 있나요?</summary>
+          <div class="faq-body">
+            <p>캡처·PDF 등 증거가 있으면 고소할 수 있고, 수사기관은 플랫폼 사업자에게 접속 기록·작성자 정보 등을 요청할 수 있습니다. 다만 삭제 뒤에는 증거를 확보하기 어려우니 삭제 요청·신고 전에 모든 화면을 먼저 캡처해 두세요.</p>
+            <p>삭제됐다면 삭제 전 캡처 파일과 그 파일의 촬영 일시(메타데이터)를 보관하세요.</p>
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>⑦ 고소장은 어디에 내고, 접수 후 절차는 어떻게 되나요?</summary>
+          <div class="faq-body">
+            <p>피고소인의 주소지, 범죄가 일어난 곳, 고소인의 주거지 중 한 곳을 관할하는 경찰서에 제출합니다. 고소장과 증거자료, 신분증을 가지고 방문하거나 우편으로 보낼 수 있습니다.</p>
+            <p>접수 후 <strong>고소인 조사 → 피고소인 조사 → 검찰 송치(약식명령 또는 정식 기소)</strong> 순으로 진행됩니다. 고소인 조사에 출석해 캡처 원본을 제출해야 하므로 증거 파일을 지우지 마세요.</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="card">
+        <p class="note" style="margin-top: 0;">이 체크리스트는 일반적인 실무 기준을 정리한 참고 자료이며, 개별 사안의 증거 채택 여부는 수사기관·법원의 판단에 따릅니다.</p>
+      </section>
+
+    </div>
+  </div>
+
+  <footer class="foot">
+    <p>본 도구는 입력된 내용을 바탕으로 고소 가능성을 참고용으로 진단하고 표준 고소장 형식으로 정리해 주는 문서 작성 도구이며, 개별 사건에 대한 법률 자문이나 결과를 보장하지 않습니다.</p>
+    <p>표시된 법정형·기간은 2026년 12월 현재 형법(제311조·제312조), 정보통신망법(제70조), 형사소송법(제230조)과 대법원 판례를 참고한 내용입니다. 실제 적용은 최신 법령과 사안의 구체적 사실관계에 따라 달라집니다.</p>
+    <p>입력한 정보는 이 기기(브라우저)에만 저장되며 외부로 전송되지 않습니다. 제출 전에 내용을 다시 확인하시기 바랍니다.</p>
+  </footer>
+</div>
+
+<div class="bottom-bar">
+  <button type="button" class="btn-secondary btn-bottom-back" id="btn-bottom-back" hidden>← 입력</button>
+  <button type="button" class="btn-primary" id="btn-bottom">진단 결과 보기</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="print-sheet" id="printSheet" aria-hidden="true"></div>
+
+<script>
+/* ======================================================
+   Core : data, dates, diagnosis, complaint model & rendering
+   ====================================================== */
+(function () {
+  'use strict';
+
+  function escapeHTML(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function trimStr(x) { return String(x == null ? '' : x).replace(/^\s+|\s+$/g, ''); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function isoOf(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function parseISO(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimStr(iso));
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  }
+  function addDays(iso, days) {
+    var d = parseISO(iso);
+    if (!d) return '';
+    d.setDate(d.getDate() + days);
+    return isoOf(d);
+  }
+  function addMonthsClamped(iso, months) {
+    var d = parseISO(iso);
+    if (!d) return '';
+    var first = new Date(d.getFullYear(), d.getMonth() + months, 1);
+    var lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    return isoOf(new Date(first.getFullYear(), first.getMonth(), Math.min(d.getDate(), lastDay)));
+  }
+  function addYearsClamped(iso, years) {
+    return addMonthsClamped(iso, years * 12);
+  }
+  function diffDays(a, b) {
+    var da = parseISO(a), db = parseISO(b);
+    if (!da || !db) return 0;
+    return Math.round((db - da) / 86400000);
+  }
+  function fmtDot(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimStr(iso));
+    if (!m) return '20○○. ○. ○.';
+    return m[1] + '. ' + Number(m[2]) + '. ' + Number(m[3]) + '.';
+  }
+  function ddayText(days) {
+    if (days == null) return '—';
+    if (days > 0) return 'D-' + days;
+    if (days === 0) return 'D-DAY';
+    return 'D+' + (-days);
+  }
+
+  /* ---------- constants ---------- */
+  var PLATFORMS = {
+    youtube: { label: '유튜브', full: '유튜브 댓글·커뮤니티' },
+    sns: { label: '인스타·SNS', full: '인스타그램 등 SNS' },
+    news: { label: '네이버·뉴스 댓글', full: '네이버·뉴스 댓글' },
+    comm: { label: '커뮤니티', full: '온라인 커뮤니티 게시판' },
+    chat: { label: '단톡방·오픈채팅', full: '단체 채팅방·오픈채팅' },
+    game: { label: '온라인게임', full: '온라인 게임 채팅·게시판' }
+  };
+  var PLATFORM_IDS = ['youtube', 'sns', 'news', 'comm', 'chat', 'game'];
+  function platformLabel(id) { return PLATFORMS[id] ? PLATFORMS[id].label : PLATFORMS.youtube.label; }
+  function platformFull(id) { return PLATFORMS[id] ? PLATFORMS[id].full : PLATFORMS.youtube.full; }
+
+  var EXPR = {
+    insult: { id: 'insult', label: '단순 욕설·비하', short: '모욕', offense: '모욕', article: '형법 제311조', no: '①', desc: '사실 적시 없이 경멸적 표현만' },
+    fact: { id: 'fact', label: '구체적 사실 적시', short: '명예훼손(사실)', offense: '명예훼손 (사실 적시)', article: '정보통신망법 제70조 제1항', no: '②', desc: '“횡령했다”처럼 특정 사실을 드러냄' },
+    'false': { id: 'false', label: '허위 사실 적시', short: '명예훼손(허위)', offense: '명예훼손 (허위 사실)', article: '정보통신망법 제70조 제2항', no: '③', desc: '거짓인 줄 알면서 퍼뜨림' }
+  };
+  var EXPR_IDS = ['insult', 'fact', 'false'];
+
+  var OFFENSES = {
+    insult: {
+      name: '모욕죄',
+      docName: '모욕',
+      article: '형법 제311조',
+      penalty: '1년 이하의 징역이나 금고 또는 200만원 이하의 벌금',
+      nature: '친고죄 — 고소가 있어야 공소를 제기할 수 있음 (형법 제312조 제1항)',
+      gosoTerm: '범인을 알게 된 날부터 6개월 (형사소송법 제230조 제1항)',
+      gosoShort: '6개월',
+      solYears: 5,
+      note: '모욕죄에는 정보통신망법 특례가 없어 온라인 모욕도 형법 제311조를 적용합니다. 고소가 있어야 공소를 제기할 수 있고, 6개월이 지나면 고소권이 상실됩니다. 같은 글에 사실 적시가 섞여 있으면 명예훼손이 함께 성립할 수 있습니다.'
+    },
+    fact: {
+      name: '정보통신망 이용촉진 및 정보보호 등에 관한 법률 위반(명예훼손)',
+      docName: '정보통신망 이용촉진 및 정보보호 등에 관한 법률 위반(명예훼손)',
+      article: '정보통신망법 제70조 제1항',
+      penalty: '3년 이하의 징역 또는 3천만원 이하의 벌금',
+      nature: '반의사불벌죄 — 피해자가 처벌을 원하지 않으면 공소 제기 불가 (같은 조 제3항)',
+      gosoTerm: '제한 없음 (반의사불벌죄)',
+      gosoShort: '제한 없음',
+      solYears: 5,
+      note: '사람을 비방할 목적이 인정되지 않으면 정보통신망법 제70조 대신 형법 제307조 제1항(2년 이하의 징역·금고 또는 500만원 이하 벌금)이 문제 될 수 있습니다. 내용이 진실이어도 공공의 이익이 아니면 처벌될 수 있습니다.'
+    },
+    'false': {
+      name: '정보통신망 이용촉진 및 정보보호 등에 관한 법률 위반(명예훼손)',
+      docName: '정보통신망 이용촉진 및 정보보호 등에 관한 법률 위반(명예훼손)',
+      article: '정보통신망법 제70조 제2항',
+      penalty: '7년 이하의 징역, 10년 이하의 자격정지 또는 7천만원 이하의 벌금',
+      nature: '반의사불벌죄 — 피해자가 처벌을 원하지 않으면 공소 제기 불가 (같은 조 제3항)',
+      gosoTerm: '제한 없음 (반의사불벌죄)',
+      gosoShort: '제한 없음',
+      solYears: 7,
+      note: '거짓인 줄 알면서 허위 사실을 드러낸 경우로 법정형이 가장 무겁습니다(벌금 2026. 1. 6. 개정). 비방할 목적이 부정되면 형법 제307조 제2항(5년 이하의 징역, 10년 이하의 자격정지 또는 1,000만원 이하 벌금)이 문제 될 수 있습니다.'
+    }
+  };
+
+  var SPEC_STATUS = {
+    direct: { pill: 'ok', label: '충족', title: '실명·얼굴 등으로 나를 직접 지목', desc: '표현과 함께 실명·얼굴·연락처 등이 드러났다면 누구를 가리키는지 바로 알아볼 수 있어 특정성 요건을 충족합니다.' },
+    context: { pill: 'warn', label: '보완', title: '닉네임이지만 지인은 알아볼 수 있음', desc: '닉네임·프로필 사진·자기소개·같은 닉네임의 다른 글·특정 사건 언급 등 주위 사정을 종합해 나임을 알아볼 수 있으면 특정성이 인정될 수 있습니다. 그 정황을 캡처해 두세요.' },
+    anon: { pill: 'bad', label: '부족', title: '익명 닉네임만으로는 특정이 어려움', desc: '주위 사정을 종합해도 누구인지 알아볼 수 없으면 특정성이 부족합니다(헌재 2007헌마461). 프로필·다른 게시물·소속·지인 열람 정황 등 단서를 모아 보완하세요.' }
+  };
+  var PUB_STATUS = {
+    public: { pill: 'ok', label: '충족', title: '불특정 다수가 열람할 수 있는 상태', desc: '공개 게시판·SNS·댓글·오픈채팅은 불특정 다수 또는 다수인이 인식할 수 있는 상태로 공연성이 인정됩니다.' },
+    group: { pill: 'warn', label: '보완', title: '제3자가 있는 단톡방 — 전파가능성 다툼', desc: '특정 소수에게만 알렸더라도 상대방이 불특정 또는 다수인에게 전파할 가능성이 객관적으로 인정되면 공연성이 인정됩니다(전파가능성). 참여 인원수·방의 성격·대화 내용을 캡처해 두세요.' },
+    secret: { pill: 'bad', label: '부족', title: '1:1 DM·비밀댓글 — 공연성 부정 가능', desc: '제3자가 볼 수 없어 원칙적으로 공연성이 부정됩니다(대법원 2024. 1. 4. 선고 2022도14571). 상대가 캡처해 제3자에게 전달할 가능성이 객관적으로 인정되는 예외적 사정이 있는지 확인하세요.' }
+  };
+  var EXPR_STATUS = {
+    insult: { pill: 'ok', label: '충족', title: '모욕 — 경멸적 표현', desc: '사실을 적시하지 않은 욕설·비하기라도 사회적 통념상 수인할 수 있는 한도를 넘는 경멸적 표현이면 모욕죄가 됩니다.' },
+    fact: { pill: 'ok', label: '충족', title: '명예훼손 — 사실 적시', desc: '“~했다”처럼 구체적 사실을 드러내면 명예훼손입니다. 내용이 진실이어도 오로지 공공의 이익에 관한 것이 아니면 처벌될 수 있습니다.' },
+    'false': { pill: 'ok', label: '충족', title: '명예훼손 — 허위 사실 적시', desc: '거짓인 줄 알면서 허위 사실을 드러낸 경우로 법정형이 가장 무겁습니다. 허위성에 대한 인식 자료가 중요합니다.' }
+  };
+
+  /* ---------- diagnosis ---------- */
+  function buildDiag(input) {
+    var v = (input && input.v) || {}, c = (input && input.c) || {};
+    var today = (input && input.today) || todayStr();
+    var platform = PLATFORMS[input && input.platform] ? input.platform : 'youtube';
+    var postedAt = trimStr(v.postedAt), knownAt = trimStr(v.knownAt);
+    var expr = EXPR[v.expression] ? v.expression : '';
+    var spec = SPEC_STATUS[v.spec] ? v.spec : '';
+    var pub = PUB_STATUS[v.pub] ? v.pub : '';
+    var provoked = !!c.provoked;
+
+    var baseDate = knownAt || postedAt;
+    var gosoDeadline = baseDate ? addMonthsClamped(baseDate, 6) : '';
+    var daysToGoso = baseDate ? diffDays(today, gosoDeadline) : null;
+    var gosoExpired = (daysToGoso != null && daysToGoso < 0);
+    var solYears = expr ? OFFENSES[expr].solYears : 5;
+    var solDeadline = postedAt ? addYearsClamped(postedAt, solYears) : '';
+    var daysToSol = solDeadline ? diffDays(today, solDeadline) : null;
+    var solExpired = (daysToSol != null && daysToSol < 0);
+
+    var hasAny = !!(postedAt || knownAt || expr || spec || pub || provoked);
+    var missing = [], blockers = [];
+    if (expr === '') missing.push('표현 유형');
+    if (spec === '') missing.push('특정성');
+    if (pub === '') missing.push('공연성');
+    if (spec === 'anon') blockers.push('특정성');
+    if (pub === 'secret') blockers.push('공연성');
+    var insultExpired = (expr === 'insult' && gosoExpired);
+    if (insultExpired) blockers.push('고소기간');
+    var solExpiredBlock = (expr && expr !== 'insult' && solExpired);
+    if (solExpiredBlock) blockers.push('공소시효');
+
+    var level = 'none', levelLabel = '진단 전', headline = '—', desc = '';
+    if (!hasAny) {
+      desc = '표현 유형·특정성·공연성을 고르면 고소 가능성을 진단하고, 모욕죄 6개월 고소기간 D-day를 계산해 드립니다.';
+    } else if (blockers.length) {
+      level = 'low'; levelLabel = '성립 가능성 낮음'; headline = '어려움';
+      var low = [];
+      if (insultExpired) low.push('모욕죄 고소기간(6개월)이 지나 고소권이 상실되었습니다(형사소송법 제230조 제1항).');
+      if (solExpiredBlock) low.push('공소시효(' + solYears + '년)가 지나 처벌할 수 없습니다.');
+      if (spec === 'anon') low.push('익명 닉네임만으로는 특정성이 부족합니다. 주위 정황 또는 수사를 통한 작성자 특정이 필요합니다.');
+      if (pub === 'secret') low.push('1:1 DM·비밀댓글은 제3자가 볼 수 없어 공연성이 인정되기 어렵습니다.');
+      low.push('같은 글에 다른 표현 유형(사실 적시·허위 사실)이 함께 있다면 그 부분으로는 고소가 가능할 수 있으니 유형을 다시 확인하세요.');
+      desc = low.join(' ');
+    } else if (missing.length || provoked || spec === 'context' || pub === 'group') {
+      level = 'need'; levelLabel = '보완 필요'; headline = '보완 필요';
+      var need = [];
+      if (missing.length) need.push(missing.join('·') + ' 항목을 선택하면 정확하게 진단합니다.');
+      if (spec === 'context') need.push('특정성은 지인·주위 사정으로 나임을 알아볼 수 있다는 점을 증명해야 합니다.');
+      if (pub === 'group') need.push('단톡방은 전파가능성(상대가 퍼뜨릴 가능성)에 대한 증명이 필요합니다.');
+      if (provoked) need.push('내 도발·반박이 있었다면 위법성 조각이나 상호모욕이 다퉈질 수 있어 전체 맥락이 중요합니다.');
+      desc = need.join(' ');
+    } else {
+      level = 'high'; levelLabel = '성립 가능성 높음'; headline = '높음';
+      desc = '특정성·공연성·표현 요건이 모두 갖춰진 것으로 보입니다. 표현 수준이 수인한도를 넘었는지는 수사·재판에서 다퉈질 수 있으니, 아래 고소기간 안에 채증과 고소장을 마무리하세요.';
+    }
+
+    var dd = {
+      baseDate: baseDate, usedKnown: !!knownAt, postedAt: postedAt, knownAt: knownAt,
+      gosoDeadline: gosoDeadline, daysToGoso: daysToGoso, gosoExpired: gosoExpired,
+      solDeadline: solDeadline, daysToSol: daysToSol, solYears: solYears, solExpired: solExpired
+    };
+
+    var tips = buildTips({ expr: expr, spec: spec, pub: pub, provoked: provoked, daysToGoso: daysToGoso, gosoExpired: gosoExpired, level: level, blockers: blockers, dd: dd });
+
+    return {
+      platform: platform, platformLabel: platformLabel(platform),
+      postedAt: postedAt, knownAt: knownAt, expr: expr, spec: spec, pub: pub, provoked: provoked,
+      hasAny: hasAny, level: level, levelLabel: levelLabel, headline: headline, desc: desc,
+      missing: missing, blockers: blockers, dd: dd, tips: tips, today: today
+    };
+  }
+
+  function buildTips(x) {
+    var items = [];
+    function add(lv, title, desc, act) { items.push({ level: lv, title: title, desc: desc, act: act || '' }); }
+    var d = x.dd;
+
+    if (x.daysToGoso != null) {
+      if (x.gosoExpired) {
+        if (x.expr === 'insult') add('urgent', '모욕죄 6개월 고소기간 도과', '고소기간이 ' + (-x.daysToGoso) + '일 지났습니다(마감일 ' + fmtDot(d.gosoDeadline) + '). 모욕죄는 더 이상 고소할 수 없습니다. 같은 글에 사실 적시·허위 사실이 있다면 명예훼손(반의사불벌, 공소시효 5~7년)으로 고소할 수 있으니 표현 유형을 다시 확인하세요.', '');
+        else if (x.expr !== 'insult') {
+          add('info', '모욕 부분은 6개월 고소기간 도과', '6개월 기간이 지났어도 명예훼손은 반의사불벌죄라 고소기간 제한이 없습니다. 다만 욕설 부분만 따로 모욕죄로 고소하는 것은 어렵습니다.', '');
+        }
+      } else if (x.daysToGoso <= 30) {
+        add('urgent', '모욕 고소기간 ' + ddayText(x.daysToGoso) + ' — 지금 움직이세요', '마감일 ' + fmtDot(d.gosoDeadline) + '까지 ' + x.daysToGoso + '일 남았습니다. 채증을 마치고 고소장을 바로 내세요.', 'complaint');
+      } else if (x.expr === 'insult') {
+        add('recommend', '모욕 고소기간 ' + ddayText(x.daysToGoso) + ' (마감일 ' + fmtDot(d.gosoDeadline) + ')', '범인을 알게 된 날(' + (d.usedKnown ? '작성자를 안 날' : '발언일 기준') + ')부터 6개월입니다. 시간이 남아도 증거가 사라지기 전에 지금 채증하세요.', 'check');
+      }
+    }
+    if (!x.expr) add('recommend', '표현 유형을 먼저 고르세요', '욕설·비하인지, 사실을 적시했는지, 허위인지에 따라 적용 죄명과 고소기간이 완전히 달라집니다.', '');
+    if (x.spec === 'anon') add('recommend', '익명 닉네임만으로 특정성 보완', '닉네임·프로필 사진·자기소개, 작성자가 신상(얼굴·직장·지역 등)을 공개하기 전후의 글·댓글 맥락, 같은 닉네임이 쓰인 다른 게시물, 지인이 열람한 정황을 모아 캡처하세요. 성명불상자로 고소하면 경찰이 플랫폼에 접속 기록·가입자 정보를 요청해 작성자를 특정합니다.', 'check');
+    if (x.spec === 'context') add('recommend', '지인·주변인이 알아볼 정황을 증명하세요', '프로필 사진·자기소개·소속·특정 사건 언급, “너인 줄 알았다”는 지인 진술(캡처)을 모으면 특정성이 인정될 수 있습니다.', 'check');
+    if (x.pub === 'secret') add('recommend', '1:1 DM·비밀댓글 — 공연성 보완 또는 다른 죄 검토', '상대가 캡처해 제3자에게 전달할 가능성이 있었는지(관계·직업·자리), 협박·스토킹·사이버성폭력 등 다른 죄가 되는 표현은 없는지 확인하세요.', 'check');
+    if (x.pub === 'group') add('recommend', '단톡방은 인원수·방 이름·성격을 캡처하세요', '참여자가 다수이거나 상대가 전파할 수 있는 관계였다는 점(직장·학교·모임)을 보여 주는 화면이 전파가능성 판단에 쓰입니다.', 'check');
+    if (x.provoked) add('recommend', '내 도발 여부 — 전체 맥락 확보', '상대의 도발에 대한 반응이었는지, 상호 욕설이 오갔는지가 위법성 조각·상호모욕의 쟁점입니다. 대화 전체를 시간 순서대로 캡처하세요.', 'check');
+    if (x.expr === 'fact') add('info', '비방할 목적·공익성 판단 자료를 정리하세요', '정보통신망법 제70조는 ‘사람을 비방할 목적’이 요건이고, 진실한 사실로서 오로지 공공의 이익에 관한 것이라면 형법 제310조로 위법성이 조각될 수 있습니다. 상대의 적대 감정·이전 분쟁·과장된 표현을 정리해 두세요.', '');
+    if (x.expr === 'false') add('info', '허위성과 그 인식 자료를 모으세요', '허위 사실 적시 명예훼손은 피고소인이 ‘거짓인 줄 알면서’ 드러냈음이 증명돼야 합니다. 반대로 진실임을 보여 주는 자료가 있으면 수사에서 확인됩니다.', '');
+    if (x.expr === 'insult') add('info', '모욕은 표현 수준·수인한도가 쟁점', '단순한 불쾌감을 준 표현인지, 사회적 평가를 떨어뜨릴 경멸적 표현인지가 다퉈집니다. 같은 사람을 향한 반복·집단적 표현, 맥락이 드러나게 캡처하세요.', '');
+    add('info', '지금 바로 전체화면 캡처·PDF 저장', '삭제·차단·닉네임 변경 전에 URL·작성자·시각이 함께 보이는 전체화면 캡처와 전체 화면 PDF를 확보하세요.', 'check');
+    if (x.level === 'high' || x.level === 'need') add('recommend', '고소장 작성·제출 준비', '진단 결과가 자동으로 고소장에 반영됩니다. 고소장 완성본을 PDF로 저장해 증거자료와 함께 제출하세요.', 'complaint');
+
+    var order = { urgent: 0, recommend: 1, info: 2 };
+    items.sort(function (a, b) { return order[a.level] - order[b.level]; });
+    return items;
+  }
+
+  function buildDiagText(m) {
+    var L = [];
+    L.push('[악플·모욕·명예훼손 고소 가능성 자가진단]');
+    L.push('· 플랫폼: ' + m.platformLabel + ' / 발언일: ' + (m.postedAt ? fmtDot(m.postedAt) : '—') + (m.knownAt ? ' / 범인을 알게 된 날: ' + fmtDot(m.knownAt) : ''));
+    L.push('· 판정: ' + m.levelLabel + (m.hasAny ? ' (' + m.headline + ')' : ''));
+    L.push('· 특정성: ' + (m.spec ? SPEC_STATUS[m.spec].label + ' — ' + SPEC_STATUS[m.spec].title : '미선택') + ' / 공연성: ' + (m.pub ? PUB_STATUS[m.pub].label + ' — ' + PUB_STATUS[m.pub].title : '미선택') + ' / 표현: ' + (m.expr ? EXPR[m.expr].label + ' — ' + EXPR[m.expr].article : '미선택'));
+    if (m.expr) {
+      var o = OFFENSES[m.expr];
+      L.push('· 적용 죄명: ' + o.name + ' (' + o.article + ') — ' + o.penalty + ' / ' + o.gosoTerm + ' / 공소시효 ' + o.solYears + '년');
+    }
+    if (m.dd.baseDate) {
+      L.push('· 모욕 고소기간(6개월) 마감일: ' + fmtDot(m.dd.gosoDeadline) + ' (' + ddayText(m.dd.daysToGoso) + (m.dd.gosoExpired ? ', 도과' : '') + ')');
+      L.push('· 공소시효(' + m.dd.solYears + '년) 만료일: ' + (m.dd.solDeadline ? fmtDot(m.dd.solDeadline) + ' (' + ddayText(m.dd.daysToSol) + ')' : '발언일 입력 후 계산'));
+    }
+    if (m.provoked) L.push('· 내 도발·반박 있음 — 위법성 조각·상호모욕 다툼 가능');
+    if (m.tips.length) {
+      L.push('');
+      L.push('[보완 팁 · 지금 할 일]');
+      var tag = { urgent: '긴급', recommend: '권장', info: '확인' };
+      m.tips.forEach(function (it, i) { L.push((i + 1) + '. [' + tag[it.level] + '] ' + it.title + ' — ' + it.desc); });
+    }
+    return L.join('\n');
+  }
+
+  /* ---------- complaint (고소장) ---------- */
+  function quoteSpeech(speech) {
+    var s = trimStr(speech);
+    if (!s) return '○○○';
+    s = s.replace(/^["“'‘]+|["”'’]+$/g, '');
+    return '"' + s + '"';
+  }
+
+  function autoReason(input) {
+    var v = (input && input.v) || {};
+    var platform = PLATFORMS[input && input.platform] ? input.platform : 'youtube';
+    var where = platformFull(platform);
+    var expr = EXPR[v.expression] ? v.expression : '';
+    var postedAt = trimStr(v.postedAt);
+    var dateTxt = postedAt ? fmtDot(postedAt) + '경 ' : '20○○. ○. ○.경 ';
+    var q = quoteSpeech(v.speech);
+    var pub = v.pub === 'public' || v.pub === 'group' || v.pub === 'secret' ? v.pub : '';
+    var spec = v.spec === 'direct' || v.spec === 'context' || v.spec === 'anon' ? v.spec : '';
+    var L = [];
+
+    L.push('1. 범죄사실');
+    if (expr === 'insult') {
+      L.push('피고소인은 ' + dateTxt + where + '에서 고소인을 향하여 ' + q + '라고 작성·게시하여 공연히 고소인을 모욕하였습니다.');
+    } else if (expr === 'fact') {
+      L.push('피고소인은 ' + dateTxt + where + '에서 고소인을 비방할 목적으로 ' + q + '라고 작성·게시하여 공공연하게 사실을 드러내어 고소인의 명예를 훼손하였습니다.');
+    } else if (expr === 'false') {
+      L.push('피고소인은 ' + dateTxt + where + '에서 고소인을 비방할 목적으로 ' + q + '라고 작성·게시하여 공공연하게 거짓의 사실을 드러내어 고소인의 명예를 훼손하였습니다.');
+    } else {
+      L.push('피고소인은 ' + dateTxt + where + '에서 고소인을 향하여 ' + q + '라고 작성·게시하였습니다.');
+    }
+    if (pub === 'public') L.push('위 게시물은 불특정 다수가 열람할 수 있는 ' + where + '에 게시되어 공연성이 있습니다.');
+    if (pub === 'group') L.push('위 내용은 제3자가 다수 참여한 단체 채팅방에 게시되었고, 참여자들에게 전파될 가능성이 충분하였습니다.');
+    if (spec === 'direct') L.push('위 게시물에는 고소인의 실명·신상 등 고소인을 직접 특정할 수 있는 내용이 함께 기재되어 있습니다.');
+    if (spec === 'context') L.push('위 게시물의 닉네임과 표현은 주위 사정과 종합할 때 고소인을 가리키는 것으로 특정됩니다.');
+
+    L.push('');
+    L.push('2. 고소이유');
+    if (expr === 'insult') {
+      L.push('피고소인의 위 발언은 사실을 적시하지 아니한 경멸적 감정의 표현으로서 사람의 외부적 명예를 침해할 만한 추상적 판단이나 경멸적 감정을 표현한 것으로, 형법 제311조의 모욕죄에 해당합니다. 그 표현의 수준은 사회적 통념상 수인할 수 있는 한도를 넘어 고소인에게 모욕감과 정신적 고통을 주었습니다.');
+      L.push('이 사건 모욕죄는 친고죄로서 범인을 알게 된 날부터 6개월의 고소기간이 적용되는바(형사소송법 제230조 제1항), 고소인은 고소기간 내에 이 고소를 제기합니다.');
+    } else if (expr === 'fact') {
+      L.push('피고소인의 위 게시물은 불특정 다수가 열람할 수 있는 정보통신망에 공공연하게 게시되어 공연성이 있고, 고소인을 비방할 목적으로 구체적인 사실을 드러내어 고소인의 명예를 훼손하였습니다. 위 내용은 진실한 사실로서 오로지 공공의 이익에 관한 것이라고 볼 수 없으므로, 정보통신망 이용촉진 및 정보보호 등에 관한 법률 제70조 제1항에 해당합니다.');
+    } else if (expr === 'false') {
+      L.push('피고소인의 위 게시물은 불특정 다수가 열람할 수 있는 정보통신망에 공공연하게 게시되어 공연성이 있고, 고소인을 비방할 목적으로 거짓의 사실을 드러내어 고소인의 명예를 훼손하였습니다. 위 내용은 진실이 아닌 허위의 사실이고, 피고소인은 그 허위성을 인식하고 있었으므로, 정보통신망 이용촉진 및 정보보호 등에 관한 법률 제70조 제2항에 해당합니다.');
+    } else {
+      L.push('피고소인의 위 게시물은 고소인의 명예를 훼손하고 정신적 고통을 주었으므로, 관계 법령에 따라 처벌하여 주시기 바랍니다.');
+    }
+    L.push('이 사건은 고소인의 명예를 현저히 훼손하고 일상과 직업 활동에 정신적 피해를 입힌 사안으로, 엄정한 수사와 처벌이 필요합니다. 고소인은 피고소인의 처벌을 원하며, 수사에 적극 협조하겠습니다.');
+    return L.join('\n');
+  }
+
+  function buildComplaint(input) {
+    var v = (input && input.v) || {};
+    var today = (input && input.today) || todayStr();
+    var platform = PLATFORMS[input && input.platform] ? input.platform : 'youtube';
+    var expr = EXPR[v.expression] ? v.expression : '';
+    var postedAt = trimStr(v.postedAt);
+    var speech = trimStr(v.speech);
+    var comp = { name: trimStr(v.complainantName), phone: trimStr(v.complainantPhone), addr: trimStr(v.complainantAddr) };
+    var unknownName = !trimStr(v.defName);
+    var def = { name: trimStr(v.defName) || '성명불상', nick: trimStr(v.defNick), url: trimStr(v.defUrl) };
+    var postUrl = trimStr(v.postUrl), postWhere = trimStr(v.postWhere);
+    var dateRaw = trimStr(v.writeDate) || today;
+    var stationRaw = trimStr(v.station);
+    var station = stationRaw === '기타' ? trimStr(v.stationEtc) : stationRaw;
+    var toLine = (station || '○○경찰서') + (/(경찰서|경찰청|검찰청|지청)$/.test(station || '○○경찰서') ? '장' : '') + ' 귀하';
+    if (!station) toLine = '○○경찰서장 귀하';
+
+    var bodyText = trimStr(v.reason) || autoReason(input);
+    var warnings = [];
+
+    var offenseName = expr ? OFFENSES[expr].docName : '';
+    var crimeNames = [];
+    if (expr) crimeNames.push(offenseName);
+    var crimeLine = offenseName || '○○○';
+
+    // evidence
+    var evidence = [];
+    var ev1 = '문제가 된 발언의 전체화면 캡처 및 PDF 저장본' + (postUrl ? ' (URL: ' + postUrl + ')' : '') + (postWhere ? ' — ' + postWhere : '');
+    evidence.push(ev1);
+    var ev2 = '피고소인의 프로필·계정 화면 캡처' + (def.nick ? ' (닉네임·계정ID: ' + def.nick + ')' : '') + (def.url ? ' (프로필 URL: ' + def.url + ')' : '');
+    evidence.push(ev2);
+    evidence.push('고소인 신분증 사본');
+
+    // body lines parsed into paragraphs/headings
+    var paras = [];
+    bodyText.split(/\r?\n/).forEach(function (raw) {
+      var ln = trimStr(raw);
+      if (!ln) return;
+      if (/^\d+\.\s*\S/.test(ln) && ln.length < 40) paras.push({ h: ln, t: '' });
+      else paras.push({ h: '', t: ln });
+    });
+
+    // period check (for warnings)
+    var baseDate = trimStr(v.knownAt) || postedAt;
+    var gosoDeadline = baseDate ? addMonthsClamped(baseDate, 6) : '';
+    var daysToGoso = baseDate ? diffDays(today, gosoDeadline) : null;
+    var gosoExpired = (daysToGoso != null && daysToGoso < 0);
+
+    if (!comp.name) warnings.push('고소인 성명을 입력해 주세요.');
+    if (!comp.phone) warnings.push('고소인 연락처를 입력해 주세요. 조사 출석 연락에 쓰입니다.');
+    if (!comp.addr) warnings.push('고소인 주소를 입력해 주세요.');
+    if (!def.nick && !def.url && unknownName) warnings.push('피고소인의 성명·닉네임·프로필 URL 중 하나는 입력해 주세요(성명불상은 닉네임·URL이 있어야 특정할 수 있습니다).');
+    if (!speech) warnings.push('문제가 된 발언 원문을 입력해 주세요.');
+    if (!postedAt) warnings.push('발언 날짜를 입력해 주세요(진단 탭과 연동됩니다).');
+    if (!expr) warnings.push('진단 탭에서 표현 유형을 골라 적용 죄명을 정해 주세요.');
+    if (!trimStr(v.writeDate)) warnings.push('작성일을 입력해 주세요.');
+    if (expr === 'insult' && gosoExpired) warnings.push('모욕죄 고소기간(6개월)이 지난 것으로 계산됩니다(마감일 ' + fmtDot(gosoDeadline) + '). 그대로 제출하면 고소가 각하될 수 있습니다.');
+    else if (expr === 'insult' && daysToGoso != null && daysToGoso <= 30) warnings.push('모욕죄 고소기간이 ' + daysToGoso + '일 남았습니다(마감일 ' + fmtDot(gosoDeadline) + '). 서둘러 제출하세요.');
+    if (v.pub === 'secret') warnings.push('공연성 요건이 부족한 정황(1:1 DM·비밀댓글)이 진단 탭에 입력되어 있습니다. 고소장의 공연성 부분을 다시 확인하세요.');
+
+    var flags = [!!comp.name, !!comp.phone, !!comp.addr, !!(def.nick || def.url || !unknownName), !!speech, !!postedAt, !!trimStr(v.writeDate), !!station];
+    var done = 0;
+    flags.forEach(function (x) { if (x) done += 1; });
+
+    return {
+      platform: platform, expr: expr, offenseName: offenseName, crimeLine: crimeLine,
+      complainant: comp, defendant: def, unknownName: unknownName,
+      speech: speech, speechQ: quoteSpeech(speech), postUrl: postUrl, postWhere: postWhere,
+      paras: paras, evidence: evidence, warnings: warnings,
+      dateText: fmtDot(dateRaw), toLine: toLine, station: station,
+      gosoDeadline: gosoDeadline, daysToGoso: daysToGoso,
+      complete: { done: done, total: flags.length }
+    };
+  }
+
+  function partyHTML(role, p) {
+    var h = '<div class="doc-party">';
+    h += '<p><span class="doc-role">' + role + '</span><span class="doc-pname">' + escapeHTML(p.name || '○○○') + '</span></p>';
+    h += '<p class="doc-pdetail">' + escapeHTML(p.addr || '○○○') + '</p>';
+    if (p.phone) h += '<p class="doc-pdetail">연락처: ' + escapeHTML(p.phone) + '</p>';
+    h += '</div>';
+    return h;
+  }
+
+  function renderPaperHTML(m) {
+    var h = '';
+    h += '<h1 class="doc-title">고 소 장</h1>';
+    h += '<div class="doc-parties">';
+    h += partyHTML('고소인', m.complainant);
+    h += '<div class="doc-party">';
+    h += '<p><span class="doc-role">피고소인</span><span class="doc-pname">' + escapeHTML(m.defendant.name) + '</span></p>';
+    if (m.defendant.nick) h += '<p class="doc-pdetail">닉네임·계정ID: ' + escapeHTML(m.defendant.nick) + '</p>';
+    if (m.defendant.url) h += '<p class="doc-pdetail">프로필 URL: ' + escapeHTML(m.defendant.url) + '</p>';
+    h += '</div>';
+    h += '</div>';
+    h += '<p class="doc-subject"><span class="doc-subject-l">죄  명</span>' + escapeHTML(m.crimeLine) + '</p>';
+    h += '<div class="doc-sec"><p class="doc-h">고소취지</p><p class="doc-line">피고소인을 아래와 같은 범죄사실로 고소하오니, 철저히 수사하여 엄중히 처벌하여 주시기 바랍니다.</p></div>';
+    var cur = null;
+    h += '<div class="doc-sec">';
+    m.paras.forEach(function (p) {
+      if (p.h) {
+        if (cur === 'h') h += '</div>';
+        h += '<p class="doc-h">' + escapeHTML(p.h) + '</p>';
+        cur = 'h';
+      } else {
+        if (cur === 'lines') h += '</div><div class="doc-sec">';
+        h += '<p class="doc-line">' + escapeHTML(p.t) + '</p>';
+        cur = 'lines';
+      }
+    });
+    h += '</div>';
+    h += '<div class="doc-sec"><p class="doc-h">3. 증거자료</p>';
+    m.evidence.forEach(function (ev, i) { h += '<p class="doc-line ev">' + (i + 1) + ') ' + escapeHTML(ev) + '</p>'; });
+    h += '</div>';
+    h += '<p class="doc-closing">위와 같이 고소합니다.</p>';
+    h += '<p class="doc-date">' + escapeHTML(m.dateText) + '</p>';
+    h += '<p class="doc-sign">고소인  <span class="doc-pname">' + escapeHTML(m.complainant.name || '○○○') + '</span>  <span class="doc-seal">(서명 또는 날인)</span></p>';
+    h += '<p class="doc-to">' + escapeHTML(m.toLine) + '</p>';
+    return h;
+  }
+
+  function buildText(m) {
+    var L = [];
+    L.push('고 소 장');
+    L.push('');
+    L.push('고소인  ' + (m.complainant.name || '○○○'));
+    L.push('        ' + (m.complainant.addr || '○○○'));
+    if (m.complainant.phone) L.push('        연락처: ' + m.complainant.phone);
+    L.push('');
+    L.push('피고소인  ' + m.defendant.name);
+    if (m.defendant.nick) L.push('          닉네임·계정ID: ' + m.defendant.nick);
+    if (m.defendant.url) L.push('          프로필 URL: ' + m.defendant.url);
+    L.push('');
+    L.push('죄  명  ' + m.crimeLine);
+    L.push('');
+    L.push('[고소취지]');
+    L.push('  피고소인을 아래와 같은 범죄사실로 고소하오니, 철저히 수사하여 엄중히 처벌하여 주시기 바랍니다.');
+    L.push('');
+    m.paras.forEach(function (p) {
+      if (p.h) { L.push(''); L.push(p.h); }
+      else L.push('  ' + p.t);
+    });
+    L.push('');
+    L.push('3. 증거자료');
+    m.evidence.forEach(function (ev, i) { L.push('  ' + (i + 1) + ') ' + ev); });
+    L.push('');
+    L.push('위와 같이 고소합니다.');
+    L.push('');
+    L.push(m.dateText);
+    L.push('고소인  ' + (m.complainant.name || '○○○') + '  (서명 또는 날인)');
+    L.push('');
+    L.push(m.toLine);
+    return L.join('\n');
+  }
+
+  function buildWordHTML(m) {
+    var body = '';
+    body += '<p class="w-title">고 소 장</p>';
+    body += '<p class="w-party"><span class="w-role">고소인</span><b>' + escapeHTML(m.complainant.name || '○○○') + '</b></p>';
+    body += '<p class="w-detail">' + escapeHTML(m.complainant.addr || '○○○') + '</p>';
+    if (m.complainant.phone) body += '<p class="w-detail">연락처: ' + escapeHTML(m.complainant.phone) + '</p>';
+    body += '<p class="w-party"><span class="w-role">피고소인</span><b>' + escapeHTML(m.defendant.name) + '</b></p>';
+    if (m.defendant.nick) body += '<p class="w-detail">닉네임·계정ID: ' + escapeHTML(m.defendant.nick) + '</p>';
+    if (m.defendant.url) body += '<p class="w-detail">프로필 URL: ' + escapeHTML(m.defendant.url) + '</p>';
+    body += '<p class="w-subject"><b>죄  명</b>  ' + escapeHTML(m.crimeLine) + '</p>';
+    body += '<p class="w-h">고소취지</p><p>피고소인을 아래와 같은 범죄사실로 고소하오니, 철저히 수사하여 엄중히 처벌하여 주시기 바랍니다.</p>';
+    m.paras.forEach(function (p) {
+      if (p.h) body += '<p class="w-h">' + escapeHTML(p.h) + '</p>';
+      else body += '<p>' + escapeHTML(p.t) + '</p>';
+    });
+    body += '<p class="w-h">3. 증거자료</p>';
+    m.evidence.forEach(function (ev, i) { body += '<p>' + (i + 1) + ') ' + escapeHTML(ev) + '</p>'; });
+    body += '<p class="w-closing">위와 같이 고소합니다.</p>';
+    body += '<p class="w-date">' + escapeHTML(m.dateText) + '</p>';
+    body += '<p class="w-sign">고소인  <b>' + escapeHTML(m.complainant.name || '○○○') + '</b>  (서명 또는 날인)</p>';
+    body += '<p class="w-to">' + escapeHTML(m.toLine) + '</p>';
+    return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + escapeHTML('고소장') + '</title>' +
+      '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+      '<style>' +
+      '@page WordSection1 { size: 210mm 297mm; margin: 20mm 20mm 20mm 20mm; } div.WordSection1 { page: WordSection1; }' +
+      ' body { font-family: "바탕", Batang, serif; font-size: 11pt; line-height: 185%; color: #000000; }' +
+      ' .w-title { text-align: center; font-size: 22pt; letter-spacing: 12pt; margin: 0 0 18pt 0; font-weight: bold; }' +
+      ' p { margin: 0 0 4pt 0; } .w-detail { margin: 0 0 3pt 0; } .w-party { margin: 0 0 2pt 0; } .w-role { font-weight: bold; margin-right: 8pt; }' +
+      ' .w-subject { margin: 10pt 0 12pt 0; } .w-h { font-size: 11.5pt; font-weight: bold; margin: 10pt 0 3pt 0; }' +
+      ' .w-closing { text-align: center; margin: 12pt 0 0 0; } .w-date { text-align: center; margin: 14pt 0 8pt 0; }' +
+      ' .w-sign { text-align: center; margin: 0 0 4pt 0; } .w-to { text-align: center; font-weight: bold; margin: 12pt 0 0 0; }' +
+      '</style></head><body><div class="WordSection1">' + body + '</div></body></html>';
+  }
+
+  window.CDH = {
+    PLATFORMS: PLATFORMS, PLATFORM_IDS: PLATFORM_IDS, platformLabel: platformLabel, platformFull: platformFull,
+    EXPR: EXPR, EXPR_IDS: EXPR_IDS, OFFENSES: OFFENSES,
+    SPEC_STATUS: SPEC_STATUS, PUB_STATUS: PUB_STATUS, EXPR_STATUS: EXPR_STATUS,
+    escapeHTML: escapeHTML, trimStr: trimStr, todayStr: todayStr, addDays: addDays,
+    addMonthsClamped: addMonthsClamped, addYearsClamped: addYearsClamped, diffDays: diffDays, fmtDot: fmtDot, ddayText: ddayText,
+    buildDiag: buildDiag, buildDiagText: buildDiagText, autoReason: autoReason, buildComplaint: buildComplaint,
+    renderPaperHTML: renderPaperHTML, buildText: buildText, buildWordHTML: buildWordHTML
+  };
+})();
+
+</script>
+<script>
+/* ======================================================
+   UI : tabs, fields, live diagnosis, complaint preview, copy/download/print
+   ====================================================== */
+(function () {
+  'use strict';
+
+  var CDH = window.CDH;
+  if (!CDH) return;
+
+  var PFX = 'cdh_';
+  var state = { tab: 'diag', view: 'form', platform: 'youtube', reasonEdited: false };
+  var checkDefaults = {};
+
+  function $(id) { return document.getElementById(id); }
+  function escapeHTML(s) { return CDH.escapeHTML(s); }
+
+  function saveLS(key, val) {
+    try {
+      if (val === '' || val == null) localStorage.removeItem(PFX + key);
+      else localStorage.setItem(PFX + key, String(val));
+    } catch (e) {}
+  }
+  function loadLS(key, def) {
+    try {
+      var v = localStorage.getItem(PFX + key);
+      return v === null ? def : v;
+    } catch (e) { return def; }
+  }
+  function saveSS(key, val) {
+    try {
+      if (val === '' || val == null) sessionStorage.removeItem(PFX + key);
+      else sessionStorage.setItem(PFX + key, String(val));
+    } catch (e) {}
+  }
+  function loadSS(key, def) {
+    try {
+      var v = sessionStorage.getItem(PFX + key);
+      return v === null ? def : v;
+    } catch (e) { return def; }
+  }
+
+  function allFields() { return Array.prototype.slice.call(document.querySelectorAll('[data-field]')); }
+  function allChecks() { return Array.prototype.slice.call(document.querySelectorAll('[data-check]')); }
+  function fieldEls(name) { return Array.prototype.slice.call(document.querySelectorAll('[data-field="' + name + '"]')); }
+  function fieldValue(name) {
+    var els = fieldEls(name);
+    if (!els.length) return '';
+    if (els[0].type === 'radio') {
+      for (var i = 0; i < els.length; i++) if (els[i].checked) return els[i].value;
+      return '';
+    }
+    return els[0].value;
+  }
+  function checkEl(name) { return document.querySelector('[data-check="' + name + '"]'); }
+  function setFieldDOM(name, val) {
+    var els = fieldEls(name);
+    if (!els.length) return;
+    if (els[0].type === 'radio') {
+      els.forEach(function (r) { r.checked = (r.value === val); });
+    } else {
+      els[0].value = val == null ? '' : val;
+    }
+  }
+  function setField(name, val) {
+    var v = val == null ? '' : String(val);
+    setFieldDOM(name, v);
+    saveLS('f_' + name, v);
+  }
+  function isWide() {
+    return !!(window.matchMedia && window.matchMedia('(min-width: 1000px)').matches);
+  }
+
+  function syncLinked() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-link]'), function (el) {
+      var key = el.dataset.link;
+      if (key === 'platform') { if (el.value !== state.platform) el.value = state.platform; return; }
+      var src = fieldValue(key);
+      if (el.value !== src) el.value = src;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#platform-chips [data-platform]'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.platform === state.platform ? 'true' : 'false');
+    });
+    var lo = $('link-offense');
+    if (lo) {
+      var ex = fieldValue('expression');
+      lo.classList.toggle('is-empty', !CDH.EXPR[ex]);
+      lo.textContent = CDH.EXPR[ex] ? (CDH.EXPR[ex].offense + ' — ' + CDH.EXPR[ex].article) : '진단 탭에서 표현 유형을 고르면 표시됩니다.';
+    }
+  }
+
+  /* ---------- dynamic lists ---------- */
+  function buildComplaintTiles() {
+    var box = $('complaint-presets');
+    if (!box) return;
+    box.innerHTML = CDH.EXPR_IDS.map(function (id) {
+      var p = CDH.EXPR[id];
+      return '<button type="button" class="preset-tile" data-expr="' + p.id + '" aria-pressed="false">' +
+        '<span class="preset-name"><span class="preset-no">' + p.no + '</span>' + escapeHTML(p.label) + '</span>' +
+        '<span class="preset-desc">' + escapeHTML(p.short + ' — ' + p.desc) + '</span></button>';
+    }).join('');
+  }
+
+  /* ---------- conditional UI ---------- */
+  function syncConditionalUI() {
+    Array.prototype.forEach.call(document.querySelectorAll('#complaint-presets [data-expr]'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.expr === fieldValue('expression') ? 'true' : 'false');
+    });
+    var se = $('station-etc-field');
+    if (se) se.hidden = fieldValue('station') !== '기타';
+  }
+
+  /* ---------- collect ---------- */
+  function collectInput() {
+    var v = {}, c = {};
+    allFields().forEach(function (el) {
+      if (el.type === 'radio') { if (el.checked) v[el.dataset.field] = el.value; }
+      else v[el.dataset.field] = el.value;
+    });
+    allChecks().forEach(function (el) { c[el.dataset.check] = !!el.checked; });
+    return { v: v, c: c, platform: state.platform, today: CDH.todayStr() };
+  }
+
+  /* ---------- diagnosis rendering ---------- */
+  var LEVEL_TAG = { urgent: '긴급', recommend: '권장', info: '확인' };
+
+  function verdictBodyHTML(m) {
+    if (!m.hasAny) {
+      return '<p class="empty-note">표현 유형·특정성·공연성을 고르면 고소 가능성을 진단합니다. 탭 위의 <strong>예시 자동 채우기</strong>로 먼저 둘러볼 수도 있습니다.</p>';
+    }
+    var lv = m.level === 'high' ? 'safe' : (m.level === 'need' ? 'caution' : (m.level === 'low' ? 'danger' : 'none'));
+    var h = '';
+    h += '<div class="hero">';
+    h += '<div class="hero-top"><div><span class="hero-label">고소 성립 가능성</span><strong class="hero-value">' + escapeHTML(m.headline) + '</strong></div>';
+    h += '<span class="risk-badge" data-level="' + lv + '">' + escapeHTML(m.levelLabel) + '</span></div>';
+    h += '<p class="hero-desc">' + escapeHTML(m.desc) + '</p>';
+    h += '</div>';
+
+    var sp = m.spec ? CDH.SPEC_STATUS[m.spec] : null;
+    var pb = m.pub ? CDH.PUB_STATUS[m.pub] : null;
+    var ex = m.expr ? CDH.EXPR_STATUS[m.expr] : null;
+    h += '<div class="status-list">';
+    h += reqRow('특정성', sp);
+    h += reqRow('공연성', pb);
+    h += reqRow(m.expr === 'insult' ? '모욕 성립' : '명예훼손 성립', ex);
+    h += '</div>';
+    if (m.provoked) {
+      h += '<div class="warn-box" style="margin-top:10px;"><p>내 도발·반박 정황이 체크되어 있습니다. 전체 대화 맥락을 캡처해 두세요.</p></div>';
+    }
+    return h;
+  }
+
+  function reqRow(name, st) {
+    if (!st) {
+      return '<div class="status-row"><span class="status-pill none">' + escapeHTML(name) + ' 미선택</span><div class="status-main"><span class="status-t">' + escapeHTML(name) + ' 여부를 선택해 주세요</span></div></div>';
+    }
+    return '<div class="status-row"><span class="status-pill ' + st.pill + '">' + escapeHTML(name) + ' ' + escapeHTML(st.label) + '</span><div class="status-main"><span class="status-t">' + escapeHTML(st.title) + '</span><span class="status-d">' + escapeHTML(st.desc) + '</span></div></div>';
+  }
+
+  function offenseBodyHTML(m) {
+    if (!m.expr) return '<p class="empty-note">표현 유형을 고르면 적용되는 죄명과 법정형을 안내합니다.</p>';
+    var o = CDH.OFFENSES[m.expr];
+    var h = '';
+    h += '<div class="hero" style="padding:14px;">';
+    h += '<span class="hero-label">적용 죄명</span>';
+    h += '<strong style="display:block;margin-top:2px;font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.4;">' + escapeHTML(EXPR_OFFENSE_LABEL(m.expr)) + '</strong>';
+    h += '<p class="hero-desc" style="margin-top:4px;font-size:12.5px;color:var(--quiet);">' + escapeHTML(o.article) + '</p>';
+    h += '</div>';
+    h += '<ul class="calc-list">';
+    h += '<li class="row-wrap"><span class="k">죄명</span><span class="v">' + escapeHTML(o.name) + '</span></li>';
+    h += '<li><span class="k">적용 법조</span><span class="v">' + escapeHTML(o.article) + '</span></li>';
+    h += '<li class="row-wrap"><span class="k">법정형</span><span class="v">' + escapeHTML(o.penalty) + '</span></li>';
+    h += '<li class="row-wrap"><span class="k">소추 조건</span><span class="v">' + escapeHTML(o.nature) + '</span></li>';
+    h += '<li class="row-wrap big"><span class="k">고소기간</span><span class="v ' + (m.expr === 'insult' ? (m.dd.gosoExpired ? 'bad' : 'warn') : 'ok') + '">' + escapeHTML(o.gosoTerm) + '</span></li>';
+    h += '<li><span class="k">공소시효 (' + o.solYears + '년)</span><span class="v ' + (m.dd.solExpired ? 'bad' : '') + '">' + escapeHTML(m.dd.solDeadline ? CDH.fmtDot(m.dd.solDeadline) + '까지' : o.solYears + '년') + '</span></li>';
+    h += '</ul>';
+    h += '<p class="note">' + escapeHTML(o.note) + '</p>';
+    return h;
+  }
+
+  function EXPR_OFFENSE_LABEL(id) {
+    var p = CDH.EXPR[id];
+    return p ? (p.offense + ' — ' + p.label) : '';
+  }
+
+  function deadlineBodyHTML(m) {
+    var d = m.dd;
+    if (!d.baseDate) {
+      return '<p class="empty-note">발언 날짜(또는 범인을 알게 된 날)를 입력하면 모욕죄 6개월 고소기간 마감일과 공소시효를 계산합니다.</p>';
+    }
+    var isDef = (m.expr === 'fact' || m.expr === 'false');
+    var h = '';
+    if (isDef && d.daysToSol != null) {
+      var solCls = d.solExpired ? 'expired' : (d.daysToSol <= 30 ? 'closed' : 'open');
+      var pill = d.solExpired ? 'bad' : 'ok';
+      var sub;
+      if (d.solExpired) sub = '공소시효(' + d.solYears + '년)가 ' + (-d.daysToSol) + '일 지나 처벌할 수 없습니다.';
+      else if (m.pub === 'secret' || m.spec === 'anon') sub = '명예훼손은 반의사불벌죄라 6개월 고소기간이 적용되지 않습니다. 공소시효가 ' + d.daysToSol + '일 남았으니 그 안에 고소하면 됩니다. 다만 아래 특정성·공연성 요건이 충족되어야 합니다.';
+      else sub = '명예훼손은 반의사불벌죄라 6개월 고소기간이 적용되지 않고, 발언일부터 ' + d.solYears + '년의 공소시효 안이면 고소할 수 있습니다. 욕설이 섞여 있다면 모욕 부분은 아래 6개월 기간을 따로 계산하세요.';
+      h += '<div class="dl-box"><div class="dl-top"><div><span class="hero-label">공소시효 만료까지 (' + d.solYears + '년)</span><strong class="dl-dday ' + solCls + '">' + CDH.ddayText(d.daysToSol) + '</strong></div><span class="status-pill ' + pill + '">고소기간 제한 없음</span></div>';
+      h += '<p class="dl-sub">' + escapeHTML(sub) + '</p></div>';
+    } else {
+      var g = d.daysToGoso;
+      var gCls, gPill, gBadge, gSub, gLabel = '모욕 고소기간 마감까지';
+      if (g < 0) {
+        gCls = 'expired'; gPill = 'bad'; gBadge = '고소기간 도과';
+        gSub = '고소기간 마감일(' + CDH.fmtDot(d.gosoDeadline) + ')이 ' + (-g) + '일 지났습니다. 모욕죄 고소권이 상실되었습니다(형사소송법 제230조 제1항). 같은 글에 사실 적시·허위 사실이 있다면 명예훼손은 반의사불벌죄로 고소기간 제한이 없으니 표현 유형을 다시 확인하세요.';
+      } else if (g === 0) {
+        gCls = 'closed'; gPill = 'bad'; gBadge = '오늘이 마감일';
+        gSub = '오늘이 고소기간 마감일입니다. 오늘 안에 고소장을 접수하세요.';
+      } else if (g <= 30) {
+        gCls = 'closed'; gPill = 'warn'; gBadge = '기간 임박';
+        gSub = '마감일까지 ' + g + '일 남았습니다. 채증을 마치고 지금 바로 고소장을 제출하세요.';
+      } else {
+        gCls = 'open'; gPill = 'ok'; gBadge = '고소기간 진행 중';
+        gSub = '마감일까지 ' + g + '일 남았습니다. 고소기간은 게시일이 아니라 범인을 알게 된 날부터 셉니다. 시간이 남아도 증거가 사라지기 전에 지금 채증하세요.';
+      }
+      h += '<div class="dl-box"><div class="dl-top"><div><span class="hero-label">' + gLabel + '</span><strong class="dl-dday ' + gCls + '">' + CDH.ddayText(g) + '</strong></div><span class="status-pill ' + gPill + '">' + gBadge + '</span></div>';
+      h += '<p class="dl-sub">' + escapeHTML(gSub) + '</p></div>';
+    }
+    h += '<ul class="calc-list">';
+    h += '<li><span class="k">발언일</span><span class="v">' + (d.postedAt ? CDH.fmtDot(d.postedAt) : '—') + '</span></li>';
+    h += '<li><span class="k">기산일 (범인을 알게 된 날)</span><span class="v">' + (d.knownAt ? CDH.fmtDot(d.knownAt) : (d.postedAt ? CDH.fmtDot(d.postedAt) + ' (발언일 기준)' : '—')) + '</span></li>';
+    var gCls2 = isDef ? '' : (d.gosoExpired ? 'bad' : (d.daysToGoso <= 30 ? 'warn' : 'ok'));
+    h += '<li class="big"><span class="k">모욕 고소기간 마감일 (6개월)</span><span class="v ' + gCls2 + '">' + CDH.fmtDot(d.gosoDeadline) + ' · ' + CDH.ddayText(d.daysToGoso) + '</span></li>';
+    h += '<li class="big"><span class="k">공소시효 만료일 (' + d.solYears + '년)</span><span class="v ' + (d.solExpired ? 'bad' : '') + '">' + (d.solDeadline ? CDH.fmtDot(d.solDeadline) + ' · ' + CDH.ddayText(d.daysToSol) : '발언일 입력 시 계산') + '</span></li>';
+    h += '</ul>';
+    if (!m.expr) h += '<p class="note">표현 유형을 고르면 적용되는 공소시효(사실 5년 · 허위 7년)가 정확해집니다.</p>';
+    return h;
+  }
+
+  function tipBodyHTML(m) {
+    if (!m.tips.length) return '<p class="empty-note">진단을 마치면 부족한 요건을 보완할 순서를 정리해 드립니다.</p>';
+    var h = '<ol class="roadmap">';
+    m.tips.forEach(function (it) {
+      h += '<li class="road-item" data-level="' + it.level + '">';
+      h += '<span class="road-tag">' + LEVEL_TAG[it.level] + '</span>';
+      h += '<p class="road-title">' + escapeHTML(it.title) + '</p>';
+      h += '<p class="road-desc">' + escapeHTML(it.desc) + '</p>';
+      if (it.act) {
+        var label = it.act === 'check' ? '채증 체크리스트 보기 →' : '고소장 작성하기 →';
+        h += '<button type="button" class="road-act" data-act="' + it.act + '">' + label + '</button>';
+      }
+      h += '</li>';
+    });
+    h += '</ol>';
+    return h;
+  }
+
+  function renderDiag() {
+    var m = CDH.buildDiag(collectInput());
+    var vb = $('verdict-body'); if (vb) vb.innerHTML = verdictBodyHTML(m);
+    var ob = $('offense-body'); if (ob) ob.innerHTML = offenseBodyHTML(m);
+    var db = $('deadline-body'); if (db) db.innerHTML = deadlineBodyHTML(m);
+    var tb = $('tip-body'); if (tb) tb.innerHTML = tipBodyHTML(m);
+    return m;
+  }
+
+  /* ---------- complaint rendering ---------- */
+  var lastTxtUrl = null, lastDocUrl = null;
+  function localStamp() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function updateDownloads(m) {
+    try {
+      if (lastTxtUrl) { URL.revokeObjectURL(lastTxtUrl); lastTxtUrl = null; }
+      var a = $('btn-txt');
+      if (a) {
+        lastTxtUrl = URL.createObjectURL(new Blob([CDH.buildText(m)], { type: 'text/plain;charset=utf-8' }));
+        a.href = lastTxtUrl;
+        a.download = '악플_모욕_명예훼손_고소장_' + localStamp() + '.txt';
+      }
+      if (lastDocUrl) { URL.revokeObjectURL(lastDocUrl); lastDocUrl = null; }
+      var b = $('btn-doc');
+      if (b) {
+        lastDocUrl = URL.createObjectURL(new Blob(['\ufeff' + CDH.buildWordHTML(m)], { type: 'application/msword;charset=utf-8' }));
+        b.href = lastDocUrl;
+        b.download = '악플_모욕_명예훼손_고소장_' + localStamp() + '.doc';
+      }
+    } catch (e) {}
+  }
+  function setWarnBox(box, list) {
+    if (!box) return;
+    if (list && list.length) {
+      box.innerHTML = list.map(function (w) { return '<p>⚠ ' + escapeHTML(w) + '</p>'; }).join('');
+      box.hidden = false;
+    } else {
+      box.innerHTML = '';
+      box.hidden = true;
+    }
+  }
+  function renderComplaint() {
+    var inp = collectInput();
+    var ta = $('f-reason');
+    if (ta && !state.reasonEdited) {
+      var auto = CDH.autoReason(inp);
+      if (ta.value !== auto) ta.value = auto;
+      inp.v.reason = auto;
+    }
+    var m = CDH.buildComplaint(inp);
+    var view = $('doc-view');
+    if (view) view.innerHTML = CDH.renderPaperHTML(m);
+    var meta = $('doc-meta');
+    if (meta) {
+      var t = m.complete.total, d = m.complete.done;
+      meta.textContent = d === t ? '핵심 항목 ' + t + '/' + t + ' 입력 완료' : '핵심 항목 ' + d + '/' + t + ' 입력됨';
+    }
+    setWarnBox($('doc-warn'), m.warnings);
+    updateDownloads(m);
+    return m;
+  }
+
+  function renderAll() { renderDiag(); renderComplaint(); }
+
+  /* ---------- platform / presets ---------- */
+  function setPlatform(id) {
+    state.platform = CDH.PLATFORMS[id] ? id : 'youtube';
+    saveLS('platform', state.platform);
+    syncLinked();
+    renderAll();
+  }
+
+  /* ---------- events ---------- */
+  function onFieldEvent(e) {
+    var t = e.target;
+    if (!t || !t.dataset) return;
+    if (t.dataset.link) {
+      var ln = t.dataset.link;
+      if (ln === 'platform') {
+        if (e.type !== 'change') return;
+        setPlatform(t.value);
+        showToast(CDH.platformLabel(t.value) + '으로 바꿨습니다');
+        return;
+      }
+      setField(ln, t.value);
+      syncLinked();
+      syncConditionalUI();
+      renderAll();
+      return;
+    }
+    if (t.dataset.field) {
+      var name = t.dataset.field;
+      var v = t.type === 'radio' ? (t.checked ? t.value : null) : t.value;
+      if (v === null) return;
+      saveLS('f_' + name, v);
+      if (name === 'reason' && !state.reasonEdited) {
+        state.reasonEdited = true;
+        saveLS('reasonEdited', '1');
+        renderDiag();
+        renderComplaint();
+        return;
+      }
+      syncLinked();
+      syncConditionalUI();
+      renderAll();
+      return;
+    }
+    if (t.dataset.check) {
+      saveLS('c_' + t.dataset.check, t.checked ? '1' : '');
+      if (t.dataset.check.indexOf('ev.') === 0) { updateProgress('ev.', 'ev-progress', '완료'); return; }
+      if (t.dataset.check.indexOf('ck.') === 0) { updateProgress('ck.', 'ck-progress', '준비'); return; }
+      renderAll();
+    }
+  }
+
+  /* ---------- checklist progress ---------- */
+  function updateProgress(prefix, elId, unit) {
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('[data-check^="' + prefix + '"]'));
+    var done = 0;
+    boxes.forEach(function (b) { if (b.checked) done += 1; });
+    var el = $(elId);
+    if (!el) return;
+    var all = boxes.length > 0 && done === boxes.length;
+    el.textContent = done + ' / ' + boxes.length + ' ' + unit + (all ? ' · 모두 완료되었습니다' : '');
+    el.classList.toggle('done', all);
+  }
+
+  /* ---------- sample ---------- */
+  function applySample() {
+    var today = CDH.todayStr();
+    var postedAt = CDH.addDays(today, -10);
+    state.platform = 'youtube';
+    saveLS('platform', 'youtube');
+    state.reasonEdited = false;
+    saveLS('reasonEdited', '');
+    var s = {
+      postedAt: postedAt,
+      knownAt: '',
+      expression: 'false',
+      spec: 'direct',
+      pub: 'public',
+      complainantName: '홍길동',
+      complainantPhone: '010-0000-0000',
+      complainantAddr: '부산광역시 연제구 중앙대로 1000, 101동 1203호',
+      defName: '',
+      defNick: '@truth_teller_77',
+      defUrl: 'https://www.youtube.com/@truth_teller_77',
+      speech: '홍길동은 회삿돈 3,000만원을 횡령하고 수사기관을 속였다.',
+      postUrl: 'https://www.youtube.com/watch?v=AbCdEfGhIjK',
+      postWhere: '○○뉴스 ‘지역 인사’ 영상 댓글 3번째',
+      writeDate: today,
+      station: '부산연제경찰서',
+      stationEtc: ''
+    };
+    Object.keys(s).forEach(function (k) { setField(k, s[k]); });
+    var pc = checkEl('provoked'); if (pc) { pc.checked = false; saveLS('c_provoked', ''); }
+    syncLinked();
+    syncConditionalUI();
+    renderAll();
+    if (!isWide()) {
+      setTab('diag', { scroll: false });
+      setView('doc', { scroll: true });
+    }
+    showToast('예시를 채웠습니다. 진단 결과를 확인하세요');
+  }
+
+  /* ---------- reset (two-tap) ---------- */
+  var resetTimer = null;
+  function doReset() {
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PFX) === 0) keys.push(k);
+      }
+      keys.forEach(function (key) { localStorage.removeItem(key); });
+    } catch (e) {}
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      if (el.type === 'radio') {
+        fieldEls(name).forEach(function (r) { r.checked = r.defaultChecked; });
+      } else if (el.tagName === 'SELECT') {
+        el.selectedIndex = 0;
+      } else {
+        el.value = '';
+      }
+    });
+    allChecks().forEach(function (el) { el.checked = !!checkDefaults[el.dataset.check]; });
+    state.platform = 'youtube';
+    state.reasonEdited = false;
+    setField('writeDate', CDH.todayStr());
+    syncLinked();
+    syncConditionalUI();
+    renderAll();
+    updateProgress('ev.', 'ev-progress', '완료');
+    updateProgress('ck.', 'ck-progress', '준비');
+    setTab('diag', { scroll: false });
+    setView('form', { scroll: false });
+    if (!isWide() && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+    showToast('입력 내용을 초기화했습니다');
+  }
+
+  /* ---------- toast, copy, print ---------- */
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  var copyTimer = null;
+  function flashCopied() {
+    var btn = $('btn-copy');
+    if (btn) btn.textContent = '복사 완료';
+    var bottom = $('btn-bottom');
+    if (bottom && state.view === 'doc' && state.tab === 'complaint') bottom.textContent = '복사 완료';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () {
+      if (btn) btn.textContent = '전문 복사';
+      updateBottomBar();
+    }, 1800);
+  }
+  function currentComplaint() {
+    var inp = collectInput();
+    if (!state.reasonEdited) inp.v.reason = CDH.autoReason(inp);
+    return CDH.buildComplaint(inp);
+  }
+  function copyDocument() {
+    var text = CDH.buildText(currentComplaint());
+    if (legacyCopy(text)) { flashCopied(); showToast('고소장 전문이 복사되었습니다. 문서 프로그램에 붙여 넣어 보세요'); }
+    else showToast('고소장을 길게 눌러 복사하거나 텍스트(.txt) 저장을 이용해 주세요');
+  }
+  function copyDiagSummary() {
+    var text = CDH.buildDiagText(CDH.buildDiag(collectInput()));
+    if (legacyCopy(text)) showToast('진단 요약이 복사되었습니다');
+    else showToast('요약을 복사하지 못했습니다. 화면의 내용을 길게 눌러 복사해 주세요');
+  }
+
+  function populatePrintSheet() {
+    var sheet = $('printSheet');
+    if (!sheet) return;
+    sheet.innerHTML = CDH.renderPaperHTML(currentComplaint());
+  }
+  function printDocument() {
+    populatePrintSheet();
+    showToast("인쇄 창에서 대상을 'PDF로 저장'으로 선택하세요");
+    if (typeof window.print === 'function') window.print();
+  }
+
+  /* ---------- tabs & view ---------- */
+  var TABS = ['diag', 'complaint', 'check'];
+  function goComplaint() {
+    setTab('complaint', { scroll: true });
+    if (!isWide()) setView('form', { scroll: false });
+  }
+  function setTab(tab, opts) {
+    opts = opts || {};
+    state.tab = TABS.indexOf(tab) >= 0 ? tab : 'diag';
+    document.body.classList.remove('tab-diag', 'tab-complaint', 'tab-check');
+    document.body.classList.add('tab-' + state.tab);
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tab'), function (b) {
+      b.setAttribute('aria-selected', b.dataset.tab === state.tab ? 'true' : 'false');
+    });
+    var pd = $('panel-diag'), pc = $('panel-complaint'), pk = $('panel-check');
+    if (pd) pd.hidden = state.tab !== 'diag';
+    if (pc) pc.hidden = state.tab !== 'complaint';
+    if (pk) pk.hidden = state.tab !== 'check';
+    saveSS('tab', state.tab);
+    if (state.tab === 'check') { updateBottomBar(); }
+    else {
+      state.view = loadSS('view_' + state.tab, 'form') === 'doc' ? 'doc' : 'form';
+      applyViewClasses();
+      updateBottomBar();
+    }
+    if (opts.scroll !== false && !isWide() && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }
+
+  function updateBottomBar() {
+    var main = $('btn-bottom'), back = $('btn-bottom-back');
+    if (!main || !back) return;
+    if (state.tab === 'diag') {
+      if (state.view === 'doc') { main.textContent = '고소장 작성하기 →'; back.hidden = false; }
+      else { main.textContent = '진단 결과 보기'; back.hidden = true; }
+    } else if (state.tab === 'complaint') {
+      if (state.view === 'doc') { main.textContent = '전문 복사'; back.hidden = false; }
+      else { main.textContent = '고소장 미리보기'; back.hidden = true; }
+    }
+  }
+
+  function applyViewClasses() {
+    document.body.classList.toggle('view-doc', state.view === 'doc');
+    document.body.classList.toggle('view-form', state.view === 'form');
+    Array.prototype.forEach.call(document.querySelectorAll('.view-btn'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.view === state.view ? 'true' : 'false');
+    });
+  }
+  function setView(view, opts) {
+    opts = opts || {};
+    state.view = view === 'doc' ? 'doc' : 'form';
+    applyViewClasses();
+    if (state.tab !== 'check') saveSS('view_' + state.tab, state.view);
+    updateBottomBar();
+    if (opts.scroll !== false && !isWide() && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }
+
+  /* ---------- init ---------- */
+  function init() {
+    var p = loadLS('platform', 'youtube');
+    state.platform = CDH.PLATFORMS[p] ? p : 'youtube';
+    state.reasonEdited = loadLS('reasonEdited', '') === '1';
+
+    buildComplaintTiles();
+    allChecks().forEach(function (el) { checkDefaults[el.dataset.check] = !!el.checked; });
+
+    var seen = {};
+    allFields().forEach(function (el) {
+      var name = el.dataset.field;
+      if (seen[name]) return;
+      seen[name] = true;
+      var saved = loadLS('f_' + name, null);
+      if (saved !== null) setFieldDOM(name, saved);
+    });
+    allChecks().forEach(function (el) {
+      var saved = loadLS('c_' + el.dataset.check, null);
+      if (saved !== null) el.checked = saved === '1';
+    });
+    if (!CDH.trimStr(fieldValue('writeDate'))) setField('writeDate', CDH.todayStr());
+
+    syncLinked();
+    document.addEventListener('input', onFieldEvent);
+    document.addEventListener('change', onFieldEvent);
+
+    var pbox = $('platform-chips');
+    if (pbox) pbox.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-platform]') : null;
+      if (b) setPlatform(b.dataset.platform);
+    });
+    var cbox = $('complaint-presets');
+    if (cbox) cbox.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-expr]') : null;
+      if (!b) return;
+      setField('expression', b.dataset.expr);
+      syncLinked();
+      syncConditionalUI();
+      renderAll();
+      showToast(CDH.EXPR[b.dataset.expr].no + ' ' + CDH.EXPR[b.dataset.expr].label + ' 프리셋을 적용했습니다');
+    });
+    var rbox = $('tip-body');
+    if (rbox) rbox.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!b) return;
+      if (b.dataset.act === 'check') { setTab('check', { scroll: true }); return; }
+      if (b.dataset.act === 'complaint') { goComplaint(); return; }
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tab'), function (b) {
+      b.addEventListener('click', function () { setTab(b.dataset.tab, { scroll: true }); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.view-btn'), function (b) {
+      b.addEventListener('click', function () { setView(b.dataset.view, { scroll: false }); });
+    });
+
+    var resetBtn = $('btn-reset');
+    if (resetBtn) resetBtn.addEventListener('click', function () {
+      if (resetBtn.dataset.armed === '1') {
+        clearTimeout(resetTimer);
+        resetBtn.dataset.armed = '';
+        resetBtn.textContent = '초기화';
+        resetBtn.classList.remove('armed');
+        doReset();
+      } else {
+        resetBtn.dataset.armed = '1';
+        resetBtn.textContent = '초기화할까요?';
+        resetBtn.classList.add('armed');
+        resetTimer = setTimeout(function () {
+          resetBtn.dataset.armed = '';
+          resetBtn.textContent = '초기화';
+          resetBtn.classList.remove('armed');
+        }, 3200);
+      }
+    });
+
+    var regen = $('btn-regen');
+    if (regen) regen.addEventListener('click', function () {
+      state.reasonEdited = false;
+      saveLS('reasonEdited', '');
+      renderAll();
+      showToast('범죄사실·고소이유를 자동 문구로 되돌렸습니다');
+    });
+
+    var ex = $('btn-example'); if (ex) ex.addEventListener('click', applySample);
+    var cp = $('btn-copy'); if (cp) cp.addEventListener('click', copyDocument);
+    var cpd = $('btn-copy-diag'); if (cpd) cpd.addEventListener('click', copyDiagSummary);
+    var pr = $('btn-print'); if (pr) pr.addEventListener('click', printDocument);
+    var txtBtn = $('btn-txt');
+    if (txtBtn) txtBtn.addEventListener('click', function () { showToast('텍스트(.txt) 파일 저장을 시작했습니다'); });
+    var docBtn = $('btn-doc');
+    if (docBtn) docBtn.addEventListener('click', function () { showToast('Word(.doc) 문서 저장을 시작했습니다'); });
+
+    var bottom = $('btn-bottom');
+    if (bottom) bottom.addEventListener('click', function () {
+      if (state.tab === 'diag') {
+        if (state.view === 'form') setView('doc', { scroll: true });
+        else goComplaint();
+      } else if (state.tab === 'complaint') {
+        if (state.view === 'form') setView('doc', { scroll: true });
+        else copyDocument();
+      }
+    });
+    var backBtn = $('btn-bottom-back');
+    if (backBtn) backBtn.addEventListener('click', function () { setView('form', { scroll: true }); });
+
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('beforeprint', populatePrintSheet);
+    }
+
+    var savedTab = loadSS('tab', 'diag');
+    state.tab = TABS.indexOf(savedTab) >= 0 ? savedTab : 'diag';
+    if (state.tab === 'check') state.view = 'form';
+    else state.view = loadSS('view_' + state.tab, 'form') === 'doc' ? 'doc' : 'form';
+    setTab(state.tab, { scroll: false });
+    syncConditionalUI();
+    renderAll();
+    updateProgress('ev.', 'ev-progress', '완료');
+    updateProgress('ck.', 'ck-progress', '준비');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
